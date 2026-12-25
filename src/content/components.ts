@@ -254,6 +254,7 @@ const rows: Record<CategoryId, Row[]> = {
     ["trip-card-rolodex", "Trip Card Rolodex", "A stack of trip cards that rolls one expanded card between collapsed one-line rows.", "ready", V040],
     ["burst-pack-opening", "Burst Pack Opening", "A foil card pack you tear open in a burst of pixel rays, cards and confetti.", "ready", V040],
     ["peek-pocket-cards", "Peek Pocket Cards", "Pocket-shaped cards with things sticking out and eyes that follow you.", "ready", V050],
+    ["lanyard-badge", "Lanyard Badge", "An event badge that hangs on a strap, swings when you drag it and turns over.", "ready", V050],
   ],
   media: [
     ["draggable-marquee", "Draggable Marquee", "An infinite loop you can pause and scrub.", "ready"],

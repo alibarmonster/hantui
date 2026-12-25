@@ -4,10 +4,11 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ## [Unreleased]
 
-Work toward 0.5.0: 9 new components so far, out of twenty-one planned (#244–264), all in existing categories. No breaking changes.
+Work toward 0.5.0: 10 new components so far, out of twenty-one planned (#244–264), all in existing categories. No breaking changes.
 
 ### Added
 
+- **Cards**: Lanyard Badge (#249), an event badge hanging from a woven strap and a metal hook. It drops in and settles, swings when you pull it, turns over on a click or Enter, and sways when the pointer rushes past. The front is a dot pattern or a one-ink halftone portrait, the back holds the schedule or anything you pass, and everything rests when it hangs still.
 - **Shaders & Backgrounds**: Halftone Bloom (#248), a slowly turning flower drawn only in halftone cells of one ink, with pale dots at the tips and dark folds near the heart. The cell grid stays fixed, so dots switch on and off and never slide. It also comes as a torn ring and a full-bleed field, opens from bud to bloom with `progress`, and parts around the pointer; `SelectionFrame` puts a hairline box with handles around anything.
 - **Loaders, AI & Widgets**: Dot Sphere Status (#254), a sphere of about 1,800 dots that shows what an agent is doing through light and shape alone. It comes as a moon, a ripple or a cloth draped over a ball, springs between seven states without a cut, reacts to an audio level, still reads at 32 px, and stops its loop when the work is done.
 - **Cards**: Peek Pocket Cards (#245), cards shaped like pockets with things sticking out of the top and a pair of eyes that looks over the edge and follows you. Hovering lifts everything, pressing squeezes the eyes shut, and picking a card drops its things inside and makes it smile. A strip layout joins the columns into a skyline, and the eight drawings and the eyes are exported for reuse.

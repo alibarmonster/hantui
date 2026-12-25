@@ -255,4 +255,5 @@ export const demoLoaders: Record<string, () => Promise<Record<string, unknown>>>
   "peek-pocket-cards": () => import("@/components/ui/peek-pocket-cards/demo"),
   "dot-sphere-status": () => import("@/components/ui/dot-sphere-status/demo"),
   "halftone-bloom": () => import("@/components/ui/halftone-bloom/demo"),
+  "lanyard-badge": () => import("@/components/ui/lanyard-badge/demo"),
 };
