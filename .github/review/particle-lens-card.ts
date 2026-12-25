@@ -23,7 +23,7 @@ export default async function (
     });
 
   // Let WebGL initialize and the typed logs complete.
-  await wait(2400);
+  await wait(9000);
 
   const plate = page.locator("[data-lens-plate]").first();
   const initialRenderer = await plate.getAttribute("data-lens-renderer");
