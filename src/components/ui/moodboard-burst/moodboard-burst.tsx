@@ -834,7 +834,7 @@ export function MoodboardBurst({
     Object.assign(s, {
       pointerId: e.pointerId, mode, draggedKey: null, pendingKey: key,
       startX: e.clientX, startY: e.clientY, lastX: e.clientX, lastY: e.clientY,
-      lastT: performance.now(), moved: false, armed: mode === "canvas" || e.pointerType !== "touch",
+      lastT: e.timeStamp, moved: false, armed: mode === "canvas" || e.pointerType !== "touch",
       targetPanX: null, targetPanY: null,
     });
     if (mode === "canvas") { s.velX = 0; s.velY = 0; }
@@ -878,7 +878,7 @@ export function MoodboardBurst({
     s.moved = true;
     const dx = e.clientX - s.lastX;
     const dy = e.clientY - s.lastY;
-    const now = performance.now();
+    const now = e.timeStamp;
     const dtSec = Math.max(0.008, (now - s.lastT) / 1000);
     s.lastX = e.clientX; s.lastY = e.clientY; s.lastT = now;
     if (s.mode === "card") {

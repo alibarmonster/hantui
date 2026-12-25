@@ -1,6 +1,6 @@
 import type { Page } from "playwright";
 
-export default async function (
+export default async function run(
   page: Page,
   shot: (label: string) => Promise<unknown>,
   log: (line: string) => void,

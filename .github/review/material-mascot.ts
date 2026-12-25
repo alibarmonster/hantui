@@ -1,6 +1,6 @@
 import type { Page } from "playwright";
 
-export default async function (page: Page, shot: (label: string) => Promise<unknown>, log: (line: string) => void) {
+export default async function run(page: Page, shot: (label: string) => Promise<unknown>, log: (line: string) => void) {
   const pick = (group: string, name: string) => page.getByRole("group", { name: group }).getByRole("button", { name, exact: true }).click();
   const wait = (ms: number) => page.waitForTimeout(ms);
   /** Animation frames requested by the page over one second. */
