@@ -4,10 +4,11 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ## [Unreleased]
 
-Work toward 0.5.0: 14 new components so far, out of twenty-one planned (#244–264), all in existing categories. No breaking changes.
+Work toward 0.5.0: 15 new components so far, out of twenty-one planned (#244–264), all in existing categories. No breaking changes.
 
 ### Added
 
+- **3D & Scroll Galleries**: Moodboard Burst (#251), a mood as a constellation: a centered title tied by live hairlines to seeded, floating images that can be dragged, panned, zoomed and opened, and that retract and burst out again when another mood is chosen.
 - **Media, Scroll & Backgrounds**: Petal Shutter Portrait (#260), a portrait behind six rounded wedges that open like a camera shutter in front of a fan of glossy petals. It takes turns through several people, swapping only while closed, opens on hover, focus or tap, and holds at a peek under reduced motion.
 - **Loaders, AI & Widgets**: Particle Lens Card (#258), a system card with a living specimen in it: a sphere of 20,000 fine particles that folds like silk, switches ink and spreads apart under the pointer, or a halftone field in its place, above a log that types itself. Falls back to a still 2D drawing without WebGL. Adds a shared `usePointsCanvas` hook.
 - **Loaders, AI & Widgets**: Material Mascot (#261), a small assistant creature in jelly, LED matrix or sticker foil with five bodies (including our own pocong) that morph into each other. It idles, thinks, winks and reacts to a notification, follows the pointer with its eyes, can be poked, and switches to a simpler drawing below 48 px.

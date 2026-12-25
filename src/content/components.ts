@@ -383,6 +383,7 @@ const rows: Record<CategoryId, Row[]> = {
     ["scattered-prints", "Scattered Prints", "Polaroids on a table you can pick up and throw.", "ready", V030],
     ["shelf-gallery", "Shelf Gallery", "Covers settle on floating shelves, tilt toward you and open forward.", "ready", V030],
     ["poster-step-rail", "Poster Step Rail", "A still headline beside a rail of flat-color posters that steps, stops and lets you read.", "ready", V050],
+    ["moodboard-burst", "Moodboard Burst", "A mood as a constellation: pictures float around a title on thin strings, and another mood rearranges them all.", "ready", V050],
   ],
   surfaces: [
     ["card-wallet", "Card Wallet", "Metal, black, glass and color cards you can fan, cycle and lift out.", "ready", V030],
