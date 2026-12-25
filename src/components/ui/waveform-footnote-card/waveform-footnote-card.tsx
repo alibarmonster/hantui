@@ -1092,12 +1092,13 @@ export function WaveformFootnoteCard({
           </div>
         </header>
 
-        {/* Middle: waveform that bleeds past both card edges */}
+        {/* Middle: waveform that bleeds past both card edges. The padding keeps room for the time labels. */}
+        <div className="my-auto py-5">
         <div
           ref={waveformRef}
           onPointerMove={onWaveformPointerMove}
           onPointerLeave={onWaveformPointerLeave}
-          className="relative z-20 -mx-7 my-auto flex select-none items-center"
+          className="relative z-20 -mx-7 flex select-none items-center"
         >
           {/* Tinted selection block — draggable to move the whole window */}
           <div
@@ -1147,7 +1148,8 @@ export function WaveformFootnoteCard({
             <g clipPath={`url(#${playClipId})`}>{renderBars("var(--wf-accent)", playedBarRefs)}</g>
           </svg>
 
-          {/* Subtle playhead hairline shown only during playback */}
+          {/* Subtle playhead hairline shown only during playback. Clipped, since the strip slides past the card. */}
+          <div aria-hidden="true" className="pointer-events-none absolute inset-0 z-30 overflow-x-clip">
           <div
             ref={playheadRef}
             aria-hidden="true"
@@ -1155,6 +1157,7 @@ export function WaveformFootnoteCard({
             className="pointer-events-none absolute inset-x-0 z-30 transition-opacity duration-150 motion-reduce:transition-none"
           >
             <span className="absolute inset-y-0 -left-px w-[1.5px] bg-(--wf-accent)" />
+          </div>
           </div>
 
           {/* Left trim handle: knob on TOP, time label BELOW */}
@@ -1248,6 +1251,7 @@ export function WaveformFootnoteCard({
               className="relative -bottom-1.5 size-[11px] shrink-0 rounded-[2.5px] bg-(--wf-accent) shadow-[0_1px_2px_rgb(0_0_0/0.16)] transition-transform duration-150 group-hover:scale-120 group-active:scale-110 motion-reduce:transition-none"
             />
           </div>
+        </div>
         </div>
 
         {/* Bottom: mono capital footnote with back link + minimal play button */}
