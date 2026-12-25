@@ -259,4 +259,5 @@ export const demoLoaders: Record<string, () => Promise<Record<string, unknown>>>
   "cell-map-poster": () => import("@/components/ui/cell-map-poster/demo"),
   "material-mascot": () => import("@/components/ui/material-mascot/demo"),
   "particle-lens-card": () => import("@/components/ui/particle-lens-card/demo"),
+  "petal-shutter-portrait": () => import("@/components/ui/petal-shutter-portrait/demo"),
 };

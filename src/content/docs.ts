@@ -258,4 +258,5 @@ export const docsLoaders: Record<string, () => Promise<{ docs: ComponentDocs }>>
   "cell-map-poster": () => import("@/components/ui/cell-map-poster/docs"),
   "material-mascot": () => import("@/components/ui/material-mascot/docs"),
   "particle-lens-card": () => import("@/components/ui/particle-lens-card/docs"),
+  "petal-shutter-portrait": () => import("@/components/ui/petal-shutter-portrait/docs"),
 };
