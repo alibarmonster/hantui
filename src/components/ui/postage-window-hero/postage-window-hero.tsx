@@ -152,8 +152,12 @@ const SCENE_PALETTES: Record<PostageWindowSceneName, ResolvedPalette> = {
   bloom: { groundFrom: "#28081d", groundMid: "#3e0e2e", groundTo: "#1e0515", glow: "#782458", paperFrom: "#ffd5c7", paperTo: "#f7b59e", accent: "#ffcab8", ink: "#26071b", text: "#fdf5f2", muted: "#edd4dd" },
 };
 
+function builtInScene(scene: PostageWindowSceneName | ReactNode): PostageWindowSceneName | null {
+  return scene === "wing" ? "wing" : scene === "terminal" ? "terminal" : scene === "bloom" ? "bloom" : null;
+}
+
 function resolvePalette(scene: PostageWindowSceneName | ReactNode, custom?: PostageWindowPalette): ResolvedPalette {
-  const key: PostageWindowSceneName = scene === "terminal" || scene === "bloom" ? scene : "wing";
+  const key = builtInScene(scene) ?? "wing";
   const base = SCENE_PALETTES[key];
   if (!custom) return base;
   return {
@@ -640,7 +644,7 @@ export function PostageStamp({
   const uid = useId().replace(/[^\w-]/g, "");
   const reduceMotion = useReducedMotion();
   const colors = resolvePalette(scene, palette);
-  const sceneName: PostageWindowSceneName | null = scene === "wing" || scene === "terminal" || scene === "bloom" ? scene : null;
+  const sceneName: PostageWindowSceneName | null = builtInScene(scene);
   const sceneKey = sceneName ?? "custom";
 
   // Kept per scene: pressing on another stamp brings a clean one, and a cancelled one stays cancelled.
@@ -675,7 +679,7 @@ export function PostageStamp({
   const handleSceneRef = useCallback((node: HTMLDivElement | null) => {
     if (!node) return;
     const shown = node.dataset.scene;
-    shownSceneRef.current = shown === "wing" || shown === "terminal" || shown === "bloom" ? shown : null;
+    shownSceneRef.current = builtInScene(shown);
     paintRef.current();
     wakeRef.current();
   }, []);
@@ -699,7 +703,8 @@ export function PostageStamp({
       // The root never moves (only its child is offset), so its box is the resting place.
       const restLeft = sRect.left;
       const restTop = sRect.top;
-      const pad = Math.min(12, Math.max(0, (cRect.width - sRect.width) / 4));
+      // Room for the corners, which stick out of the box because the stamp sits at an angle.
+      const pad = Math.min(sRect.width * 0.07, Math.max(0, (cRect.width - sRect.width) / 4));
       const minX = cRect.left + pad - restLeft;
       const maxX = cRect.right - pad - (restLeft + sRect.width);
       const minY = cRect.top + pad - restTop;
@@ -991,7 +996,7 @@ export function PostageStamp({
                   {serial ? (
                     <span
                       aria-hidden="true"
-                      className="pointer-events-none absolute right-[2.2%] bottom-[9.5%] origin-bottom-right font-mono text-[clamp(7.5px,2.4cqi,10px)] leading-none font-bold tracking-[0.14em] uppercase [writing-mode:vertical-rl] rotate-180"
+                      className="pointer-events-none absolute right-[2.9%] bottom-[11%] font-mono text-[clamp(7.5px,2.4cqi,10px)] leading-none font-bold tracking-[0.14em] uppercase [writing-mode:vertical-rl] rotate-180"
                       style={{ color: colors.ink, opacity: 0.72 }}
                     >
                       {serial}
@@ -1018,7 +1023,7 @@ export function PostageStamp({
             onLostPointerCapture={onPointerUp}
             onDragStart={(event) => event.preventDefault()}
             className={cn(
-              "absolute inset-0 z-30 min-h-11 min-w-11 touch-pan-y rounded-xl outline-none [-webkit-touch-callout:none] focus-visible:outline-2 focus-visible:outline-offset-8 focus-visible:outline-white",
+              "absolute inset-0 z-30 min-h-11 min-w-11 touch-pan-y rounded-xl [-webkit-touch-callout:none] focus-visible:outline-2 focus-visible:outline-offset-8 focus-visible:outline-white",
               movable ? "cursor-grab active:cursor-grabbing" : "cursor-pointer",
             )}
           />
@@ -1128,7 +1133,7 @@ export function PostageWindowHero({
           {eyebrow ? (
             <a
               href={eyebrow.href}
-              className="group inline-flex min-h-11 items-center gap-1.5 font-sans text-[12px] font-bold tracking-[0.16em] uppercase outline-none transition-opacity hover:opacity-85 focus-visible:rounded-sm focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white sm:text-[13px]"
+              className="group inline-flex min-h-11 items-center gap-1.5 font-sans text-[12px] font-bold tracking-[0.16em] uppercase transition-opacity hover:opacity-85 focus-visible:rounded-sm focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white sm:text-[13px]"
               style={{ color: colors.accent }}
             >
               <span>{eyebrow.label}</span>
@@ -1140,7 +1145,7 @@ export function PostageWindowHero({
           </Heading>
         </header>
 
-        <motion.div className="relative z-20 my-8 flex flex-1 items-center justify-center sm:my-6" style={expandOnScroll ? { scale: stampScale, opacity: stampFade, visibility: stampVisibility } : undefined}>
+        <motion.div className="relative z-30 my-8 flex flex-1 items-center justify-center sm:my-6" style={expandOnScroll ? { scale: stampScale, opacity: stampFade, visibility: stampVisibility } : undefined}>
           <PostageStamp
             scene={scene}
             serial={serial}
@@ -1153,6 +1158,7 @@ export function PostageWindowHero({
             defaultPostmarked={defaultPostmarked}
             onPostmarkedChange={onPostmarkedChange}
             boundsRef={stageRef}
+            className={expandOnScroll ? "max-w-[270px]" : undefined}
           />
         </motion.div>
 

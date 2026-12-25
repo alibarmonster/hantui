@@ -128,4 +128,14 @@ export default async function run(page: Page, shot: (label: string) => Promise<u
   await wait(700);
   const landedScene = await page.locator("[data-stamp-scene]").first().getAttribute("data-stamp-scene");
   log(`rapid scene switch landed on (expect wing): ${landedScene ?? "none"}`);
+
+  // Scroll expansion at three depths.
+  await page.goto("http://localhost:3000/preview/postage-window-hero?theme=light&variant=ExpandOnScroll", { waitUntil: "load" });
+  const frame = page.locator("div.overflow-y-auto:has(section)").first();
+  await frame.waitFor({ timeout: 20000 });
+  for (const top of [160, 340, 640]) {
+    await frame.evaluate((node, y) => node.scrollTo(0, y), top);
+    await wait(400);
+    await shot(`expand-${top}`);
+  }
 }
