@@ -265,4 +265,5 @@ export const docsLoaders: Record<string, () => Promise<{ docs: ComponentDocs }>>
   "app-sidebar-kit": () => import("@/components/ui/app-sidebar-kit/docs"),
   "protocol-poster-set": () => import("@/components/ui/protocol-poster-set/docs"),
   "street-poster-wall": () => import("@/components/ui/street-poster-wall/docs"),
+  "section-stack-page": () => import("@/components/ui/section-stack-page/docs"),
 };
