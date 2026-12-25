@@ -32,6 +32,7 @@ const LIB_FILES: Record<string, string> = {
   "@/lib/random": "src/lib/random.ts",
   "@/lib/gaze": "src/lib/gaze.ts",
   "@/lib/dot-sphere": "src/lib/dot-sphere.ts",
+  "@/lib/paper-grain": "src/lib/paper-grain.ts",
   "@/lib/webgl/use-shader-canvas": "src/lib/webgl/use-shader-canvas.ts",
   "@/lib/webgl/noise.glsl": "src/lib/webgl/noise.glsl.ts",
   "@/lib/webgl/halftone.glsl": "src/lib/webgl/halftone.glsl.ts",
