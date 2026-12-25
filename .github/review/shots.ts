@@ -33,6 +33,8 @@ async function run({ slug, variant, theme, width, reduced, script }: Job) {
     await page.goto(`http://localhost:3000/preview/${slug}?theme=${theme}&variant=${variant}`, { waitUntil: "load", timeout: 90000 });
     await page.waitForFunction(() => (document.querySelector("main")?.children.length ?? 0) > 1, null, { timeout: 30000 });
     const shot = (label: string) => page.screenshot({ path: `${out}/${name}-${label}.png` });
+    // The dev server can remount the page once after its first compile.
+    if (script) await page.waitForTimeout(2500);
     if (script) await (await import(script)).default(page, shot, (line: string) => report.push(`${slug} ${line}`));
     else {
       await page.waitForTimeout(3500);
