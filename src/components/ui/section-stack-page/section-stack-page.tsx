@@ -903,7 +903,7 @@ export function StackTimeline({
     const line = lineRef.current;
     const region = line?.parentElement;
     if (!line || !region) return;
-    region.scrollLeft = line.offsetLeft + (share / 100) * line.offsetWidth - region.clientWidth / 2;
+    region.scrollTo({ left: line.offsetLeft + (share / 100) * line.offsetWidth - region.clientWidth / 2, behavior: "instant" });
   }, [share]);
 
   return (
