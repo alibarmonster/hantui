@@ -1,77 +1,69 @@
 import type { Page } from "playwright";
 
+const PRESETS = ["Workflows", "Analytics", "Research", "Voice", "Hiring", "Evals", "Deals", "Orders", "Projects", "Calendar"];
+
 export default async function run(page: Page, shot: (label: string) => Promise<unknown>, log: (line: string) => void) {
   const wait = (ms: number) => page.waitForTimeout(ms);
   // The demo frame is 852 px tall; show all of it.
   await page.setViewportSize({ width: 1200, height: 1000 });
   const kit = page.locator("[data-sk-kit]");
-  const row = (name: RegExp) => kit.getByRole("button", { name }).first();
+  const picker = page.getByRole("radiogroup", { name: "Sidebar preset" });
   const focused = () => page.evaluate(() => document.activeElement?.getAttribute("aria-label") ?? document.activeElement?.tagName ?? "none");
+  const choose = async (name: string, settle = 900) => {
+    await picker.getByRole("radio", { name, exact: true }).click();
+    await page.mouse.move(2, 2);
+    await wait(settle);
+  };
 
-  await wait(1500);
-  await shot("rest");
-  log(
-    `animation frames/s at rest: ${await page.evaluate(async () => {
-      const original = window.requestAnimationFrame;
-      let count = 0;
-      window.requestAnimationFrame = (callback) => {
-        count++;
-        return original(callback);
-      };
-      await new Promise((resolve) => setTimeout(resolve, 1000));
-      window.requestAnimationFrame = original;
-      return count;
-    })}`,
-  );
-  log(`tab stops in the bars chart: ${await kit.locator('[data-sk-bars] [tabindex="0"]').count()}`);
-
-  await row(/Assistants/).hover();
-  await wait(300);
-  await shot("hover-row");
-  await row(/Integrations/).click();
-  await wait(450);
-  await shot("other-row-active");
-
-  await kit.locator('[data-sk-bars] [tabindex="0"]').focus();
-  await page.keyboard.press("ArrowLeft");
-  await wait(250);
-  await shot("chart-tooltip-keyboard");
-
-  await page.keyboard.press("Control+k");
-  await wait(150);
-  log(`focus after Ctrl+K: ${await focused()}`);
-
-  await page.keyboard.press("Tab");
-  await wait(200);
-  await shot("row-focus-ring");
+  await wait(800);
+  log(`picker height at 1200: ${Math.round((await picker.boundingBox())?.height ?? 0)}`);
+  for (const name of PRESETS) {
+    await choose(name);
+    const over = await kit.locator("[data-sk-column]").evaluate((el) => el.scrollHeight - el.clientHeight);
+    log(`${name}: column overflow ${over}px`);
+    await shot(name.toLowerCase());
+  }
 
   const handle = page.getByRole("separator", { name: "Resize sidebar" });
+
+  await choose("Evals", 400);
+  await handle.focus();
+  await page.keyboard.press("Home");
+  await wait(600);
+  await shot("evals-collapsed");
+
+  await choose("Hiring", 400);
+  await kit.getByRole("tab", { name: "People" }).click();
+  await page.mouse.move(2, 2);
+  await wait(500);
+  await shot("hiring-people-tab");
+
+  await choose("Calendar", 600);
+  await kit.locator('[data-day="2026-05-14"]').focus();
+  await page.keyboard.press("ArrowRight");
+  await wait(250);
+  await shot("calendar-day-tooltip");
+
+  await choose("Deals", 500);
   await handle.focus();
   for (let i = 0; i < 6; i++) await page.keyboard.press("ArrowLeft");
   log(`aria-valuenow after 6 x ArrowLeft: ${await handle.getAttribute("aria-valuenow")}`);
   await wait(450);
-  await shot("narrow-240");
+  await shot("deals-240");
 
-  await page.keyboard.press("[");
-  await wait(600);
-  log(`collapsed after [: ${await kit.getAttribute("data-collapsed")}, width ${Math.round((await kit.boundingBox())?.width ?? 0)}`);
-  await page.mouse.move(2, 2);
-  await handle.focus();
-  await kit.getByRole("button", { name: /Assistants/ }).first().focus();
-  await page.keyboard.press("Tab");
-  await page.keyboard.press("Shift+Tab");
-  await wait(250);
-  await shot("rail-tooltip");
-
-  await page.getByRole("radio", { name: "Research" }).click();
-  await wait(1200);
-  await page.mouse.move(2, 2);
-  await shot("research");
-  const tree = kit.getByRole("button", { name: /Urban cooling/ });
-  await tree.click();
+  await choose("Research", 300);
+  await page.setViewportSize({ width: 360, height: 800 });
   await wait(500);
-  await shot("tree-closed");
-  await tree.click();
-  await wait(700);
-  await shot("tree-open");
+  const trigger = page.getByRole("button", { name: "Open fernwick sidebar" });
+  await trigger.scrollIntoViewIfNeeded();
+  await trigger.click();
+  await wait(600);
+  await shot("drawer-360");
+  const drawer = page.locator("[data-sk-drawer]");
+  log(`drawer width at 360: ${Math.round((await drawer.boundingBox())?.width ?? 0)}`);
+  log(`focus inside drawer: ${await drawer.evaluate((el) => el.contains(document.activeElement))}`);
+  await page.keyboard.press("Escape");
+  await wait(500);
+  log(`focus after Escape: ${await focused()}`);
+  log(`page overflow at 360: ${await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)}px`);
 }
