@@ -265,4 +265,5 @@ export const demoLoaders: Record<string, () => Promise<Record<string, unknown>>>
   "postage-window-hero": () => import("@/components/ui/postage-window-hero/demo"),
   "app-sidebar-kit": () => import("@/components/ui/app-sidebar-kit/demo"),
   "protocol-poster-set": () => import("@/components/ui/protocol-poster-set/demo"),
+  "street-poster-wall": () => import("@/components/ui/street-poster-wall/demo"),
 };

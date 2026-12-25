@@ -28,6 +28,7 @@ const LIB_FILES: Record<string, string> = {
   "@/lib/line-art/daynight": "src/lib/line-art/daynight.ts",
   "@/lib/line-art/figures": "src/lib/line-art/figures.ts",
   "@/lib/line-art/loop": "src/lib/line-art/loop.ts",
+  "@/lib/street/scene": "src/lib/street/scene.tsx",
   "@/lib/color": "src/lib/color.ts",
   "@/lib/random": "src/lib/random.ts",
   "@/lib/gaze": "src/lib/gaze.ts",

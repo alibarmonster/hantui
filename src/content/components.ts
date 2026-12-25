@@ -339,6 +339,7 @@ const rows: Record<CategoryId, Row[]> = {
     ["dot-screen-footer", "Dot Screen Footer", "A footer whose giant wordmark is a halftone screen that parts around the pointer.", "ready", V040],
     ["pass-invite-hero", "Pass Invite Hero", "An invite hero where a holographic pass with a ghost floats in, spins and reveals a code.", "ready", V040],
     ["postage-window-hero", "Postage Window Hero", "A hero with a big postage stamp whose picture is a window: tilt it and the scene behind the glass moves.", "ready", V050],
+    ["street-poster-wall", "Street Poster Wall", "A hoarding in a small illustrated city that hangs your campaign, with passers-by in front and a camera that moves in on a poster.", "ready", V050],
   ],
   shaders: [
     ["cloud-shader", "Cloud Shader", "Soft procedural clouds drifting across a sky gradient.", "ready", V020],

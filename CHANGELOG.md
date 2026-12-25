@@ -4,10 +4,11 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ## [Unreleased]
 
-Work toward 0.5.0: 19 new components so far, out of twenty-one planned (#244–264), all in existing categories. No breaking changes.
+Work toward 0.5.0: 20 new components so far, out of twenty-one planned (#244–264), all in existing categories. No breaking changes.
 
 ### Added
 
+- **Marketing**: Street Poster Wall (#257), a hoarding in a small illustrated city that hangs three to six posters, with passers-by in front, day, dusk and night, and a camera that moves in on a poster; pasted images stay in the browser.
 - **Web3: DeFi & Trading**: Protocol Poster Set (#264), twelve tall geometric posters that each perform one blockchain idea as a short loop, on a wall where the hovered poster widens and opens a reading view.
 - **Navigation**: App Sidebar Kit (#262), parts that snap into app sidebars: header, rail, search, tabs, sections, trees and nine small data blocks on paper, cream or night surfaces, with one sliding active fill, drag to resize down to an icon rail, keyboard shortcuts and a drawer on phones.
 - **Marketing Sections & Logo Clouds**: Postage Window Hero (#263), a hero around a perforated postage stamp whose picture is a window: six flat layers shift as it tilts, a click postmarks it, and it can be dragged, moved with arrow keys, swapped between three scenes or grown to fill the hero on scroll.
