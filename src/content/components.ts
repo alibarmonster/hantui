@@ -128,6 +128,7 @@ const INITIAL_VERSION = "0.1.0";
 const V020 = "0.2.0";
 const V030 = "0.3.0";
 const V040 = "0.4.0";
+const V050 = "0.5.0";
 
 const rows: Record<CategoryId, Row[]> = {
   buttons: [
@@ -193,6 +194,7 @@ const rows: Record<CategoryId, Row[]> = {
     ["animated-breadcrumb", "Animated Breadcrumb", "Items slide in; overflow collapses into a menu.", "ready"],
     ["animated-pagination", "Animated Pagination", "A sliding indicator with rolling page numbers.", "ready"],
     ["proximity-nav", "Proximity Navigation", "Items scale and brighten as the cursor approaches.", "ready"],
+    ["app-sidebar-kit", "App Sidebar Kit", "Sidebar parts that snap together into ten different products, with trees, tabs, small charts and a rail.", "ready", V050],
   ],
   navbars: [
     ["island-nav", "Island Nav", "A compact dark pill floating at the top that tightens as you scroll.", "ready", V030],
@@ -224,6 +226,7 @@ const rows: Record<CategoryId, Row[]> = {
     ["annotated-text", "Annotated Text", "Hand-drawn underlines, circles and highlights.", "ready"],
     ["gradient-text", "Gradient Text", "A slow gradient wash moves across the letters.", "ready"],
     ["misprint-text", "Misprint Text", "A paragraph that prints like a misregistered press, with stickers and glitches.", "ready", V040],
+    ["ink-swell-headline", "Ink Swell Headline", "A headline that rises light, floods with ink from left to right and dries heavier.", "ready", V050],
   ],
   data: [
     ["number-ticker", "Number Ticker", "Counts up when it scrolls into view.", "ready"],
@@ -236,6 +239,7 @@ const rows: Record<CategoryId, Row[]> = {
     ["activity-rings", "Activity Rings", "Three concentric rings for move, exercise and stand.", "ready"],
     ["contribution-heatmap", "Contribution Heatmap", "A calendar grid that fades in with a stagger.", "ready"],
     ["stat-card", "Stat Card", "A value, delta badge and mini chart that animate on change.", "ready"],
+    ["cell-map-poster", "Cell Map Poster", "A map drawn in cells, set like a printed poster.", "ready", V050],
   ],
   cards: [
     ["tilt-card", "Tilt Card", "3D perspective tilt with cursor-tracked glare.", "ready"],
@@ -251,6 +255,8 @@ const rows: Record<CategoryId, Row[]> = {
     ["foil-ticket-reel", "Foil Ticket Reel", "Holographic event tickets in a shuffling reel; tilt them and tear off the stub.", "ready", V040],
     ["trip-card-rolodex", "Trip Card Rolodex", "A stack of trip cards that rolls one expanded card between collapsed one-line rows.", "ready", V040],
     ["burst-pack-opening", "Burst Pack Opening", "A foil card pack you tear open in a burst of pixel rays, cards and confetti.", "ready", V040],
+    ["peek-pocket-cards", "Peek Pocket Cards", "Pocket-shaped cards with things sticking out and eyes that follow you.", "ready", V050],
+    ["lanyard-badge", "Lanyard Badge", "An event badge that hangs on a strap, swings when you drag it and turns over.", "ready", V050],
   ],
   media: [
     ["draggable-marquee", "Draggable Marquee", "An infinite loop you can pause and scrub.", "ready"],
@@ -263,6 +269,9 @@ const rows: Record<CategoryId, Row[]> = {
     ["aurora-background", "Light Aurora", "Soft pastel blobs drifting on white.", "ready"],
     ["particle-field", "Particle Field", "Canvas particles that repel from the cursor.", "ready"],
     ["shimmering-dots", "Shimmering Grid Dots", "Random dots twinkle across a grid.", "ready"],
+    ["waveform-footnote-card", "Waveform Footnote Card", "A quote from a recording, with a trimmable waveform and a real footnote.", "ready", V050],
+    ["compass-arrow-grid", "Compass Arrow Grid", "A grid of small compasses that all turn to point at one cell.", "ready", V050],
+    ["petal-shutter-portrait", "Petal Shutter Portrait", "A portrait behind six rounded wedges that open like a camera shutter, in front of a fan of glossy petals.", "ready", V050],
   ],
   ai: [
     ["skeleton-reveal", "Skeleton to Content", "A pulsing skeleton cross-fades into content.", "ready"],
@@ -277,6 +286,10 @@ const rows: Record<CategoryId, Row[]> = {
     ["swipe-row", "Swipeable List Row", "Swipe to reveal archive and delete actions.", "ready"],
     ["voice-note-pill", "Voice Note Pill", "A mic button that grows into a recorder with a live waveform, review, playback and send.", "ready", V040],
     ["pixel-build-progress", "Pixel Build Progress", "Pixel workers build a brick wall across a pill-shaped window as progress.", "ready", V040],
+    ["skeleton-confirm-card", "Skeleton Confirm Card", "A small window that shows a task working, then turns its skeleton into the answer.", "ready", V050],
+    ["dot-sphere-status", "Dot Sphere Status", "A sphere of tiny dots that shows what an AI agent is doing through light and shape.", "ready", V050],
+    ["material-mascot", "Material Mascot", "One small creature for your assistant, made of jelly, LEDs or sticker foil.", "ready", V050],
+    ["particle-lens-card", "Particle Lens Card", "A system card with a sphere of fine particles that folds like silk.", "ready", V050],
   ],
   "web3-wallet": [
     ["connect-wallet-button", "Connect Wallet Button", "Opens a wallet list, spins while connecting, then morphs into an address pill.", "ready", V020],
@@ -301,6 +314,7 @@ const rows: Record<CategoryId, Row[]> = {
     ["staking-card", "Staking Card", "APY badge, stake and unstake tabs, live rewards and a claim burst.", "ready", V020],
     ["liquidity-pool-card", "Liquidity Pool Card", "Pair icons, TVL and APR, and a two-handle price range.", "ready", V020],
     ["gas-fee-selector", "Gas Fee Selector", "Slow, standard and fast cards with a live pulse and cost.", "ready", V020],
+    ["protocol-poster-set", "Protocol Poster Set", "Twelve tall geometric posters that each explain one blockchain idea by performing it as a short loop.", "ready", V050],
   ],
   marketing: [
     ["logo-grid", "Logo Grid Hover Reveal", "Logos lift on hover to reveal a Learn More link.", "ready", V020],
@@ -324,6 +338,9 @@ const rows: Record<CategoryId, Row[]> = {
     ["step-demo-showcase", "Step Demo Showcase", "A step list that drives small live product scenes in a square card beside it.", "ready", V040],
     ["dot-screen-footer", "Dot Screen Footer", "A footer whose giant wordmark is a halftone screen that parts around the pointer.", "ready", V040],
     ["pass-invite-hero", "Pass Invite Hero", "An invite hero where a holographic pass with a ghost floats in, spins and reveals a code.", "ready", V040],
+    ["postage-window-hero", "Postage Window Hero", "A hero with a big postage stamp whose picture is a window: tilt it and the scene behind the glass moves.", "ready", V050],
+    ["street-poster-wall", "Street Poster Wall", "A hoarding in a small illustrated city that hangs your campaign, with passers-by in front and a camera that moves in on a poster.", "ready", V050],
+    ["section-stack-page", "Section Stack Page", "A landing-page shell of flat, round-shouldered color sections that slide up over each other, with objects peeking from behind every edge.", "ready", V050],
   ],
   shaders: [
     ["cloud-shader", "Cloud Shader", "Soft procedural clouds drifting across a sky gradient.", "ready", V020],
@@ -341,6 +358,8 @@ const rows: Record<CategoryId, Row[]> = {
     ["pixel-mosaic", "Pixel Mosaic", "A living band of colored pixels with a dissolving edge.", "ready", V030],
     ["pixel-landscape", "Pixel Landscape", "A mountain range in dots, relit by a sun that follows the pointer.", "ready", V030],
     ["dither-wildlife", "Dither Wildlife", "Galloping horses, a wheeling flock or swaying trees in shaded, dithered ASCII.", "ready", V030],
+    ["fluted-gradient", "Fluted Gradient", "A glowing gradient seen through ribbed glass, with bands for posters and heroes.", "ready", V050],
+    ["halftone-bloom", "Halftone Bloom", "A flower that keeps opening, drawn in halftone cells of one ink.", "ready", V050],
   ],
   orbits: [
     ["orbiting-circles", "Orbiting Circles", "Icons orbit a center element on concentric rings.", "ready", V020],
@@ -355,6 +374,7 @@ const rows: Record<CategoryId, Row[]> = {
     ["animated-grid-pattern", "Animated Grid Pattern", "Grid squares light up in a subtle random pattern.", "ready", V020],
     ["ink-walker-card", "Ink Walker Card", "A line-art figure walks across a strip of paper, and you can poke it.", "ready", V040],
     ["line-art-street", "Line Art Street", "A living line-art street that runs from day to night and reacts to the pointer.", "ready", V040],
+    ["cutout-boil-icons", "Cutout Boil Icons", "Paper-cut icons with ragged edges that tremble at eight frames a second, each one telling a tiny looping story.", "ready", V050],
   ],
   galleries: [
     ["sleeve-rail", "Sleeve Rail", "A fanned rail of album sleeves; the focused record slides out and spins.", "ready", V030],
@@ -368,6 +388,8 @@ const rows: Record<CategoryId, Row[]> = {
     ["infinite-canvas-gallery", "Infinite Canvas Gallery", "An endless pannable grid with momentum and column parallax.", "ready", V030],
     ["scattered-prints", "Scattered Prints", "Polaroids on a table you can pick up and throw.", "ready", V030],
     ["shelf-gallery", "Shelf Gallery", "Covers settle on floating shelves, tilt toward you and open forward.", "ready", V030],
+    ["poster-step-rail", "Poster Step Rail", "A still headline beside a rail of flat-color posters that steps, stops and lets you read.", "ready", V050],
+    ["moodboard-burst", "Moodboard Burst", "A mood as a constellation: pictures float around a title on thin strings, and another mood rearranges them all.", "ready", V050],
   ],
   surfaces: [
     ["card-wallet", "Card Wallet", "Metal, black, glass and color cards you can fan, cycle and lift out.", "ready", V030],

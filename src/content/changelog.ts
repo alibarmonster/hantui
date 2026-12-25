@@ -15,7 +15,33 @@ export interface Release {
  */
 export const releases: Release[] = [
   {
+    version: "0.5.0",
+    title: "Pockets, posters and small creatures",
+    summary:
+      "21 components for existing categories, among them pocket cards with eyes, halftone flowers, data and protocol posters, a poster wall in an illustrated street, agent status spheres, a mascot in three materials, a stacked landing page and a kit of app sidebars.",
+    changes: [
+      {
+        type: "Added",
+        items: [
+          "Section Stack Page: a landing-page shell of round-shouldered color sheets that slide over each other, with a folder that peeks, naps and ends up inside the wordmark.",
+          "Street Poster Wall: your campaign on a hoarding in a small illustrated street, by day, dusk or night, with passers-by and a camera that moves in on a poster.",
+          "App Sidebar Kit: a header, rail, search, tabs, trees and nine small data blocks that snap into app sidebars, with ten complete examples.",
+          "Protocol Poster Set: twelve tall posters that each perform one blockchain idea as a short loop.",
+          "Postage Window Hero: a hero around a postage stamp whose picture is a window with depth, which a click postmarks.",
+          "Cutout Boil Icons and Material Mascot: paper-cut icons that tremble at eight frames a second, and an assistant creature in jelly, LED matrix or sticker foil.",
+          "Dot Sphere Status, Particle Lens Card and Skeleton Confirm Card: three ways to show what an agent is doing.",
+          "Halftone Bloom and Fluted Gradient: a turning flower printed in one ink, and a drifting gradient behind ribbed glass.",
+          "Peek Pocket Cards and Lanyard Badge: pocket cards with eyes that follow you, and an event badge that swings on its strap.",
+          "Poster Step Rail, Moodboard Burst and Cell Map Poster: a stepping rail of posters, a mood as a draggable constellation, and an editorial cell map with a crosshair.",
+          "Petal Shutter Portrait, Compass Arrow Grid, Waveform Footnote Card and Ink Swell Headline: a portrait behind a petal shutter, a field of compasses, a quote cut from its recording, and a headline that floods with ink.",
+          "Shared helpers: a screen-locked halftone shader chunk, eyes that follow the pointer and blink on a seeded schedule, dot sphere projection, and a tiling paper grain.",
+        ],
+      },
+    ],
+  },
+  {
     version: "0.4.0",
+    date: "2026-12-25",
     title: "Studio pieces and glyph art",
     summary:
       "31 components: a new category of portfolio heroes, hanging cards, crumpling paper, feature cards and images redrawn as glyphs and dithered pixels on a shared glyph engine, plus merging filter chips, a misprinted paragraph, a feature tab stage, holographic tickets, a coin parade, ink and halftone footers, pricing sections, invite pieces, a date and time picker, a voice recorder, and pixel-art and line-art scenes.",

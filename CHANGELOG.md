@@ -4,7 +4,41 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ## [Unreleased]
 
-Work toward 0.4.0: 31 components. Ten (#213–222) form a new category, Studio Pieces & Glyph Art, built on a shared glyph engine; twenty-one more (#223–243) join existing categories, among them pricing, invite and footer sections, a date and time picker, a voice recorder, and pixel-art and line-art pieces. No breaking changes so far.
+Work toward 0.5.0: 21 new components (#244–264), all in existing categories. No breaking changes.
+
+### Added
+
+- **Marketing**: Section Stack Page (#246), a landing-page shell of round-shouldered color sheets that slide over each other, with hero, scatter, ask, year-line and footer blocks and a folder with eyes that keeps turning up.
+- **Marketing**: Street Poster Wall (#257), a hoarding in a small illustrated city that hangs three to six posters, with passers-by in front, day, dusk and night, and a camera that moves in on a poster; pasted images stay in the browser.
+- **Web3: DeFi & Trading**: Protocol Poster Set (#264), twelve tall geometric posters that each perform one blockchain idea as a short loop, on a wall where the hovered poster widens and opens a reading view.
+- **Navigation**: App Sidebar Kit (#262), parts that snap into app sidebars: header, rail, search, tabs, sections, trees and nine small data blocks on paper, cream or night surfaces, with one sliding active fill, drag to resize down to an icon rail, keyboard shortcuts and a drawer on phones.
+- **Marketing Sections & Logo Clouds**: Postage Window Hero (#263), a hero around a perforated postage stamp whose picture is a window: six flat layers shift as it tilts, a click postmarks it, and it can be dragged, moved with arrow keys, swapped between three scenes or grown to fill the hero on scroll.
+- **Orbits, Beams & Illustrations**: Cutout Boil Icons (#253), eight paper-cut icons with torn edges that tremble at eight frames a second, each telling a short story on loop, on hover or once, with a grained `CutoutPoster` to set them on and a still pose under reduced motion.
+- **3D & Scroll Galleries**: Moodboard Burst (#251), a mood as a constellation: a centered title tied by live hairlines to seeded, floating images that can be dragged, panned, zoomed and opened, and that retract and burst out again when another mood is chosen.
+- **Media, Scroll & Backgrounds**: Petal Shutter Portrait (#260), a portrait behind six rounded wedges that open like a camera shutter in front of a fan of glossy petals. It takes turns through several people, swapping only while closed, opens on hover, focus or tap, and holds at a peek under reduced motion.
+- **Loaders, AI & Widgets**: Particle Lens Card (#258), a system card with a living specimen in it: a sphere of 20,000 fine particles that folds like silk, switches ink and spreads apart under the pointer, or a halftone field in its place, above a log that types itself. Falls back to a still 2D drawing without WebGL. Adds a shared `usePointsCanvas` hook.
+- **Loaders, AI & Widgets**: Material Mascot (#261), a small assistant creature in jelly, LED matrix or sticker foil with five bodies (including our own pocong) that morph into each other. It idles, thinks, winks and reacts to a notification, follows the pointer with its eyes, can be poked, and switches to a simpler drawing below 48 px.
+- **Numbers & Data Display**: Cell Map Poster (#247), a tall editorial poster around a map of small square cells, with gradient, stepped, category and patch scales, a crosshair for mouse and arrow keys, matching cells that stay lit, a before and after divider, a table view and a strip that lines up the rows of several posters.
+- **Cards**: Lanyard Badge (#249), an event badge hanging from a woven strap and a metal hook. It drops in and settles, swings when you pull it, turns over on a click or Enter, and sways when the pointer rushes past. The front is a dot pattern or a one-ink halftone portrait, the back holds the schedule or anything you pass, and everything rests when it hangs still.
+- **Shaders & Backgrounds**: Halftone Bloom (#248), a slowly turning flower drawn only in halftone cells of one ink, with pale dots at the tips and dark folds near the heart. The cell grid stays fixed, so dots switch on and off and never slide. It also comes as a torn ring and a full-bleed field, opens from bud to bloom with `progress`, and parts around the pointer; `SelectionFrame` puts a hairline box with handles around anything.
+- **Loaders, AI & Widgets**: Dot Sphere Status (#254), a sphere of about 1,800 dots that shows what an agent is doing through light and shape alone. It comes as a moon, a ripple or a cloth draped over a ball, springs between seven states without a cut, reacts to an audio level, still reads at 32 px, and stops its loop when the work is done.
+- **Cards**: Peek Pocket Cards (#245), cards shaped like pockets with things sticking out of the top and a pair of eyes that looks over the edge and follows you. Hovering lifts everything, pressing squeezes the eyes shut, and picking a card drops its things inside and makes it smile. A strip layout joins the columns into a skyline, and the eight drawings and the eyes are exported for reuse.
+- **Text Animations**: Ink Swell Headline (#255), a headline that arrives light, floods with ink from left to right and dries heavier than it started. Lines rise from a clipped edge, a wave melts the letters together inside a colored rim, and the settled text is crisp, selectable and free of filters, with no layout shift. It plays on view, on `replay()` or from `progress`, and hovering sends one small swell from the nearest letter.
+- **Shaders & Backgrounds**: Fluted Gradient (#252), a drifting gradient seen through ribbed glass, where every rib bends the light into a sharp slice. It has four scenes, a chromatic split, static grain, a light that follows the pointer and ribs that grow in on first view; `FlutedBands` stacks plain and ribbed bands with real text on one shared canvas, and a layered CSS version covers missing WebGL2.
+- **3D & Scroll Galleries**: Poster Step Rail (#244), a still headline beside a looping rail of flat-color posters with original line drawings. The rail takes one step, breathes apart because each poster starts just after the one ahead, and rests; it has drag, arrow keys and a pause button, and becomes a native snap list on narrow screens.
+- **Media, Scroll & Backgrounds**: Compass Arrow Grid (#250), a grid of small compasses that all turn to point at one cell. In auto mode the target jumps and the news travels outward as a wave; in pointer mode the field follows you. Arrows always turn the short way round, a click pins the target, `onTargetChange` makes it a keyboard grid, and above 200 cells it draws on one canvas.
+- **Loaders, AI & Widgets**: Skeleton Confirm Card (#256), one small window that shows a task from start to finish. It comes into focus, its button fills up as the progress bar, and each skeleton bar, measured from the real text, turns into the line that replaces it while the label rolls over and a check draws itself; failures collapse into one message with a retry. `TaskReel` then pulls the finished card back into a row of tiles.
+- **Media, Scroll & Backgrounds**: Waveform Footnote Card (#259), a quote from a recording as a card: one very large line ends in a hand-cut asterisk, the waveform runs off both card edges, and the selected part is the proof. Drag either handle or the whole block to trim in 0.1 s steps, press Space to loop the selection, and follow the asterisk to a real footnote and back.
+- `src/lib/webgl/halftone.glsl.ts`: a screen-locked halftone chunk (dots, checker, solid ink with paper holes) that samples a field once per cell, with a TypeScript twin for 2D canvas fallbacks.
+- `src/lib/gaze.ts`: any number of eyes on one pointer listener and one spring loop, with seeded glances and blinks that never fall together.
+- `src/lib/dot-sphere.ts`: evenly spread sphere points with rotate and project helpers that allocate nothing per frame.
+- `src/lib/paper-grain.ts`: a static, seamlessly tiling paper grain as a CSS background.
+- `src/lib/sidebar/data-blocks.tsx`: the data blocks of App Sidebar Kit (heat map, bars, sparklines, meters, stages, calendar, agenda, player and flow).
+- `src/lib/street/scene.tsx`: the illustrated street behind Street Poster Wall, drawn for day, dusk and night with CSS variables.
+
+## [0.4.0] - 2026-12-25
+
+31 components. Ten (#213–222) form a new category, Studio Pieces & Glyph Art, built on a shared glyph engine; twenty-one more (#223–243) join existing categories, among them pricing, invite and footer sections, a date and time picker, a voice recorder, and pixel-art and line-art pieces. No breaking changes.
 
 ### Added
 
@@ -73,7 +107,7 @@ Work toward 0.4.0: 31 components. Ten (#213–222) form a new category, Studio P
 - The README credits ascii-sharks (MIT), which ASCII Shark Sea, ASCII Koi Pond, ASCII Aquarium Background and the ASCII look of Dither Wildlife learn from.
 - The README and package description count 243 components in 22 categories, and the last category card on the landing page fills the rest of its row.
 - Install commands use the `@hantui` namespace (`npx shadcn@latest add @hantui/<name>`) after a one-time `registries` entry in `components.json`, shown on the Installation page, the component pages and in the Copy for AI prompt. Full registry URLs still work without it, and dependencies between hantui components stay full URLs.
-- Version 0.4.0 in progress: the navbar badge and the New badges follow it, so components from 0.3.0 no longer show New. The landing page showcases 0.3.0, the latest shipped release.
+- The navbar badge and the New badges follow 0.4.0, so components from 0.3.0 no longer show New.
 - Search opens and closes without animation, groups results into Components, Categories and Docs (the short groups first before you type), shows each component's category and New badge, and uses a 16px input so phones don't zoom.
 - Code blocks have a dark theme in dark mode (light and dark Shiki themes from one scope table, light colors at least 4.88:1) and line numbers on multi-line blocks.
 - Docs prose is 16px with a 1.6 line height and a 72-character measure.
@@ -171,7 +205,8 @@ Work toward 0.4.0: 31 components. Ten (#213–222) form a new category, Studio P
 - SEO metadata, a sitemap, `robots.txt` and generated Open Graph images for the site and every component.
 - An experimental WebGL2 playground at `/lab`.
 
-[Unreleased]: https://github.com/alibarmonster/hantui/compare/v0.3.0...HEAD
+[Unreleased]: https://github.com/alibarmonster/hantui/compare/v0.4.0...HEAD
+[0.4.0]: https://github.com/alibarmonster/hantui/compare/v0.3.0...v0.4.0
 [0.3.0]: https://github.com/alibarmonster/hantui/compare/v0.2.0...v0.3.0
 [0.2.0]: https://github.com/alibarmonster/hantui/compare/v0.1.0...v0.2.0
 [0.1.0]: https://github.com/alibarmonster/hantui/releases/tag/v0.1.0

@@ -3,9 +3,9 @@
 [![CI](https://github.com/alibarmonster/hantui/actions/workflows/ci.yml/badge.svg)](https://github.com/alibarmonster/hantui/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](./LICENSE)
 
-hantui (formerly alibar/ui) is 243 animated, accessible React components for Next.js and Tailwind CSS. The name is *hantu*, Indonesian for "ghost", plus *ui*. Copy the source or install a component with the shadcn CLI. Once a component is in your project, the code is yours to edit.
+hantui (formerly alibar/ui) is 264 animated, accessible React components for Next.js and Tailwind CSS. The name is *hantu*, Indonesian for "ghost", plus *ui*. Copy the source or install a component with the shadcn CLI. Once a component is in your project, the code is yours to edit.
 
-- **243 components** in 22 categories, each with live demos, variants, a props table and accessibility notes.
+- **264 components** in 22 categories, each with live demos, variants, a props table and accessibility notes.
 - **Modern stack**: React 19, Next.js 16 (App Router), TypeScript (strict), Tailwind CSS v4, [Motion](https://motion.dev), [Radix UI](https://www.radix-ui.com) and [lucide-react](https://lucide.dev).
 - **Accessible by default**: full keyboard support, visible focus rings, ARIA roles, 40px touch targets and `prefers-reduced-motion` fallbacks.
 - **Follows your theme, light and dark**: components read shadcn-named CSS variables, so they take your colors and your dark mode as they are; canvases repaint when the theme switches, and the few extra tokens they need are added for you by the CLI.
