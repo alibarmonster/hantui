@@ -7,7 +7,7 @@ import { cn } from "@/lib/utils";
 import { createRandom } from "@/lib/random";
 export type SidebarTone = "default" | "good" | "warn" | "bad" | "muted";
 
-export const sidebarFocusClass = "outline-none focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-[var(--sk-fg,#18181a)]";
+export const sidebarFocusClass = "focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-[var(--sk-fg,#18181a)]";
 export const sidebarLabelClass = "font-mono text-[11px] font-medium tracking-[0.08em] text-[var(--sk-muted,#65656a)] uppercase";
 export const sidebarCardClass = "rounded-xl border border-[var(--sk-line,#e6e8e6)] bg-[var(--sk-card,#fff)] shadow-[0_1px_2px_rgb(0_0_0/0.04),0_4px_12px_-6px_rgb(0_0_0/0.08)]";
 
@@ -229,7 +229,7 @@ export function SidebarSwitch({ label, checked, defaultChecked = false, onChecke
       onClick={() => setOn(!on)}
       className={cn(
         "relative h-5 w-[34px] shrink-0 cursor-pointer rounded-full transition-colors after:absolute after:-inset-x-1 after:-inset-y-2.5 motion-reduce:transition-none",
-        "outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--sk-fg,#18181a)]",
+        "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--sk-fg,#18181a)]",
         on ? "bg-[var(--sk-fg,#18181a)]" : "bg-[var(--sk-track,#dcdedc)]",
         className,
       )}
@@ -1002,7 +1002,7 @@ export function SidebarPlayer({
             if (!isPlaying && position >= length) setPosition(0);
             setPlaying(!isPlaying);
           }}
-          className="relative inline-flex size-9 shrink-0 cursor-pointer items-center justify-center rounded-full bg-[var(--sk-primary,#1f2022)] text-[var(--sk-on-primary,#fff)] outline-none after:absolute after:-inset-1 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--sk-fg,#18181a)]"
+          className="relative inline-flex size-9 shrink-0 cursor-pointer items-center justify-center rounded-full bg-[var(--sk-primary,#1f2022)] text-[var(--sk-on-primary,#fff)] after:absolute after:-inset-1 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--sk-fg,#18181a)]"
         >
           {isPlaying ? <Pause aria-hidden="true" className="size-4 fill-current" /> : <Play aria-hidden="true" className="ml-0.5 size-4 fill-current" />}
         </button>

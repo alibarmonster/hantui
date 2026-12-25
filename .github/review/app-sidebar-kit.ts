@@ -41,6 +41,10 @@ export default async function run(page: Page, shot: (label: string) => Promise<u
   await wait(150);
   log(`focus after Ctrl+K: ${await focused()}`);
 
+  await page.keyboard.press("Tab");
+  await wait(200);
+  await shot("row-focus-ring");
+
   const handle = page.getByRole("separator", { name: "Resize sidebar" });
   await handle.focus();
   for (let i = 0; i < 6; i++) await page.keyboard.press("ArrowLeft");
