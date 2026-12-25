@@ -27,6 +27,7 @@ export default async function run(
     });
 
   await page.mouse.move(600, 430);
+  await page.waitForTimeout(1500);
   log(`style writes/s at rest: ${await writes()}`);
   log(`overflowX at 1200: ${await overflow()}`);
 

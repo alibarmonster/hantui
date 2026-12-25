@@ -48,6 +48,8 @@ export default async function run(
   await page.waitForTimeout(900);
   log(`focus in dialog: ${await focused()}`);
   await shot("zoomed");
+  await page.waitForTimeout(1500);
+  await shot("zoomed-later");
   await page.keyboard.press("Escape");
   await page.waitForTimeout(900);
   log(`focus after Escape (expect the second panel): ${await focused()}`);
