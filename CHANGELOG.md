@@ -4,10 +4,11 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ## [Unreleased]
 
-Work toward 0.5.0: 12 new components so far, out of twenty-one planned (#244–264), all in existing categories. No breaking changes.
+Work toward 0.5.0: 13 new components so far, out of twenty-one planned (#244–264), all in existing categories. No breaking changes.
 
 ### Added
 
+- **Loaders, AI & Widgets**: Particle Lens Card (#258), a system card with a living specimen in it: a sphere of 20,000 fine particles that folds like silk, switches ink and spreads apart under the pointer, or a halftone field in its place, above a log that types itself. Falls back to a still 2D drawing without WebGL. Adds a shared `usePointsCanvas` hook.
 - **Loaders, AI & Widgets**: Material Mascot (#261), a small assistant creature in jelly, LED matrix or sticker foil with five bodies (including our own pocong) that morph into each other. It idles, thinks, winks and reacts to a notification, follows the pointer with its eyes, can be poked, and switches to a simpler drawing below 48 px.
 - **Numbers & Data Display**: Cell Map Poster (#247), a tall editorial poster around a map of small square cells, with gradient, stepped, category and patch scales, a crosshair for mouse and arrow keys, matching cells that stay lit, a before and after divider, a table view and a strip that lines up the rows of several posters.
 - **Cards**: Lanyard Badge (#249), an event badge hanging from a woven strap and a metal hook. It drops in and settles, swings when you pull it, turns over on a click or Enter, and sways when the pointer rushes past. The front is a dot pattern or a one-ink halftone portrait, the back holds the schedule or anything you pass, and everything rests when it hangs still.

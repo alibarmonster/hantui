@@ -37,6 +37,7 @@ const LIB_FILES: Record<string, string> = {
   "@/lib/webgl/noise.glsl": "src/lib/webgl/noise.glsl.ts",
   "@/lib/webgl/halftone.glsl": "src/lib/webgl/halftone.glsl.ts",
   "@/lib/webgl/ping-pong": "src/lib/webgl/ping-pong.ts",
+  "@/lib/webgl/use-points-canvas": "src/lib/webgl/use-points-canvas.ts",
   "@/lib/web3/format": "src/lib/web3/format.ts",
   "@/lib/web3/types": "src/lib/web3/types.ts",
   "@/lib/web3/icons": "src/lib/web3/icons.tsx",
