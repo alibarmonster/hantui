@@ -250,4 +250,5 @@ export const docsLoaders: Record<string, () => Promise<{ docs: ComponentDocs }>>
   "compass-arrow-grid": () => import("@/components/ui/compass-arrow-grid/docs"),
   "poster-step-rail": () => import("@/components/ui/poster-step-rail/docs"),
   "fluted-gradient": () => import("@/components/ui/fluted-gradient/docs"),
+  "ink-swell-headline": () => import("@/components/ui/ink-swell-headline/docs"),
 };

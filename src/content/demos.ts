@@ -251,4 +251,5 @@ export const demoLoaders: Record<string, () => Promise<Record<string, unknown>>>
   "compass-arrow-grid": () => import("@/components/ui/compass-arrow-grid/demo"),
   "poster-step-rail": () => import("@/components/ui/poster-step-rail/demo"),
   "fluted-gradient": () => import("@/components/ui/fluted-gradient/demo"),
+  "ink-swell-headline": () => import("@/components/ui/ink-swell-headline/demo"),
 };
