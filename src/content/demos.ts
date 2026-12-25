@@ -252,4 +252,5 @@ export const demoLoaders: Record<string, () => Promise<Record<string, unknown>>>
   "poster-step-rail": () => import("@/components/ui/poster-step-rail/demo"),
   "fluted-gradient": () => import("@/components/ui/fluted-gradient/demo"),
   "ink-swell-headline": () => import("@/components/ui/ink-swell-headline/demo"),
+  "peek-pocket-cards": () => import("@/components/ui/peek-pocket-cards/demo"),
 };

@@ -4,10 +4,11 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ## [Unreleased]
 
-Work toward 0.5.0: 6 new components so far, out of twenty-one planned (#244–264), all in existing categories. No breaking changes.
+Work toward 0.5.0: 7 new components so far, out of twenty-one planned (#244–264), all in existing categories. No breaking changes.
 
 ### Added
 
+- **Cards**: Peek Pocket Cards (#245), cards shaped like pockets with things sticking out of the top and a pair of eyes that looks over the edge and follows you. Hovering lifts everything, pressing squeezes the eyes shut, and picking a card drops its things inside and makes it smile. A strip layout joins the columns into a skyline, and the eight drawings and the eyes are exported for reuse.
 - **Text Animations**: Ink Swell Headline (#255), a headline that arrives light, floods with ink from left to right and dries heavier than it started. Lines rise from a clipped edge, a wave melts the letters together inside a colored rim, and the settled text is crisp, selectable and free of filters, with no layout shift. It plays on view, on `replay()` or from `progress`, and hovering sends one small swell from the nearest letter.
 - **Shaders & Backgrounds**: Fluted Gradient (#252), a drifting gradient seen through ribbed glass, where every rib bends the light into a sharp slice. It has four scenes, a chromatic split, static grain, a light that follows the pointer and ribs that grow in on first view; `FlutedBands` stacks plain and ribbed bands with real text on one shared canvas, and a layered CSS version covers missing WebGL2.
 - **3D & Scroll Galleries**: Poster Step Rail (#244), a still headline beside a looping rail of flat-color posters with original line drawings. The rail takes one step, breathes apart because each poster starts just after the one ahead, and rests; it has drag, arrow keys and a pause button, and becomes a native snap list on narrow screens.
