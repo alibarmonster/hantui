@@ -262,4 +262,5 @@ export const demoLoaders: Record<string, () => Promise<Record<string, unknown>>>
   "petal-shutter-portrait": () => import("@/components/ui/petal-shutter-portrait/demo"),
   "moodboard-burst": () => import("@/components/ui/moodboard-burst/demo"),
   "cutout-boil-icons": () => import("@/components/ui/cutout-boil-icons/demo"),
+  "postage-window-hero": () => import("@/components/ui/postage-window-hero/demo"),
 };

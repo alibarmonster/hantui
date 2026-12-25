@@ -261,4 +261,5 @@ export const docsLoaders: Record<string, () => Promise<{ docs: ComponentDocs }>>
   "petal-shutter-portrait": () => import("@/components/ui/petal-shutter-portrait/docs"),
   "moodboard-burst": () => import("@/components/ui/moodboard-burst/docs"),
   "cutout-boil-icons": () => import("@/components/ui/cutout-boil-icons/docs"),
+  "postage-window-hero": () => import("@/components/ui/postage-window-hero/docs"),
 };
