@@ -283,6 +283,7 @@ const rows: Record<CategoryId, Row[]> = {
     ["voice-note-pill", "Voice Note Pill", "A mic button that grows into a recorder with a live waveform, review, playback and send.", "ready", V040],
     ["pixel-build-progress", "Pixel Build Progress", "Pixel workers build a brick wall across a pill-shaped window as progress.", "ready", V040],
     ["skeleton-confirm-card", "Skeleton Confirm Card", "A small window that shows a task working, then turns its skeleton into the answer.", "ready", V050],
+    ["dot-sphere-status", "Dot Sphere Status", "A sphere of tiny dots that shows what an AI agent is doing through light and shape.", "ready", V050],
   ],
   "web3-wallet": [
     ["connect-wallet-button", "Connect Wallet Button", "Opens a wallet list, spins while connecting, then morphs into an address pill.", "ready", V020],
