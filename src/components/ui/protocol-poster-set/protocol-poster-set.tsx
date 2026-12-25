@@ -462,8 +462,8 @@ function applyPosterFrame(id: PosterId, p: number, handles: AnimHandles, loopCou
           setAttr(node, "transform", `translate(${r1(cx)} ${r1(cy)}) scale(${r3(Math.max(0.01, mt > 0 ? easeBack(mt) * out : 0))}) translate(${r1(-cx)} ${r1(-cy)})`);
         } else {
           const ft = clamp((p - (r + c) * 0.04) / 0.16);
-          const sx = ft < 1 ? Math.max(0.06, Math.abs(Math.cos((1 - easeOut(ft)) * Math.PI * 0.5))) : 1;
-          setAttr(node, "transform", `translate(${r1(cx)} ${r1(cy)}) scale(${r3(Math.max(0.06, sx * out))} 1) translate(${r1(-cx)} ${r1(-cy)})`);
+          const sx = ft < 1 ? Math.abs(Math.cos((1 - easeOut(ft)) * Math.PI * 0.5)) : 1;
+          setAttr(node, "transform", `translate(${r1(cx)} ${r1(cy)}) scale(${r3(Math.max(0.001, sx * out))} 1) translate(${r1(-cx)} ${r1(-cy)})`);
         }
       }
       break;
