@@ -265,6 +265,7 @@ const rows: Record<CategoryId, Row[]> = {
     ["particle-field", "Particle Field", "Canvas particles that repel from the cursor.", "ready"],
     ["shimmering-dots", "Shimmering Grid Dots", "Random dots twinkle across a grid.", "ready"],
     ["waveform-footnote-card", "Waveform Footnote Card", "A quote from a recording, with a trimmable waveform and a real footnote.", "ready", V050],
+    ["compass-arrow-grid", "Compass Arrow Grid", "A grid of small compasses that all turn to point at one cell.", "ready", V050],
   ],
   ai: [
     ["skeleton-reveal", "Skeleton to Content", "A pulsing skeleton cross-fades into content.", "ready"],
