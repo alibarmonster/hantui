@@ -37,6 +37,7 @@
     "registry:build": "tsx scripts/build-registry.ts && shadcn build",
     "gallery:images": "tsx scripts/generate-gallery-images.ts",
     "studio:images": "tsx scripts/generate-studio-images.ts",
+    "portrait:images": "tsx scripts/generate-portrait-images.ts",
     "check": "tsx scripts/check-components.ts",
     "lab:verify": "tsx scripts/verify-registry.ts"
   },
