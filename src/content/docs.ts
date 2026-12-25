@@ -260,4 +260,5 @@ export const docsLoaders: Record<string, () => Promise<{ docs: ComponentDocs }>>
   "particle-lens-card": () => import("@/components/ui/particle-lens-card/docs"),
   "petal-shutter-portrait": () => import("@/components/ui/petal-shutter-portrait/docs"),
   "moodboard-burst": () => import("@/components/ui/moodboard-burst/docs"),
+  "cutout-boil-icons": () => import("@/components/ui/cutout-boil-icons/docs"),
 };

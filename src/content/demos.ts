@@ -261,4 +261,5 @@ export const demoLoaders: Record<string, () => Promise<Record<string, unknown>>>
   "particle-lens-card": () => import("@/components/ui/particle-lens-card/demo"),
   "petal-shutter-portrait": () => import("@/components/ui/petal-shutter-portrait/demo"),
   "moodboard-burst": () => import("@/components/ui/moodboard-burst/demo"),
+  "cutout-boil-icons": () => import("@/components/ui/cutout-boil-icons/demo"),
 };
