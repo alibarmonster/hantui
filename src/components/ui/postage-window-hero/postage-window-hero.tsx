@@ -1056,13 +1056,14 @@ function ScrollExpandScene({ uid, scene, accent, ink, progress }: { uid: string;
   const insetY = useTransform(progress, [0.06, 0.85], [22, 0]);
   const radius = useTransform(progress, [0.06, 0.85], [16, 0]);
   const opacity = useTransform(progress, [0.04, 0.2], [0, 1]);
-  const scrimOpacity = useTransform(progress, [0.22, 0.72], [0, 0.72]);
+  // In full before the window reaches the headline, which stays readable even over white shapes.
+  const scrimOpacity = useTransform(progress, [0.06, 0.24], [0, 1]);
   const clipPath = useTransform([insetX, insetY, radius], ([x, y, r]: number[]) => `inset(${round(y)}% ${round(x)}% ${round(y)}% ${round(x)}% round ${round(r)}px)`);
 
   return (
     <motion.div aria-hidden="true" className="pointer-events-none absolute inset-0 z-10 overflow-hidden motion-reduce:hidden" style={{ opacity, clipPath }}>
       <SceneArt scene={scene} uid={`${uid}-exp`} accent={accent} ink={ink} preserveAspectRatio="xMidYMid slice" />
-      <motion.div className="absolute inset-0 bg-[linear-gradient(180deg,rgb(8_10_24/0.76)_0%,transparent_34%,transparent_70%,rgb(8_10_24/0.82)_100%)]" style={{ opacity: scrimOpacity }} />
+      <motion.div className="absolute inset-0 bg-[linear-gradient(180deg,rgb(8_10_24/0.78)_0%,rgb(8_10_24/0.7)_36%,transparent_60%,transparent_72%,rgb(8_10_24/0.82)_92%)]" style={{ opacity: scrimOpacity }} />
     </motion.div>
   );
 }
