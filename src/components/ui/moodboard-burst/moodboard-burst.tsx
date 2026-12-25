@@ -500,9 +500,8 @@ export function MoodboardBurst({
       const h = Math.round(rect.height);
       const prev = stageSizeRef.current;
       if (Math.abs(w - prev.width) < 2 && Math.abs(h - prev.height) < 2) return;
-      stageSizeRef.current = { width: w, height: h };
+      // The ref follows after the render, together with the layout made for this size.
       setStageSize({ width: w, height: h });
-      wakeRef.current();
     });
     ro.observe(root);
     return () => ro.disconnect();
@@ -976,7 +975,7 @@ export function MoodboardBurst({
           </svg>
 
           <div ref={titleWrapRef} className="pointer-events-none absolute top-0 left-0 z-20 -translate-x-1/2 -translate-y-1/2 whitespace-nowrap">
-            <h2 className="rounded-md bg-background/85 px-3 py-1 font-sans font-semibold tracking-[-0.035em] text-foreground backdrop-blur-[1px]" style={{ fontSize: `${titleFontSize}px`, lineHeight: 1.08 }}>
+            <h2 className="text-nowrap rounded-md bg-background/85 px-3 py-1 font-sans font-semibold tracking-[-0.035em] text-foreground backdrop-blur-[1px]" style={{ fontSize: `${titleFontSize}px`, lineHeight: 1.08 }}>
               {renderedMood.title}
               <sup className="ml-1 font-mono text-[0.34em] font-medium text-muted-foreground tabular-nums">{renderedMood.images.length}</sup>
             </h2>

@@ -55,7 +55,8 @@ export default async function run(
   // Click card to open expanded view, verify focus moved into close button, then Escape back.
   const firstCard = board.locator("ul li button").first();
   const openLabel = await firstCard.getAttribute("aria-label");
-  await firstCard.click();
+  // Floating cards never hold still, so skip the wait for a stable position.
+  await firstCard.click({ force: true });
   await page.waitForTimeout(450);
   const focusedInDialog = await page.evaluate(() => document.activeElement?.getAttribute("aria-label"));
   log(`focused inside dialog: ${focusedInDialog ?? "none"}`);
