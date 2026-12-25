@@ -157,7 +157,7 @@ function Eyes({ small, glossy, color }: { small: boolean; glossy: boolean; color
             <rect data-origin="" x="-1" y="-1" width="2" height="2" fill="none" />
             <g data-pupil="">
               <g className={cn(EYE_MOTION, "group-data-[face=wide]/mm:[transform:scale(1.32)]", !small && "group-data-[face=think]/mm:[transform:scale(0.84)]")}>
-                <g className={cn(EYE_MOTION, "duration-100 group-data-[blink]/mm:[transform:scaleY(0.12)]", i === 1 && "group-data-[face=wink]/mm:opacity-0")}>
+                <g className={cn("transition-transform duration-100 motion-reduce:transition-none group-data-[blink]/mm:[transform:scaleY(0.12)]", i === 1 && "group-data-[face=wink]/mm:opacity-0")}>
                   <g transform="rotate(-5)">
                     <rect x={-width / 2} y={-height / 2} width={width} height={height} rx={width / 2} fill={color} />
                     {glossy ? <circle cx="-1.3" cy={small ? -5 : -3.9} r={small ? 3 : 2.3} fill="#fff" /> : null}
