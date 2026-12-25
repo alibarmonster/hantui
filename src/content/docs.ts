@@ -253,4 +253,5 @@ export const docsLoaders: Record<string, () => Promise<{ docs: ComponentDocs }>>
   "ink-swell-headline": () => import("@/components/ui/ink-swell-headline/docs"),
   "peek-pocket-cards": () => import("@/components/ui/peek-pocket-cards/docs"),
   "dot-sphere-status": () => import("@/components/ui/dot-sphere-status/docs"),
+  "halftone-bloom": () => import("@/components/ui/halftone-bloom/docs"),
 };
