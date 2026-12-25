@@ -218,7 +218,7 @@ function DotsSheet() {
           strange idea.
         </text>
       </g>
-      <g style={{ mixBlendMode: "multiply" }}>
+      <g style={{ isolation: "isolate" }}>
         {DOTS.map((pass) => (
           <path key={pass.color} d={pass.d} fill={pass.color} style={{ mixBlendMode: "multiply" }} />
         ))}
@@ -700,6 +700,8 @@ export function StreetPosterWall({
   });
   const layer = "pointer-events-none absolute inset-0 size-full overflow-visible";
   const viewBox = `0 0 ${STREET.width} ${STREET.height}`;
+  // Blended layers leave the zoomed scene: magnified, Chromium can repeat stray tiles of the picture through them.
+  const blendFade = cn("transition-[opacity,visibility] duration-[180ms]", openId && "invisible opacity-0");
 
   return (
     <div ref={rootRef} data-street-poster-wall="" className={cn("@container relative isolate w-full overflow-hidden rounded-2xl", STREET_TIMES[time ?? "auto"], className)}>
@@ -786,8 +788,8 @@ export function StreetPosterWall({
                 <StreetWallFinish seams={panels.flatMap((panel, i) => (i ? [panel.x] : []))} id={id} />
               </svg>
               {/* Paper grain over boards and posters alike. */}
-              <div aria-hidden="true" className="pointer-events-none absolute z-10 mix-blend-overlay" style={{ ...box({ x: STREET.wall.x, y: STREET.wall.y, w: STREET.wall.width, h: STREET.wall.height }), backgroundImage: `url("${paperGrain({ seed: "hoarding", opacity: 0.35 })}")` }} />
-              <svg ref={coneRef} viewBox={viewBox} aria-hidden="true" className={cn(layer, "z-10 mix-blend-screen")}>
+              <div aria-hidden="true" className={cn("pointer-events-none absolute z-10 mix-blend-overlay", blendFade)} style={{ ...box({ x: STREET.wall.x, y: STREET.wall.y, w: STREET.wall.width, h: STREET.wall.height }), backgroundImage: `url("${paperGrain({ seed: "hoarding", opacity: 0.35 })}")` }} />
+              <svg ref={coneRef} viewBox={viewBox} aria-hidden="true" className={cn(layer, "z-10 mix-blend-screen", blendFade)}>
                 <StreetCone id={id} />
               </svg>
               <svg
