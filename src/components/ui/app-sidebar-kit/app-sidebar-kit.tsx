@@ -186,7 +186,7 @@ export interface SidebarCover {
 export interface SidebarHeaderProps {
   /** Product name. */
   name: string;
-  /** Mark in a 32 px slot. @default the first letter in a dark tile */
+  /** Mark in a 32 px slot, or false for none (e.g. when a SidebarRail already shows it). @default the first letter in a dark tile */
   logo?: ReactNode;
   /** Small tag after the name, e.g. "Team". */
   tag?: string;
@@ -223,7 +223,7 @@ export function SidebarHeader({ name, logo, tag, workspace, onWorkspaceClick, ac
             <span aria-hidden="true" className="flex group-hover/logo:opacity-0 group-focus-visible/logo:opacity-0">{mark}</span>
             <PanelLeft aria-hidden="true" className="absolute size-[18px] opacity-0 group-hover/logo:opacity-100 group-focus-visible/logo:opacity-100" />
           </button>
-        ) : (<span aria-hidden="true" className="flex size-8 shrink-0 items-center justify-center [&>svg]:size-7">{mark}</span>)}
+        ) : logo === false ? null : (<span aria-hidden="true" className="flex size-8 shrink-0 items-center justify-center [&>svg]:size-7">{mark}</span>)}
         <span className={cn("min-w-0 flex-1 truncate pl-0.5 text-[19px] font-semibold tracking-tight", fade(collapsed), nameClassName)}>{name}</span>
         <span inert={collapsed} className={cn("flex shrink-0 items-center gap-2", fade(collapsed))}>
           {tag ? <span className="rounded-md border border-[var(--sk-line)] bg-[var(--sk-card)] px-2 py-0.5 font-mono text-[11px] text-[var(--sk-muted)]">{tag}</span> : null}
@@ -793,7 +793,8 @@ export function SidebarSection({ label, action, status, collapsible = false, ope
   const id = useId();
   const elements = Children.toArray(children).filter(isValidElement);
   const list = elements.every((child) => child.type === SidebarItem || child.type === SidebarTree);
-  const hasRailRows = elements.some((child) => !!(child.props as { icon?: ReactNode }).icon);
+  // Only rows have an icon form; blocks with an `icon` prop of their own still fold away.
+  const hasRailRows = elements.some((child) => (child.type === SidebarItem || child.type === SidebarTree) && !!(child.props as { icon?: ReactNode }).icon);
   const body = list ? (
     <ListContext value={true}><ul className="flex flex-col">{children}</ul></ListContext>
   ) : (<div className="flex flex-col gap-2">{children}</div>);

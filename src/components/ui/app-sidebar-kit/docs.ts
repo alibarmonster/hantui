@@ -41,6 +41,7 @@ export const docs: ComponentDocs = {
     "Surfaces are paper, cream and night: fixed palettes set as --sk-* variables on the frame, so they look the same in a light or dark app. Header, footer and rail can take their own surface.",
     "Width is a real size change, so it animates the frame's single grid column (the grid-rows trick, sideways) instead of scaling the panel: text is never distorted and the page beside it follows. Labels fade first, then the column moves. Dragging writes the column width directly and renders React only when it snaps to or from the rail; onWidthChange fires when the drag ends.",
     "The active fill is one Motion layout element shared by all rows. The hover fill is a single element moved by transform.",
+    "The demo's ten presets are compositions of these parts only. Their drawings, names and numbers are invented.",
     "The frame takes its parent's height and scrolls inside; header and footer stay put. Set contained when the drawer should stay inside a positioned parent.",
     "SidebarPlayer is visual only: there is no audio, a simulated clock moves the waveform. SidebarCalendar takes today as a prop so server and client agree.",
   ],
