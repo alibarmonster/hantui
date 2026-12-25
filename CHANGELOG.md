@@ -4,7 +4,7 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ## [Unreleased]
 
-Work toward 0.5.0: 21 new components so far, out of twenty-one planned (#244–264), all in existing categories. No breaking changes.
+Work toward 0.5.0: 21 new components (#244–264), all in existing categories. No breaking changes.
 
 ### Added
 
@@ -33,6 +33,8 @@ Work toward 0.5.0: 21 new components so far, out of twenty-one planned (#244–2
 - `src/lib/gaze.ts`: any number of eyes on one pointer listener and one spring loop, with seeded glances and blinks that never fall together.
 - `src/lib/dot-sphere.ts`: evenly spread sphere points with rotate and project helpers that allocate nothing per frame.
 - `src/lib/paper-grain.ts`: a static, seamlessly tiling paper grain as a CSS background.
+- `src/lib/sidebar/data-blocks.tsx`: the data blocks of App Sidebar Kit (heat map, bars, sparklines, meters, stages, calendar, agenda, player and flow).
+- `src/lib/street/scene.tsx`: the illustrated street behind Street Poster Wall, drawn for day, dusk and night with CSS variables.
 
 ## [0.4.0] - 2026-12-25
 
