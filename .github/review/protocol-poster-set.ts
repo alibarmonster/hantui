@@ -76,15 +76,19 @@ export default async function run(
   const measureMutations = () =>
     page.evaluate(async () => {
       const target = document.querySelector("[data-poster-set]");
-      if (!target) return 0;
-      let writes = 0;
+      if (!target) return "no target";
+      const seen: Record<string, number> = {};
       const mo = new MutationObserver((records) => {
-        writes += records.length;
+        for (const record of records) {
+          const key = `${(record.target as Element).closest?.("[data-poster-id]")?.getAttribute("data-poster-id") ?? record.target.nodeName}.${record.attributeName ?? record.type}`;
+          seen[key] = (seen[key] ?? 0) + 1;
+        }
       });
       mo.observe(target, { attributes: true, characterData: true, subtree: true });
       await new Promise((resolve) => setTimeout(resolve, 900));
       mo.disconnect();
-      return writes;
+      const box = target.getBoundingClientRect();
+      return `${JSON.stringify(seen)} (wall ${Math.round(box.top)} to ${Math.round(box.bottom)} of ${window.innerHeight})`;
     });
 
   await page.evaluate(() => {
@@ -94,7 +98,7 @@ export default async function run(
     document.body.append(spacer);
     window.scrollTo(0, document.documentElement.scrollHeight);
   });
-  await page.waitForTimeout(400);
+  await page.waitForTimeout(1200);
   const offscreenWrites = await measureMutations();
   log(`offscreen animation writes (expect 0): ${offscreenWrites}`);
   await page.evaluate(() => {
