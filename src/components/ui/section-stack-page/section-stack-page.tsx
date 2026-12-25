@@ -189,7 +189,7 @@ export function StackSection({ color, ink = INK, children, peek, sticky = false,
     if (!sheet || !end || sheet.style.position !== "sticky" || !event.target.matches(":focus-visible")) return;
     const box = event.target.getBoundingClientRect();
     const next = end.nextElementSibling;
-    if (!next || next.getBoundingClientRect().top >= box.bottom) return;
+    if (!next || (box.top >= 0 && next.getBoundingClientRect().top >= box.bottom)) return;
     const natural = end.getBoundingClientRect().top - (sheet.getBoundingClientRect().bottom - (box.top + box.height / 2));
     window.scrollBy({ top: natural - window.innerHeight / 2, behavior: "instant" });
   };
@@ -820,7 +820,7 @@ export interface StackTimelineProps {
 
 const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 const STARS = [
-  [6, 12], [17, 30], [29, 7], [43, 22], [52, 9], [63, 33], [72, 14], [90, 40], [96, 19], [38, 44], [11, 52],
+  [6, 4], [17, 55], [29, 5], [46, 22], [52, 9], [63, 33], [72, 8], [90, 44], [96, 12], [38, 47], [8, 62],
 ];
 
 /** Plays the year once: the marker travels, the card pops, one eye opens and shuts again. */
@@ -916,7 +916,7 @@ export function StackTimeline({
     >
       <svg aria-hidden="true" className="absolute inset-0 size-full">
         {STARS.map(([cx, cy], i) => (
-          <circle key={i} cx={`${cx}%`} cy={`${cy}%`} r={i % 3 === 0 ? 3.5 : 2} fill={i % 4 === 0 ? BUTTER : BLUE} />
+          <circle key={i} className={cn(cy > 8 && cy < 36 && "hidden @[640px]:block")} cx={`${cx}%`} cy={`${cy}%`} r={i % 3 === 0 ? 3.5 : 2} fill={i % 4 === 0 ? BUTTER : BLUE} />
         ))}
       </svg>
       <div className="relative flex flex-col gap-5 px-5 pt-14 @[640px]:flex-row @[640px]:items-end @[640px]:justify-between @[640px]:px-12 @[640px]:pt-20">
