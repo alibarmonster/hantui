@@ -256,4 +256,5 @@ export const docsLoaders: Record<string, () => Promise<{ docs: ComponentDocs }>>
   "halftone-bloom": () => import("@/components/ui/halftone-bloom/docs"),
   "lanyard-badge": () => import("@/components/ui/lanyard-badge/docs"),
   "cell-map-poster": () => import("@/components/ui/cell-map-poster/docs"),
+  "material-mascot": () => import("@/components/ui/material-mascot/docs"),
 };

@@ -257,4 +257,5 @@ export const demoLoaders: Record<string, () => Promise<Record<string, unknown>>>
   "halftone-bloom": () => import("@/components/ui/halftone-bloom/demo"),
   "lanyard-badge": () => import("@/components/ui/lanyard-badge/demo"),
   "cell-map-poster": () => import("@/components/ui/cell-map-poster/demo"),
+  "material-mascot": () => import("@/components/ui/material-mascot/demo"),
 };
