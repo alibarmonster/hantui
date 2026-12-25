@@ -284,7 +284,7 @@ export function ChatHeader() {
 
 export function StateMatrix() {
   return (
-    <div className="w-full max-w-4xl overflow-x-auto pb-2">
+    <div className="relative w-full max-w-4xl overflow-x-auto pb-2">
       <table className="w-full min-w-[560px] border-collapse">
         <thead>
           <tr>
