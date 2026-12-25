@@ -1094,164 +1094,164 @@ export function WaveformFootnoteCard({
 
         {/* Middle: waveform that bleeds past both card edges. The padding keeps room for the time labels. */}
         <div className="my-auto py-5">
-        <div
-          ref={waveformRef}
-          onPointerMove={onWaveformPointerMove}
-          onPointerLeave={onWaveformPointerLeave}
-          className="relative z-20 -mx-7 flex select-none items-center"
-        >
-          {/* Tinted selection block — draggable to move the whole window */}
           <div
-            ref={selectionRef}
-            onPointerDown={(e) => startDrag("block", e)}
-            style={{
-              left: `${startPct}%`,
-              width: `${spanPct}%`,
-              top: `${SEL_TOP_PCT}%`,
-              height: `${SEL_HEIGHT_PCT}%`,
-              backgroundColor: "var(--wf-tint)",
-            }}
-            aria-hidden="true"
-            className="absolute z-10 cursor-grab touch-none rounded-[1px] active:cursor-grabbing"
-          />
-
-          {/* Single SVG with 3 clipped bar layers: grey outside, dark selected, accent played */}
-          <svg
-            viewBox={`0 0 ${VIEW_W} ${VIEW_H}`}
-            preserveAspectRatio="xMidYMid meet"
-            aria-hidden="true"
-            className="pointer-events-none relative z-20 block aspect-[432/196] w-full overflow-visible"
+            ref={waveformRef}
+            onPointerMove={onWaveformPointerMove}
+            onPointerLeave={onWaveformPointerLeave}
+            className="relative z-20 -mx-7 flex select-none items-center"
           >
-            <defs>
-              <clipPath id={selClipId}>
-                <rect
-                  ref={selClipRef}
-                  x={(startPct / 100) * VIEW_W}
-                  y={0}
-                  width={(spanPct / 100) * VIEW_W}
-                  height={VIEW_H}
-                />
-              </clipPath>
-              <clipPath id={playClipId}>
-                <rect
-                  ref={playClipRef}
-                  x={(startPct / 100) * VIEW_W}
-                  y={0}
-                  width={0}
-                  height={VIEW_H}
-                />
-              </clipPath>
-            </defs>
-
-            <g>{renderBars("#cdccca", greyBarRefs)}</g>
-            <g clipPath={`url(#${selClipId})`}>{renderBars("var(--wf-dark-bar)", darkBarRefs)}</g>
-            <g clipPath={`url(#${playClipId})`}>{renderBars("var(--wf-accent)", playedBarRefs)}</g>
-          </svg>
-
-          {/* Subtle playhead hairline shown only during playback. Clipped, since the strip slides past the card. */}
-          <div aria-hidden="true" className="pointer-events-none absolute inset-0 z-30 overflow-x-clip">
-          <div
-            ref={playheadRef}
-            aria-hidden="true"
-            style={{ top: `${SEL_TOP_PCT - 2}%`, height: `${SEL_HEIGHT_PCT + 4}%`, opacity: 0 }}
-            className="pointer-events-none absolute inset-x-0 z-30 transition-opacity duration-150 motion-reduce:transition-none"
-          >
-            <span className="absolute inset-y-0 -left-px w-[1.5px] bg-(--wf-accent)" />
-          </div>
-          </div>
-
-          {/* Left trim handle: knob on TOP, time label BELOW */}
-          <div
-            ref={leftHandleRef}
-            role="slider"
-            tabIndex={0}
-            aria-label="Selection start"
-            aria-orientation="horizontal"
-            aria-valuemin={0}
-            aria-valuemax={snapTenth(Math.max(0, currentRange[1] - MIN_SPAN))}
-            aria-valuenow={currentRange[0]}
-            aria-valuetext={formatAriaTime(currentRange[0])}
-            onPointerDown={(e) => startDrag("start", e)}
-            onKeyDown={(e) => onHandleKeyDown("start", e)}
-            style={{
-              left: `${startPct}%`,
-              top: `${SEL_TOP_PCT - 7}%`,
-              height: `${SEL_HEIGHT_PCT + 14}%`,
-              transform: "translate3d(-50%, 0, 0)",
-            }}
-            className="group absolute z-40 flex w-11 cursor-ew-resize touch-none flex-col items-center justify-start outline-none"
-          >
-            {/* Tight visual focus ring wraps only the handle bar & knob, keeping the 44px hit area invisible */}
-            <span
+            {/* Tinted selection block — draggable to move the whole window */}
+            <div
+              ref={selectionRef}
+              onPointerDown={(e) => startDrag("block", e)}
+              style={{
+                left: `${startPct}%`,
+                width: `${spanPct}%`,
+                top: `${SEL_TOP_PCT}%`,
+                height: `${SEL_HEIGHT_PCT}%`,
+                backgroundColor: "var(--wf-tint)",
+              }}
               aria-hidden="true"
-              className="pointer-events-none absolute -top-2 -bottom-1 left-1/2 w-[18px] -translate-x-1/2 rounded-full ring-[#c2410c] ring-offset-2 ring-offset-white transition-shadow group-focus-visible:ring-2"
+              className="absolute z-10 cursor-grab touch-none rounded-[1px] active:cursor-grabbing"
             />
-            {/* Top knob */}
-            <span
+
+            {/* Single SVG with 3 clipped bar layers: grey outside, dark selected, accent played */}
+            <svg
+              viewBox={`0 0 ${VIEW_W} ${VIEW_H}`}
+              preserveAspectRatio="xMidYMid meet"
               aria-hidden="true"
-              className="relative -top-1.5 size-[11px] shrink-0 rounded-[2.5px] bg-(--wf-accent) shadow-[0_1px_2px_rgb(0_0_0/0.16)] transition-transform duration-150 group-hover:scale-120 group-active:scale-110 motion-reduce:transition-none"
-            />
-            {/* Vertical bar */}
-            <span
-              aria-hidden="true"
-              className="absolute top-0 bottom-0 left-1/2 w-[3.5px] -translate-x-1/2 rounded-full bg-(--wf-accent)"
-            />
-            {/* Time label below */}
-            <span
-              ref={leftLabelRef}
-              aria-hidden="true"
-              className="pointer-events-none absolute top-full mt-2.5 font-mono text-[11px] leading-none font-medium tracking-[0.01em] whitespace-nowrap text-[#24201c] tabular-nums"
+              className="pointer-events-none relative z-20 block aspect-[432/196] w-full overflow-visible"
             >
-              {formatClock(currentRange[0])}
-            </span>
-          </div>
+              <defs>
+                <clipPath id={selClipId}>
+                  <rect
+                    ref={selClipRef}
+                    x={(startPct / 100) * VIEW_W}
+                    y={0}
+                    width={(spanPct / 100) * VIEW_W}
+                    height={VIEW_H}
+                  />
+                </clipPath>
+                <clipPath id={playClipId}>
+                  <rect
+                    ref={playClipRef}
+                    x={(startPct / 100) * VIEW_W}
+                    y={0}
+                    width={0}
+                    height={VIEW_H}
+                  />
+                </clipPath>
+              </defs>
 
-          {/* Right trim handle: knob on BOTTOM, time label ABOVE */}
-          <div
-            ref={rightHandleRef}
-            role="slider"
-            tabIndex={0}
-            aria-label="Selection end"
-            aria-orientation="horizontal"
-            aria-valuemin={snapTenth(Math.min(effectiveDuration, currentRange[0] + MIN_SPAN))}
-            aria-valuemax={snapTenth(effectiveDuration)}
-            aria-valuenow={currentRange[1]}
-            aria-valuetext={formatAriaTime(currentRange[1])}
-            onPointerDown={(e) => startDrag("end", e)}
-            onKeyDown={(e) => onHandleKeyDown("end", e)}
-            style={{
-              left: `${endPct}%`,
-              top: `${SEL_TOP_PCT - 7}%`,
-              height: `${SEL_HEIGHT_PCT + 14}%`,
-              transform: "translate3d(-50%, 0, 0)",
-            }}
-            className="group absolute z-40 flex w-11 cursor-ew-resize touch-none flex-col items-center justify-end outline-none"
-          >
-            {/* Tight visual focus ring wraps only the handle bar & knob, keeping the 44px hit area invisible */}
-            <span
-              aria-hidden="true"
-              className="pointer-events-none absolute -top-1 -bottom-2 left-1/2 w-[18px] -translate-x-1/2 rounded-full ring-[#c2410c] ring-offset-2 ring-offset-white transition-shadow group-focus-visible:ring-2"
-            />
-            {/* Time label above */}
-            <span
-              ref={rightLabelRef}
-              aria-hidden="true"
-              className="pointer-events-none absolute bottom-full mb-2.5 font-mono text-[11px] leading-none font-medium tracking-[0.01em] whitespace-nowrap text-[#24201c] tabular-nums"
+              <g>{renderBars("#cdccca", greyBarRefs)}</g>
+              <g clipPath={`url(#${selClipId})`}>{renderBars("var(--wf-dark-bar)", darkBarRefs)}</g>
+              <g clipPath={`url(#${playClipId})`}>{renderBars("var(--wf-accent)", playedBarRefs)}</g>
+            </svg>
+
+            {/* Subtle playhead hairline shown only during playback. Clipped, since the strip slides past the card. */}
+            <div aria-hidden="true" className="pointer-events-none absolute inset-0 z-30 overflow-x-clip">
+              <div
+                ref={playheadRef}
+                aria-hidden="true"
+                style={{ top: `${SEL_TOP_PCT - 2}%`, height: `${SEL_HEIGHT_PCT + 4}%`, opacity: 0 }}
+                className="pointer-events-none absolute inset-x-0 z-30 transition-opacity duration-150 motion-reduce:transition-none"
+              >
+                <span className="absolute inset-y-0 -left-px w-[1.5px] bg-(--wf-accent)" />
+              </div>
+            </div>
+
+            {/* Left trim handle: knob on TOP, time label BELOW */}
+            <div
+              ref={leftHandleRef}
+              role="slider"
+              tabIndex={0}
+              aria-label="Selection start"
+              aria-orientation="horizontal"
+              aria-valuemin={0}
+              aria-valuemax={snapTenth(Math.max(0, currentRange[1] - MIN_SPAN))}
+              aria-valuenow={currentRange[0]}
+              aria-valuetext={formatAriaTime(currentRange[0])}
+              onPointerDown={(e) => startDrag("start", e)}
+              onKeyDown={(e) => onHandleKeyDown("start", e)}
+              style={{
+                left: `${startPct}%`,
+                top: `${SEL_TOP_PCT - 7}%`,
+                height: `${SEL_HEIGHT_PCT + 14}%`,
+                transform: "translate3d(-50%, 0, 0)",
+              }}
+              className="group absolute z-40 flex w-11 cursor-ew-resize touch-none flex-col items-center justify-start outline-none"
             >
-              {formatClock(currentRange[1])}
-            </span>
-            {/* Vertical bar */}
-            <span
-              aria-hidden="true"
-              className="absolute top-0 bottom-0 left-1/2 w-[3.5px] -translate-x-1/2 rounded-full bg-(--wf-accent)"
-            />
-            {/* Bottom knob */}
-            <span
-              aria-hidden="true"
-              className="relative -bottom-1.5 size-[11px] shrink-0 rounded-[2.5px] bg-(--wf-accent) shadow-[0_1px_2px_rgb(0_0_0/0.16)] transition-transform duration-150 group-hover:scale-120 group-active:scale-110 motion-reduce:transition-none"
-            />
+              {/* Tight visual focus ring wraps only the handle bar & knob, keeping the 44px hit area invisible */}
+              <span
+                aria-hidden="true"
+                className="pointer-events-none absolute -top-2 -bottom-1 left-1/2 w-[18px] -translate-x-1/2 rounded-full ring-[#c2410c] ring-offset-2 ring-offset-white transition-shadow group-focus-visible:ring-2"
+              />
+              {/* Top knob */}
+              <span
+                aria-hidden="true"
+                className="relative -top-1.5 size-[11px] shrink-0 rounded-[2.5px] bg-(--wf-accent) shadow-[0_1px_2px_rgb(0_0_0/0.16)] transition-transform duration-150 group-hover:scale-120 group-active:scale-110 motion-reduce:transition-none"
+              />
+              {/* Vertical bar */}
+              <span
+                aria-hidden="true"
+                className="absolute top-0 bottom-0 left-1/2 w-[3.5px] -translate-x-1/2 rounded-full bg-(--wf-accent)"
+              />
+              {/* Time label below */}
+              <span
+                ref={leftLabelRef}
+                aria-hidden="true"
+                className="pointer-events-none absolute top-full mt-2.5 font-mono text-[11px] leading-none font-medium tracking-[0.01em] whitespace-nowrap text-[#24201c] tabular-nums"
+              >
+                {formatClock(currentRange[0])}
+              </span>
+            </div>
+
+            {/* Right trim handle: knob on BOTTOM, time label ABOVE */}
+            <div
+              ref={rightHandleRef}
+              role="slider"
+              tabIndex={0}
+              aria-label="Selection end"
+              aria-orientation="horizontal"
+              aria-valuemin={snapTenth(Math.min(effectiveDuration, currentRange[0] + MIN_SPAN))}
+              aria-valuemax={snapTenth(effectiveDuration)}
+              aria-valuenow={currentRange[1]}
+              aria-valuetext={formatAriaTime(currentRange[1])}
+              onPointerDown={(e) => startDrag("end", e)}
+              onKeyDown={(e) => onHandleKeyDown("end", e)}
+              style={{
+                left: `${endPct}%`,
+                top: `${SEL_TOP_PCT - 7}%`,
+                height: `${SEL_HEIGHT_PCT + 14}%`,
+                transform: "translate3d(-50%, 0, 0)",
+              }}
+              className="group absolute z-40 flex w-11 cursor-ew-resize touch-none flex-col items-center justify-end outline-none"
+            >
+              {/* Tight visual focus ring wraps only the handle bar & knob, keeping the 44px hit area invisible */}
+              <span
+                aria-hidden="true"
+                className="pointer-events-none absolute -top-1 -bottom-2 left-1/2 w-[18px] -translate-x-1/2 rounded-full ring-[#c2410c] ring-offset-2 ring-offset-white transition-shadow group-focus-visible:ring-2"
+              />
+              {/* Time label above */}
+              <span
+                ref={rightLabelRef}
+                aria-hidden="true"
+                className="pointer-events-none absolute bottom-full mb-2.5 font-mono text-[11px] leading-none font-medium tracking-[0.01em] whitespace-nowrap text-[#24201c] tabular-nums"
+              >
+                {formatClock(currentRange[1])}
+              </span>
+              {/* Vertical bar */}
+              <span
+                aria-hidden="true"
+                className="absolute top-0 bottom-0 left-1/2 w-[3.5px] -translate-x-1/2 rounded-full bg-(--wf-accent)"
+              />
+              {/* Bottom knob */}
+              <span
+                aria-hidden="true"
+                className="relative -bottom-1.5 size-[11px] shrink-0 rounded-[2.5px] bg-(--wf-accent) shadow-[0_1px_2px_rgb(0_0_0/0.16)] transition-transform duration-150 group-hover:scale-120 group-active:scale-110 motion-reduce:transition-none"
+              />
+            </div>
           </div>
-        </div>
         </div>
 
         {/* Bottom: mono capital footnote with back link + minimal play button */}
