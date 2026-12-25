@@ -6,7 +6,13 @@ export default async function run(
   log: (line: string) => void,
 ) {
   const set = page.locator("[data-poster-set]").first();
-  await set.scrollIntoViewIfNeeded();
+  await page.waitForTimeout(2000);
+  await page.evaluate(() => window.scrollTo(0, 700));
+  await page.waitForTimeout(1500);
+  await shot("second-row-1.5s");
+  await page.waitForTimeout(1500);
+  await shot("second-row-3s");
+  await page.evaluate(() => window.scrollTo(0, 0));
 
   // Capture rest moments across the staggered wave.
   await page.waitForTimeout(500);
