@@ -381,6 +381,26 @@ void main() {
   float sr = sin(roll);
   vec3 pf = vec3(cr * p2.x - sr * p2.y, sr * p2.x + cr * p2.y, p2.z);
 
+  // Silk: gather the points into streaks that run out from the eye, darkest toward the two poles.
+  vec2 fromEye = pf.xy - vec2(eyeX, eyeY);
+  float eyeDist = length(fromEye);
+  float fold = atan(fromEye.y, fromEye.x)
+    + 0.144 * smoothstep(0.0, 1.0, eyeDist) * noise3(vec3(eyeDist * 2.2 + u_seedPhase, eyeDist * 1.3 - ts * 0.12, 1.7));
+  bool isThread = r0 >= 0.76;
+  float gather = smoothstep(0.12, 0.5, eyeDist) * (isThread ? 0.25 : 1.0);
+  fold -= gather * (
+    0.105 * sin(fold * 8.0 + ts * 0.21 + eyeDist * 2.4)
+    + 0.046 * sin(fold * 19.0 - ts * 0.17 - eyeDist * 3.1)
+    + 0.02 * sin(fold * 43.0 + ts * 0.13 + eyeDist * 4.0)
+  );
+  pf.xy = vec2(eyeX, eyeY) + vec2(cos(fold), sin(fold)) * eyeDist;
+  float cone = pow(abs(sin(fold + 0.12)), 7.0) * smoothstep(0.06, 0.3, eyeDist);
+  float discR = length(pf.xy);
+  float rim = discR < 1.0 ? smoothstep(0.82, 0.985, discR) : 0.0;
+  alphaM *= isThread ? 1.05 : 0.62 + 1.5 * cone + 0.75 * rim;
+  coreW = clamp(coreW + 0.35 * cone, 0.0, 1.0);
+  sizeM *= 1.0 + 0.22 * cone;
+
   float persp = 1.0 / (1.0 - pf.z * 0.14);
   vec2 screenP = pf.xy * persp;
 
@@ -526,7 +546,8 @@ function drawLensFallback(
   const count = FALLBACK_POINTS;
   const base = fibonacciSphere(count);
   const rng = createRandom(seed);
-  const t = STATIC_TIME + seedToPhase(seed);
+  const seedPhase = seedToPhase(seed);
+  const t = STATIC_TIME + seedPhase;
   const ts = t;
 
   const yaw = Math.sin(t * 0.19) * 0.24 + t * 0.07;
@@ -716,8 +737,28 @@ function drawLensFallback(
     const z1 = -syR * px + cy * pz;
     const y2 = cp * py - sp * z1;
     const z2 = sp * py + cp * z1;
-    const xf = cr * x1 - sr * y2;
-    const yf = sr * x1 + cr * y2;
+    let xf = cr * x1 - sr * y2;
+    let yf = sr * x1 + cr * y2;
+
+    const isThread = r0 >= 0.76;
+    const eyeDist = Math.hypot(xf - eyeX, yf - eyeY);
+    let fold =
+      Math.atan2(yf - eyeY, xf - eyeX) +
+      0.144 * smoothstep(0, 1, eyeDist) * noise3Ts(eyeDist * 2.2 + seedPhase, eyeDist * 1.3 - ts * 0.12, 1.7);
+    fold -=
+      smoothstep(0.12, 0.5, eyeDist) *
+      (isThread ? 0.25 : 1) *
+      (0.105 * Math.sin(fold * 8 + ts * 0.21 + eyeDist * 2.4) +
+        0.046 * Math.sin(fold * 19 - ts * 0.17 - eyeDist * 3.1) +
+        0.02 * Math.sin(fold * 43 + ts * 0.13 + eyeDist * 4));
+    xf = eyeX + Math.cos(fold) * eyeDist;
+    yf = eyeY + Math.sin(fold) * eyeDist;
+    const cone = Math.pow(Math.abs(Math.sin(fold + 0.12)), 7) * smoothstep(0.06, 0.3, eyeDist);
+    const discR = Math.hypot(xf, yf);
+    const rim = discR < 1 ? smoothstep(0.82, 0.985, discR) : 0;
+    alphaM *= isThread ? 1.05 : 0.62 + 1.5 * cone + 0.75 * rim;
+    coreW = clamp(coreW + 0.35 * cone, 0, 1);
+    sizeM *= 1 + 0.22 * cone;
     const persp = 1 / (1 - z2 * 0.14);
 
     sxArr[i] = centerX + xf * persp * sphereRadius;
