@@ -30,6 +30,9 @@ export default async function (page: Page, shot: (label: string) => Promise<unkn
   await pick("State", "Notify");
   await wait(1400);
   await shot("ghost-notify");
+  await wait(1500);
+  await shot("ghost-notify-later");
+  log(`faces while notifying: ${await page.evaluate(() => [...document.querySelectorAll<HTMLElement>("[data-face]")].map((el) => el.dataset.face).join(" "))}`);
 
   await pick("Body", "Pocong");
   await pick("State", "Wink");
