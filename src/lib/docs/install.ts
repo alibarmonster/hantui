@@ -33,6 +33,7 @@ const LIB_FILES: Record<string, string> = {
   "@/lib/gaze": "src/lib/gaze.ts",
   "@/lib/dot-sphere": "src/lib/dot-sphere.ts",
   "@/lib/paper-grain": "src/lib/paper-grain.ts",
+  "@/lib/sidebar/data-blocks": "src/lib/sidebar/data-blocks.tsx",
   "@/lib/webgl/use-shader-canvas": "src/lib/webgl/use-shader-canvas.ts",
   "@/lib/webgl/noise.glsl": "src/lib/webgl/noise.glsl.ts",
   "@/lib/webgl/halftone.glsl": "src/lib/webgl/halftone.glsl.ts",

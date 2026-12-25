@@ -262,4 +262,5 @@ export const docsLoaders: Record<string, () => Promise<{ docs: ComponentDocs }>>
   "moodboard-burst": () => import("@/components/ui/moodboard-burst/docs"),
   "cutout-boil-icons": () => import("@/components/ui/cutout-boil-icons/docs"),
   "postage-window-hero": () => import("@/components/ui/postage-window-hero/docs"),
+  "app-sidebar-kit": () => import("@/components/ui/app-sidebar-kit/docs"),
 };

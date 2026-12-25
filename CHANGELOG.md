@@ -4,10 +4,11 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ## [Unreleased]
 
-Work toward 0.5.0: 17 new components so far, out of twenty-one planned (#244–264), all in existing categories. No breaking changes.
+Work toward 0.5.0: 18 new components so far, out of twenty-one planned (#244–264), all in existing categories. No breaking changes.
 
 ### Added
 
+- **Navigation**: App Sidebar Kit (#262), parts that snap into app sidebars: header, rail, search, tabs, sections, trees and nine small data blocks on paper, cream or night surfaces, with one sliding active fill, drag to resize down to an icon rail, keyboard shortcuts and a drawer on phones.
 - **Marketing Sections & Logo Clouds**: Postage Window Hero (#263), a hero around a perforated postage stamp whose picture is a window: six flat layers shift as it tilts, a click postmarks it, and it can be dragged, moved with arrow keys, swapped between three scenes or grown to fill the hero on scroll.
 - **Orbits, Beams & Illustrations**: Cutout Boil Icons (#253), eight paper-cut icons with torn edges that tremble at eight frames a second, each telling a short story on loop, on hover or once, with a grained `CutoutPoster` to set them on and a still pose under reduced motion.
 - **3D & Scroll Galleries**: Moodboard Burst (#251), a mood as a constellation: a centered title tied by live hairlines to seeded, floating images that can be dragged, panned, zoomed and opened, and that retract and burst out again when another mood is chosen.

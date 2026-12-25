@@ -194,6 +194,7 @@ const rows: Record<CategoryId, Row[]> = {
     ["animated-breadcrumb", "Animated Breadcrumb", "Items slide in; overflow collapses into a menu.", "ready"],
     ["animated-pagination", "Animated Pagination", "A sliding indicator with rolling page numbers.", "ready"],
     ["proximity-nav", "Proximity Navigation", "Items scale and brighten as the cursor approaches.", "ready"],
+    ["app-sidebar-kit", "App Sidebar Kit", "Sidebar parts that snap together into ten different products, with trees, tabs, small charts and a rail.", "ready", V050],
   ],
   navbars: [
     ["island-nav", "Island Nav", "A compact dark pill floating at the top that tightens as you scroll.", "ready", V030],
