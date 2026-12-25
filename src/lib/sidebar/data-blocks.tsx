@@ -1089,7 +1089,7 @@ export function SidebarFlow({
   const text = hasSwitch && !on && pausedMeta ? pausedMeta : meta;
 
   return (
-    <div className={cn(card ? cn(sidebarCardClass, "px-3.5 py-2.5") : "px-2.5", className)}>
+    <div className={cn("@container", card ? cn(sidebarCardClass, "px-3.5 py-2.5") : "px-2.5", className)}>
       {title || choices || hasSwitch ? (
         <div className={cn("mb-2.5 flex min-h-5 items-center gap-2", divider && "border-b border-[var(--sk-line,#e6e8e6)] pb-3")}>
           {icon ? (
@@ -1116,12 +1116,12 @@ export function SidebarFlow({
           {hasSwitch ? <SidebarSwitch label={switchLabel ?? title ?? "Enabled"} checked={on} onCheckedChange={setOn} /> : null}
         </div>
       ) : null}
-      <div className="flex items-center gap-1.5">
-        <ul aria-label="Connected steps" className="flex items-center gap-1.5">
+      <div className="flex items-center gap-1.5 @max-[200px]:gap-1">
+        <ul aria-label="Connected steps" className="flex items-center gap-1.5 @max-[200px]:gap-0.5">
           {steps.map((step, i) => (
-            <li key={step.label} className="flex items-center gap-1.5">
-              {arrows && i > 0 ? <ChevronRight aria-hidden="true" className="size-3.5 text-[var(--sk-muted,#65656a)]" /> : null}
-              <span className="inline-flex size-[30px] items-center justify-center rounded-lg border border-[var(--sk-line,#e6e8e6)] bg-[var(--sk-card,#fff)] [&_svg]:size-4">
+            <li key={step.label} className="flex items-center gap-1.5 @max-[200px]:gap-0.5">
+              {arrows && i > 0 ? <ChevronRight aria-hidden="true" className="size-3.5 @max-[200px]:size-3 text-[var(--sk-muted,#65656a)]" /> : null}
+              <span className="inline-flex size-[30px] @max-[200px]:size-7 items-center justify-center rounded-lg border border-[var(--sk-line,#e6e8e6)] bg-[var(--sk-card,#fff)] [&_svg]:size-4">
                 <span aria-hidden="true" className="flex">{step.icon}</span>
                 <span className="sr-only">{step.label}</span>
               </span>
