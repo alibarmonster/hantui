@@ -314,6 +314,7 @@ const rows: Record<CategoryId, Row[]> = {
     ["staking-card", "Staking Card", "APY badge, stake and unstake tabs, live rewards and a claim burst.", "ready", V020],
     ["liquidity-pool-card", "Liquidity Pool Card", "Pair icons, TVL and APR, and a two-handle price range.", "ready", V020],
     ["gas-fee-selector", "Gas Fee Selector", "Slow, standard and fast cards with a live pulse and cost.", "ready", V020],
+    ["protocol-poster-set", "Protocol Poster Set", "Twelve tall geometric posters that each explain one blockchain idea by performing it as a short loop.", "ready", V050],
   ],
   marketing: [
     ["logo-grid", "Logo Grid Hover Reveal", "Logos lift on hover to reveal a Learn More link.", "ready", V020],

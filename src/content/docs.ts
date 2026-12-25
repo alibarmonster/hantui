@@ -263,4 +263,5 @@ export const docsLoaders: Record<string, () => Promise<{ docs: ComponentDocs }>>
   "cutout-boil-icons": () => import("@/components/ui/cutout-boil-icons/docs"),
   "postage-window-hero": () => import("@/components/ui/postage-window-hero/docs"),
   "app-sidebar-kit": () => import("@/components/ui/app-sidebar-kit/docs"),
+  "protocol-poster-set": () => import("@/components/ui/protocol-poster-set/docs"),
 };
