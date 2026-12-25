@@ -245,4 +245,5 @@ export const docsLoaders: Record<string, () => Promise<{ docs: ComponentDocs }>>
   "pass-invite-hero": () => import("@/components/ui/pass-invite-hero/docs"),
   "ink-walker-card": () => import("@/components/ui/ink-walker-card/docs"),
   "line-art-street": () => import("@/components/ui/line-art-street/docs"),
+  "waveform-footnote-card": () => import("@/components/ui/waveform-footnote-card/docs"),
 };

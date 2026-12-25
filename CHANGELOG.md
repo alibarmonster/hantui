@@ -4,10 +4,11 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ## [Unreleased]
 
-Work toward 0.5.0: twenty-one components planned (#244–264), all in existing categories. No breaking changes.
+Work toward 0.5.0: 1 new component so far, out of twenty-one planned (#244–264), all in existing categories. No breaking changes.
 
 ### Added
 
+- **Media, Scroll & Backgrounds**: Waveform Footnote Card (#259), a quote from a recording as a card: one very large line ends in a hand-cut asterisk, the waveform runs off both card edges, and the selected part is the proof. Drag either handle or the whole block to trim in 0.1 s steps, press Space to loop the selection, and follow the asterisk to a real footnote and back.
 - `src/lib/webgl/halftone.glsl.ts`: a screen-locked halftone chunk (dots, checker, solid ink with paper holes) that samples a field once per cell, with a TypeScript twin for 2D canvas fallbacks.
 - `src/lib/gaze.ts`: any number of eyes on one pointer listener and one spring loop, with seeded glances and blinks that never fall together.
 - `src/lib/dot-sphere.ts`: evenly spread sphere points with rotate and project helpers that allocate nothing per frame.

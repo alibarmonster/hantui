@@ -246,4 +246,5 @@ export const demoLoaders: Record<string, () => Promise<Record<string, unknown>>>
   "pass-invite-hero": () => import("@/components/ui/pass-invite-hero/demo"),
   "ink-walker-card": () => import("@/components/ui/ink-walker-card/demo"),
   "line-art-street": () => import("@/components/ui/line-art-street/demo"),
+  "waveform-footnote-card": () => import("@/components/ui/waveform-footnote-card/demo"),
 };

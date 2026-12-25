@@ -128,6 +128,7 @@ const INITIAL_VERSION = "0.1.0";
 const V020 = "0.2.0";
 const V030 = "0.3.0";
 const V040 = "0.4.0";
+const V050 = "0.5.0";
 
 const rows: Record<CategoryId, Row[]> = {
   buttons: [
@@ -263,6 +264,7 @@ const rows: Record<CategoryId, Row[]> = {
     ["aurora-background", "Light Aurora", "Soft pastel blobs drifting on white.", "ready"],
     ["particle-field", "Particle Field", "Canvas particles that repel from the cursor.", "ready"],
     ["shimmering-dots", "Shimmering Grid Dots", "Random dots twinkle across a grid.", "ready"],
+    ["waveform-footnote-card", "Waveform Footnote Card", "A quote from a recording, with a trimmable waveform and a real footnote.", "ready", V050],
   ],
   ai: [
     ["skeleton-reveal", "Skeleton to Content", "A pulsing skeleton cross-fades into content.", "ready"],
