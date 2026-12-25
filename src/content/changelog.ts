@@ -15,7 +15,22 @@ export interface Release {
  */
 export const releases: Release[] = [
   {
+    version: "0.5.0",
+    title: "Pockets, posters and small creatures",
+    summary:
+      "In progress: twenty-one components for existing categories, among them pocket cards with eyes, halftone flowers, data and protocol posters, agent status spheres, a mascot in three materials and a kit of app sidebars.",
+    changes: [
+      {
+        type: "Added",
+        items: [
+          "Four shared helpers: a screen-locked halftone shader chunk, eyes that follow the pointer and blink on a seeded schedule, dot sphere projection, and a tiling paper grain.",
+        ],
+      },
+    ],
+  },
+  {
     version: "0.4.0",
+    date: "2026-12-25",
     title: "Studio pieces and glyph art",
     summary:
       "31 components: a new category of portfolio heroes, hanging cards, crumpling paper, feature cards and images redrawn as glyphs and dithered pixels on a shared glyph engine, plus merging filter chips, a misprinted paragraph, a feature tab stage, holographic tickets, a coin parade, ink and halftone footers, pricing sections, invite pieces, a date and time picker, a voice recorder, and pixel-art and line-art scenes.",

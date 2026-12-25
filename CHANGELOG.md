@@ -4,7 +4,18 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ## [Unreleased]
 
-Work toward 0.4.0: 31 components. Ten (#213–222) form a new category, Studio Pieces & Glyph Art, built on a shared glyph engine; twenty-one more (#223–243) join existing categories, among them pricing, invite and footer sections, a date and time picker, a voice recorder, and pixel-art and line-art pieces. No breaking changes so far.
+Work toward 0.5.0: twenty-one components planned (#244–264), all in existing categories. No breaking changes.
+
+### Added
+
+- `src/lib/webgl/halftone.glsl.ts`: a screen-locked halftone chunk (dots, checker, solid ink with paper holes) that samples a field once per cell, with a TypeScript twin for 2D canvas fallbacks.
+- `src/lib/gaze.ts`: any number of eyes on one pointer listener and one spring loop, with seeded glances and blinks that never fall together.
+- `src/lib/dot-sphere.ts`: evenly spread sphere points with rotate and project helpers that allocate nothing per frame.
+- `src/lib/paper-grain.ts`: a static, seamlessly tiling paper grain as a CSS background.
+
+## [0.4.0] - 2026-12-25
+
+31 components. Ten (#213–222) form a new category, Studio Pieces & Glyph Art, built on a shared glyph engine; twenty-one more (#223–243) join existing categories, among them pricing, invite and footer sections, a date and time picker, a voice recorder, and pixel-art and line-art pieces. No breaking changes.
 
 ### Added
 
@@ -73,7 +84,7 @@ Work toward 0.4.0: 31 components. Ten (#213–222) form a new category, Studio P
 - The README credits ascii-sharks (MIT), which ASCII Shark Sea, ASCII Koi Pond, ASCII Aquarium Background and the ASCII look of Dither Wildlife learn from.
 - The README and package description count 243 components in 22 categories, and the last category card on the landing page fills the rest of its row.
 - Install commands use the `@hantui` namespace (`npx shadcn@latest add @hantui/<name>`) after a one-time `registries` entry in `components.json`, shown on the Installation page, the component pages and in the Copy for AI prompt. Full registry URLs still work without it, and dependencies between hantui components stay full URLs.
-- Version 0.4.0 in progress: the navbar badge and the New badges follow it, so components from 0.3.0 no longer show New. The landing page showcases 0.3.0, the latest shipped release.
+- The navbar badge and the New badges follow 0.4.0, so components from 0.3.0 no longer show New.
 - Search opens and closes without animation, groups results into Components, Categories and Docs (the short groups first before you type), shows each component's category and New badge, and uses a 16px input so phones don't zoom.
 - Code blocks have a dark theme in dark mode (light and dark Shiki themes from one scope table, light colors at least 4.88:1) and line numbers on multi-line blocks.
 - Docs prose is 16px with a 1.6 line height and a 72-character measure.
@@ -171,7 +182,8 @@ Work toward 0.4.0: 31 components. Ten (#213–222) form a new category, Studio P
 - SEO metadata, a sitemap, `robots.txt` and generated Open Graph images for the site and every component.
 - An experimental WebGL2 playground at `/lab`.
 
-[Unreleased]: https://github.com/alibarmonster/hantui/compare/v0.3.0...HEAD
+[Unreleased]: https://github.com/alibarmonster/hantui/compare/v0.4.0...HEAD
+[0.4.0]: https://github.com/alibarmonster/hantui/compare/v0.3.0...v0.4.0
 [0.3.0]: https://github.com/alibarmonster/hantui/compare/v0.2.0...v0.3.0
 [0.2.0]: https://github.com/alibarmonster/hantui/compare/v0.1.0...v0.2.0
 [0.1.0]: https://github.com/alibarmonster/hantui/releases/tag/v0.1.0
