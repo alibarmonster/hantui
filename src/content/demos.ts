@@ -250,4 +250,5 @@ export const demoLoaders: Record<string, () => Promise<Record<string, unknown>>>
   "skeleton-confirm-card": () => import("@/components/ui/skeleton-confirm-card/demo"),
   "compass-arrow-grid": () => import("@/components/ui/compass-arrow-grid/demo"),
   "poster-step-rail": () => import("@/components/ui/poster-step-rail/demo"),
+  "fluted-gradient": () => import("@/components/ui/fluted-gradient/demo"),
 };

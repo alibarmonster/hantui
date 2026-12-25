@@ -345,6 +345,7 @@ const rows: Record<CategoryId, Row[]> = {
     ["pixel-mosaic", "Pixel Mosaic", "A living band of colored pixels with a dissolving edge.", "ready", V030],
     ["pixel-landscape", "Pixel Landscape", "A mountain range in dots, relit by a sun that follows the pointer.", "ready", V030],
     ["dither-wildlife", "Dither Wildlife", "Galloping horses, a wheeling flock or swaying trees in shaded, dithered ASCII.", "ready", V030],
+    ["fluted-gradient", "Fluted Gradient", "A glowing gradient seen through ribbed glass, with bands for posters and heroes.", "ready", V050],
   ],
   orbits: [
     ["orbiting-circles", "Orbiting Circles", "Icons orbit a center element on concentric rings.", "ready", V020],

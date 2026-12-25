@@ -4,10 +4,11 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ## [Unreleased]
 
-Work toward 0.5.0: 4 new components so far, out of twenty-one planned (#244–264), all in existing categories. No breaking changes.
+Work toward 0.5.0: 5 new components so far, out of twenty-one planned (#244–264), all in existing categories. No breaking changes.
 
 ### Added
 
+- **Shaders & Backgrounds**: Fluted Gradient (#252), a drifting gradient seen through ribbed glass, where every rib bends the light into a sharp slice. It has four scenes, a chromatic split, static grain, a light that follows the pointer and ribs that grow in on first view; `FlutedBands` stacks plain and ribbed bands with real text on one shared canvas, and a layered CSS version covers missing WebGL2.
 - **3D & Scroll Galleries**: Poster Step Rail (#244), a still headline beside a looping rail of flat-color posters with original line drawings. The rail takes one step, breathes apart because each poster starts just after the one ahead, and rests; it has drag, arrow keys and a pause button, and becomes a native snap list on narrow screens.
 - **Media, Scroll & Backgrounds**: Compass Arrow Grid (#250), a grid of small compasses that all turn to point at one cell. In auto mode the target jumps and the news travels outward as a wave; in pointer mode the field follows you. Arrows always turn the short way round, a click pins the target, `onTargetChange` makes it a keyboard grid, and above 200 cells it draws on one canvas.
 - **Loaders, AI & Widgets**: Skeleton Confirm Card (#256), one small window that shows a task from start to finish. It comes into focus, its button fills up as the progress bar, and each skeleton bar, measured from the real text, turns into the line that replaces it while the label rolls over and a check draws itself; failures collapse into one message with a retry. `TaskReel` then pulls the finished card back into a row of tiles.
