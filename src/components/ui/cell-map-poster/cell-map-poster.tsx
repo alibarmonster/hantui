@@ -2068,7 +2068,7 @@ export function CellMapPoster({
                 })}
               </div>
             ) : map.scale.type === "categorical" ? (
-              <div className="flex flex-wrap items-center gap-x-2">
+              <div className="-mx-0.5 flex flex-wrap items-center gap-x-0.5">
                 {map.scale.categories.map((cat) => {
                   const isPressed = pinnedFilter === cat.value;
                   return (
@@ -2082,7 +2082,7 @@ export function CellMapPoster({
                       onBlur={() => setHoverFilter(null)}
                       onClick={() => setPinnedFilter((prev) => (prev === cat.value ? null : cat.value))}
                       className={cn(
-                        "inline-flex min-h-10 cursor-pointer items-center gap-1.5 rounded-[3px] px-1 font-mono text-[10px] leading-none outline-none focus-visible:ring-2 focus-visible:ring-[var(--cmp-card-ink)]",
+                        "inline-flex min-h-10 cursor-pointer items-center gap-1 rounded-[3px] px-0.5 font-mono text-[10px] leading-none outline-none focus-visible:ring-2 focus-visible:ring-[var(--cmp-card-ink)]",
                         isPressed && "bg-white/10 ring-1 ring-current",
                       )}
                       style={{ color: isPressed ? palette.cardInk : palette.cardMuted }}
