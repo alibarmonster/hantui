@@ -10,7 +10,7 @@ export function Default() {
 export function PasteYourOwn() {
   const [last, setLast] = useState("Drop an image on a panel, or use its picture button.");
   return (
-    <div className="space-y-3">
+    <div className="w-full space-y-3">
       <StreetPosterWall editable onPosterChange={(id, file) => setLast(`${file.name} is up on the “${id}” panel.`)} />
       <p className="text-center text-sm text-muted-foreground">{last}</p>
     </div>

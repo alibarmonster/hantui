@@ -760,7 +760,7 @@ export function StreetPosterWall({
                           type="button"
                           aria-label={`Paste an image on ${poster.label}`}
                           onClick={() => inputs.current.get(poster.id)?.click()}
-                          className="absolute top-2 right-2 z-20 grid size-11 cursor-pointer place-items-center rounded-full bg-white/95 text-[#15161c] shadow-md ring-1 ring-black/15 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#15161c]"
+                          className="absolute bottom-2 left-2 z-20 grid size-11 cursor-pointer place-items-center rounded-full bg-white/95 text-[#15161c] shadow-md ring-1 ring-black/15 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#15161c]"
                         >
                           <ImagePlus aria-hidden="true" className="size-5" />
                         </button>
