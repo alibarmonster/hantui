@@ -248,4 +248,5 @@ export const docsLoaders: Record<string, () => Promise<{ docs: ComponentDocs }>>
   "waveform-footnote-card": () => import("@/components/ui/waveform-footnote-card/docs"),
   "skeleton-confirm-card": () => import("@/components/ui/skeleton-confirm-card/docs"),
   "compass-arrow-grid": () => import("@/components/ui/compass-arrow-grid/docs"),
+  "poster-step-rail": () => import("@/components/ui/poster-step-rail/docs"),
 };
