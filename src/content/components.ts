@@ -238,6 +238,7 @@ const rows: Record<CategoryId, Row[]> = {
     ["activity-rings", "Activity Rings", "Three concentric rings for move, exercise and stand.", "ready"],
     ["contribution-heatmap", "Contribution Heatmap", "A calendar grid that fades in with a stagger.", "ready"],
     ["stat-card", "Stat Card", "A value, delta badge and mini chart that animate on change.", "ready"],
+    ["cell-map-poster", "Cell Map Poster", "A map drawn in cells, set like a printed poster.", "ready", V050],
   ],
   cards: [
     ["tilt-card", "Tilt Card", "3D perspective tilt with cursor-tracked glare.", "ready"],
