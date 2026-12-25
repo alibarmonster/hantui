@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import {
+  Activity,
   AudioLines,
   Bell,
   BookOpen,
