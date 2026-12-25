@@ -92,7 +92,25 @@ export default async function (
       canvas.dispatchEvent(new Event("webglcontextlost", { cancelable: true }));
     }
   });
-  await wait(350);
+  // Software rendering is slow here, so wait for ink instead of a fixed time, and log the result.
+  const ink = await page.evaluate(async () => {
+    const start = performance.now();
+    let inked = 0;
+    while (performance.now() - start < 8000) {
+      await new Promise((resolve) => setTimeout(resolve, 100));
+      const canvas = document.querySelector<HTMLCanvasElement>("[data-lens-plate] > canvas");
+      const data = canvas?.getContext("2d")?.getImageData(0, 0, canvas.width, canvas.height).data;
+      if (!data) continue;
+      inked = 0;
+      for (let i = 0; i < data.length; i += 4) {
+        if (Math.abs(data[i] - data[0]) > 24) inked++;
+      }
+      if (inked > 0) break;
+    }
+    return { inked, ms: Math.round(performance.now() - start) };
+  });
+  log(`fallback inked pixels: ${ink.inked} after ${ink.ms} ms`);
+  await wait(300);
   const fallbackRenderer = await plate.getAttribute("data-lens-renderer");
   log(`renderer after webglcontextlost: ${fallbackRenderer}`);
   await shot("fallback-2d");
