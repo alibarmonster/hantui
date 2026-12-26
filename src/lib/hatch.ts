@@ -17,8 +17,11 @@ export type Vec2 = readonly [x: number, y: number];
 export type Vec3 = readonly [x: number, y: number, z: number];
 /** Depth and accent layers of every engraving. */
 export type EngravingGroupName = "far" | "mid" | "near" | "accent";
-/** What a stroke is, so a component can draw outlines before hatching. */
-export type EngravingRole = "outline" | "detail" | "hatch" | "accent";
+/**
+ * What a stroke is, so a component can draw outlines before hatching. `shade` is the extra layer
+ * that turns a surface deep dark: it draws in with the hatching and nearly vanishes on a dark page.
+ */
+export type EngravingRole = "outline" | "detail" | "hatch" | "shade" | "accent";
 
 /** One merged SVG `<path>`. */
 export interface EngravingPath {
@@ -54,6 +57,18 @@ export interface EngravingScene {
   };
 }
 
+/**
+ * Opacity multiplier per role for light ink on a dark page. Hatching stays dim so shaded surfaces
+ * remain dark, while outlines and details carry the drawing; without it the art reads as a negative.
+ */
+export const DARK_ROLE_OPACITY: Readonly<Record<EngravingRole, number>> = {
+  outline: 0.9,
+  detail: 0.62,
+  hatch: 0.36,
+  shade: 0.1,
+  accent: 1,
+};
+
 /** Styling for `renderEngravingSvg`. */
 export interface RenderSvgOptions {
   /** Ink color. */
@@ -66,6 +81,8 @@ export interface RenderSvgOptions {
   readonly width?: number;
   /** SVG height attribute. */
   readonly height?: number;
+  /** Opacity multiplier per role, e.g. `DARK_ROLE_OPACITY`. */
+  readonly roleOpacity?: Readonly<Record<EngravingRole, number>>;
 }
 
 /* ---------------------------------------------------------------------------- vector math */
@@ -125,6 +142,8 @@ export interface SurfaceOptions {
   readonly bias?: number | ((u: number, v: number) => number);
   /** Gap between first-family lines in px. */
   readonly spacing?: number;
+  /** `false` keeps the surface as an occluder with outlines only; shade it with `plane`. */
+  readonly hatch?: boolean;
   /** Draw the silhouette where the surface turns away. */
   readonly silhouette?: boolean;
   /** Draw these mesh borders: `u0`, `u1`, `v0`, `v1`. */
@@ -143,6 +162,28 @@ export interface LineOptions {
   readonly opacity?: number;
   /** Ignore the edge fade. */
   readonly keep?: boolean;
+}
+
+/** Parallel strokes laid inside a flat polygon, spaced and angled in screen px. */
+export interface PlaneOptions {
+  /** Depth layer. */
+  readonly group: EngravingGroupName;
+  /** Stroke direction on screen in degrees, `0` to the right, `90` down. */
+  readonly angle: number;
+  /** Gap between strokes in px; may vary across the polygon. */
+  readonly spacing: number | ((x: number, y: number) => number);
+  /** Share of each stroke that is drawn, `1` edge to edge. */
+  readonly length?: number;
+  /** Which end short strokes hang from: `0` the upper end, `1` the lower. */
+  readonly anchor?: 0 | 1;
+  /** Stroke role. */
+  readonly role?: EngravingRole;
+  /** Width in px. */
+  readonly width?: number;
+  /** Opacity. */
+  readonly opacity?: number;
+  /** Screen points to leave bare. */
+  readonly skip?: (x: number, y: number) => boolean;
 }
 
 /** A water plane at `y = 0` with reflections. */
@@ -339,7 +380,7 @@ export class EngravingEngine {
     for (let i = 1; i < points.length; i++) {
       length += Math.hypot(points[i][0] - points[i - 1][0], points[i][1] - points[i - 1][1]);
     }
-    if (length < (role === "hatch" ? 2.4 : 1.6)) return;
+    if (length < (role === "hatch" || role === "shade" ? 2.4 : 1.6)) return;
     const points2 = simplify(points, role === "accent" ? 0.3 : 0.55);
     this.strokes.push({ group, role, points: points2, width, opacity });
   }
@@ -398,6 +439,80 @@ export class EngravingEngine {
   /** Occluding geometry without any strokes of its own. */
   private triangle(a: Vec3, b: Vec3, c: Vec3, tone: number): void {
     this.triangles.push({ p: [a, b, c], tone });
+  }
+
+  /**
+   * Shades a flat 3D polygon with parallel strokes. The strokes are laid out on screen, so their
+   * spacing and angle stay exact, then mapped back onto the plane for hiding.
+   */
+  plane(points: readonly Vec3[], opts: PlaneOptions): void {
+    this.lateJobs.push(() => {
+      const eye = this.opts.eye;
+      const normal = cross3(sub3(points[1], points[0]), sub3(points[points.length - 1], points[0]));
+      const screen: Vec2[] = [];
+      for (const p of points) {
+        const q = this.project(p);
+        if (!q) return;
+        screen.push([q[0], q[1]]);
+      }
+      // Maps a screen point back onto the polygon's plane.
+      const lift = (x: number, y: number): Vec3 => {
+        const ray = sub3(this.unproject(x, y, 1), eye);
+        const slope = dot3(normal, ray);
+        const depth = Math.abs(slope) > 1e-9 ? dot3(normal, sub3(points[0], eye)) / slope : 1;
+        return add3(eye, scale3(ray, depth));
+      };
+      const ink = LAYER_INK[opts.group];
+      const role = opts.role ?? "hatch";
+      const a = (opts.angle * Math.PI) / 180;
+      const dir: Vec2 = [Math.cos(a), Math.sin(a)];
+      const across: Vec2 = [-dir[1], dir[0]];
+      const offsets = screen.map(([x, y]) => x * across[0] + y * across[1]);
+      const last = Math.max(...offsets);
+      const spacingAt = opts.spacing;
+      let c = Math.min(...offsets) + this.rnd.range(0.4, 1.4);
+      while (c < last) {
+        const hits: number[] = [];
+        for (let i = 0; i < screen.length; i++) {
+          const j = (i + 1) % screen.length;
+          if (offsets[i] > c === offsets[j] > c) continue;
+          const t = (c - offsets[i]) / (offsets[j] - offsets[i]);
+          const x = screen[i][0] + (screen[j][0] - screen[i][0]) * t;
+          const y = screen[i][1] + (screen[j][1] - screen[i][1]) * t;
+          hits.push(x * dir[0] + y * dir[1]);
+        }
+        hits.sort((m, n) => m - n);
+        const at = (s: number): Vec2 => [across[0] * c + dir[0] * s, across[1] * c + dir[1] * s];
+        let gap = typeof spacingAt === "number" ? spacingAt : 4;
+        for (let h = 0; h + 1 < hits.length; h += 2) {
+          let from = hits[h] + 0.5;
+          let to = hits[h + 1] - 0.5;
+          if (typeof spacingAt === "function") gap = spacingAt(...at((from + to) / 2));
+          const share = clamp((opts.length ?? 1) * this.rnd.range(0.82, 1.12), 0, 1);
+          if (share < 1) {
+            const cut = (to - from) * (1 - share);
+            if ((opts.anchor ?? 0) === 0 === dir[1] >= 0) to -= cut;
+            else from += cut;
+          }
+          if (to - from < 2) continue;
+          const steps = Math.ceil((to - from) / 1.5);
+          const fadeCut = this.rnd.range(0.08, 0.6);
+          let run: Vec2[] = [];
+          const flush = () => {
+            if (run.length > 1) this.push(opts.group, role, [run[0], run[run.length - 1]], opts.width ?? ink.width, opts.opacity ?? ink.opacity);
+            run = [];
+          };
+          for (let k = 0; k <= steps; k++) {
+            const [x, y] = at(from + ((to - from) * k) / steps);
+            if (!opts.skip?.(x, y) && this.fadeAt(x, y) >= fadeCut && this.visible(x, y, this.project(lift(x, y))?.[2] ?? 1)) {
+              run.push([x, y]);
+            } else flush();
+          }
+          flush();
+        }
+        c += Math.max(0.9, gap) * this.rnd.range(0.88, 1.12);
+      }
+    });
   }
 
   /** A lit, hatched, outlined parametric surface. */
@@ -474,6 +589,7 @@ export class EngravingEngine {
       }
     }
 
+    if (opts.hatch === false) return;
     this.jobs.push(() => {
       const first = opts.along ?? "u";
       const second = first === "u" ? "v" : "u";
@@ -796,10 +912,10 @@ export class EngravingEngine {
     for (const job of this.jobs) job();
     for (const job of this.lateJobs) job();
 
-    const order: Record<EngravingRole, number> = { outline: 0, detail: 1, hatch: 2, accent: 3 };
+    const order: Record<EngravingRole, number> = { outline: 0, detail: 1, hatch: 2, shade: 3, accent: 4 };
     const buckets = new Map<string, Stroke[]>();
     for (const s of this.strokes) {
-      const width = Math.round(clamp(s.width, 0.5, 1.4) * 8) / 8;
+      const width = Math.round(clamp(s.width, 0.4, 1.4) * 10) / 10;
       const opacity = Math.round(clamp(s.opacity, 0.2, 1) * 8) / 8;
       const key = `${s.group}|${s.role}|${width}|${opacity}`;
       const list = buckets.get(key);
@@ -822,7 +938,8 @@ export class EngravingEngine {
       let penY = 0;
       for (const stroke of list) {
         const pts = stroke.points.map(([x, y]) => [Math.round(x * 10), Math.round(y * 10)] as const);
-        d += `M${pts[0][0] / 10} ${pts[0][1] / 10}`;
+        // Later strokes move relative to the pen, which roughly halves the path data.
+        d += d ? `m${(pts[0][0] - penX) / 10} ${(pts[0][1] - penY) / 10}` : `M${pts[0][0] / 10} ${pts[0][1] / 10}`;
         [penX, penY] = pts[0];
         for (let i = 1; i < pts.length; i++) {
           const curve = i < pts.length - 1 && (stroke.soft || isSmooth(stroke.points));
@@ -843,7 +960,7 @@ export class EngravingEngine {
           }
         }
       }
-      d = d.replace(/ -/g, "-").replace(/([ lq-])0\./g, "$1.");
+      d = d.replace(/ -/g, "-").replace(/([ lmq-])0\./g, "$1.");
       groups[group].push({ d, role, width: Number(width), opacity: Number(opacity), segments: count });
       byGroup[group] += count;
       segments += count;
@@ -872,7 +989,10 @@ export function renderEngravingSvg(scene: EngravingScene, opts: RenderSvgOptions
     .map((layer) => {
       const color = layer === "accent" ? (opts.accent ?? scene.accentColor) : (opts.ink ?? "#181a1f");
       const paths = scene.groups[layer]
-        .map((p) => `<path data-role="${p.role}" d="${p.d}" stroke-width="${p.width}" stroke-opacity="${p.opacity}"/>`)
+        .map((p) => {
+          const opacity = Math.round(p.opacity * (opts.roleOpacity?.[p.role] ?? 1) * 1000) / 1000;
+          return `<path data-role="${p.role}" d="${p.d}" stroke-width="${p.width}" stroke-opacity="${opacity}"/>`;
+        })
         .join("");
       return `<g data-layer="${layer}" fill="none" stroke="${color}" stroke-linecap="round" stroke-linejoin="round">${paths}</g>`;
     })
