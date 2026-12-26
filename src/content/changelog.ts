@@ -23,6 +23,7 @@ export const releases: Release[] = [
       {
         type: "Added",
         items: [
+          "Three website templates: Fernwick, a bridge builder's notebook; Halvane, a loud print shop; and Orbiq, a dark launch page for an agent platform.",
           "Engraved Hero: an ink engraving that draws itself around your headline, with a single blue accent.",
           "Exploded Layers: a product drawing that comes apart, layer by layer.",
           "Plug Connect: connect two services by actually plugging them together.",

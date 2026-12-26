@@ -4,10 +4,13 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ## [Unreleased]
 
-Work toward 0.5.0: 48 new components (#244–291), all in existing categories. No breaking changes.
+Work toward 0.5.0: 48 new components (#244–291), all in existing categories, and three new website templates. No breaking changes.
 
 ### Added
 
+- **Templates**: Fernwick, a footbridge builder's site drawn like an engraved field notebook, with a hero that draws itself, a cable that unwinds down the page and a deck that comes apart in layers. Follows the light and dark theme.
+- **Templates**: Halvane, a print studio and shop as loud as a fresh poster, with its own rail and street posters, ink swatches, a catalogue to flip and a cart that prints a receipt. Follows the light and dark theme.
+- **Templates**: Orbiq, a dark launch page for an agent platform where the sections work: ask a question, approve a run, plug in a tool and watch the agent hum.
 - **Marketing**: Section Stack Page (#246), a landing-page shell of round-shouldered color sheets that slide over each other, with hero, scatter, ask, year-line and footer blocks and a folder with eyes that keeps turning up.
 - **Marketing**: Street Poster Wall (#257), a hoarding in a small illustrated city that hangs three to six posters, with passers-by in front, day, dusk and night, and a camera that moves in on a poster; pasted images stay in the browser.
 - **Web3: DeFi & Trading**: Protocol Poster Set (#264), twelve tall geometric posters that each perform one blockchain idea as a short loop, on a wall where the hovered poster widens and opens a reading view.

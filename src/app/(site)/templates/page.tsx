@@ -12,6 +12,33 @@ export const metadata: Metadata = {
 
 const templates = [
   {
+    slug: "fernwick",
+    name: "Fernwick",
+    kind: "Company site",
+    description: "A footbridge builder's site drawn like an engraved field notebook: a hero that draws itself, a cable that unwinds as you scroll and a deck that comes apart in layers.",
+    image: "/templates/fernwick.png",
+    source: "src/app/templates/fernwick/fernwick-site.tsx",
+    components: ["Engraved Hero", "Cable Spool Scroll", "Exploded Layers", "Stats Section", "FAQ Section", "Dot Screen Footer"],
+  },
+  {
+    slug: "halvane",
+    name: "Halvane",
+    kind: "Portfolio and shop",
+    description: "A print studio as loud as a fresh poster: misprinted type, a rail of work, a street wall, ink swatches, a catalogue to flip and a small shop that prints your receipt.",
+    image: "/templates/halvane.png",
+    source: "src/app/templates/halvane/halvane-site.tsx",
+    components: ["Riso Dot Screen", "Misprint Text", "Poster Step Rail", "Street Poster Wall", "Palette Specimen Poster", "Page Flip Book", "Quantity Stepper", "Printed Receipt", "Ink Bloom Footer"],
+  },
+  {
+    slug: "orbiq",
+    name: "Orbiq",
+    kind: "AI product launch",
+    description: "A dark launch page for an agent platform where every section works: ask a question, approve a run, plug in a tool and watch the agent hum.",
+    image: "/templates/orbiq.png",
+    source: "src/app/templates/orbiq/orbiq-site.tsx",
+    components: ["Glass Arc Hero", "AI Prompt Input", "Answer Beam", "Cutout Agent Run", "Plug Connect", "Signal Spectrogram", "Glass Tier Pricing", "FAQ Section", "Dot Screen Footer"],
+  },
+  {
     slug: "pennant",
     name: "Pennant",
     kind: "SaaS marketing site",
@@ -27,10 +54,10 @@ export default function TemplatesPage() {
     <div className="mx-auto w-full max-w-6xl px-4 pt-10 pb-24 sm:px-6">
       <PageHeader title="Templates" description="Complete websites built from hantui components. Open one to see it live, then copy the parts you need." />
       <ul className="mt-10 grid gap-8">
-        {templates.map((t) => (
+        {templates.map((t, index) => (
           <li key={t.slug} className="overflow-hidden rounded-2xl border border-border bg-background">
             <Link href={`/templates/${t.slug}`} className="focus-ring group block overflow-hidden border-b border-border bg-surface">
-              <Image src={t.image} alt={`${t.name} template preview`} width={1440} height={900} className="w-full transition-transform duration-500 ease-out group-hover:scale-[1.015] motion-reduce:transition-none" priority />
+              <Image src={t.image} alt={`${t.name} template preview`} width={1440} height={900} className="w-full transition-transform duration-500 ease-out group-hover:scale-[1.015] motion-reduce:transition-none" priority={index === 0} />
             </Link>
             <div className="grid gap-6 p-6 md:grid-cols-[1fr_auto] md:items-start">
               <div>
