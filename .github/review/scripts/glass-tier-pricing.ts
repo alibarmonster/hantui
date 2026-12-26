@@ -14,8 +14,14 @@ export default async (page: Page, shot: (label: string) => Promise<unknown>, log
   await page.getByRole("radio", { name: "Yearly" }).click();
   await page.waitForTimeout(1200);
   log(`yearly: ${(await page.locator('[data-tier="studio"] h3 ~ p').last().innerText()).replace(/\s+/g, " ")}`);
-  await page.evaluate(() => document.documentElement.setAttribute("data-theme", "dark"));
+  await page.evaluate(() => document.querySelector("main")?.setAttribute("data-theme", "dark"));
   await page.locator('[data-tier="agency"]').hover();
   await page.waitForTimeout(900);
   await shot("hover-dark");
+  await page.evaluate(() => {
+    document.documentElement.setAttribute("data-theme", "dark");
+    document.querySelector("main")?.setAttribute("data-theme", "light");
+  });
+  await page.waitForTimeout(400);
+  await shot("light-on-dark");
 };
