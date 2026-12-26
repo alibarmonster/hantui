@@ -354,6 +354,7 @@ const rows: Record<CategoryId, Row[]> = {
     ["facade-light-hero", "Facade Light Hero", "A flat archive hero whose shadows move with the sun, with night windows and doors that open.", "ready", V050],
     ["glass-arc-hero", "Glass Arc Hero", "A hero with a panel of glass domes that breathe, a frosted stat card and the same art set into the headline.", "ready", V050],
     ["guideline-board", "Guideline Board", "A brand guide on one board that builds itself, holds, clears and starts again.", "ready", V050],
+    ["garden-sign-in", "Garden Sign-in", "A full-screen sign-in with one button, set in eight playable crayon gardens.", "ready", V050],
   ],
   shaders: [
     ["cloud-shader", "Cloud Shader", "Soft procedural clouds drifting across a sky gradient.", "ready", V020],

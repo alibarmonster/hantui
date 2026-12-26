@@ -289,4 +289,5 @@ export const demoLoaders: Record<string, () => Promise<Record<string, unknown>>>
   "video-time-block": () => import("@/components/ui/video-time-block/demo"),
   "cutout-agent-run": () => import("@/components/ui/cutout-agent-run/demo"),
   "stack-swap-figure": () => import("@/components/ui/stack-swap-figure/demo"),
+  "garden-sign-in": () => import("@/components/ui/garden-sign-in/demo"),
 };

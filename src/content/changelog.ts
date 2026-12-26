@@ -23,6 +23,7 @@ export const releases: Release[] = [
       {
         type: "Added",
         items: [
+          "Garden Sign-in: one button to sign in, with a crayon garden to play with while you decide.",
           "Stack Swap Figure: swap the head, middle or base of a little paper creature and it stays one creature.",
           "Cutout Agent Run: a torn-paper card where you approve or deny an agent, then pause its run or hold the picture to rein it in.",
           "Video Time Block: a clip that grows into a solid block of time you can scrub, turn and search.",
