@@ -51,6 +51,11 @@ jobs:
           wait "$packages"
       - name: Take the screenshots
         run: |
+          extra=".github/review/extra/$SLUG.tsx"
+          if [ -f "$extra" ]; then
+            cat "$extra" >> "src/components/ui/$SLUG/demo.tsx"
+            sed -i 's/import { specimenPalette }/import { specimenPalette, specimenPalettes }/' "src/components/ui/$SLUG/demo.tsx"
+          fi
           bunx next dev -p 3000 >"$RUNNER_TEMP/next.log" 2>&1 &
           curl -s --retry 60 --retry-delay 1 --retry-connrefused -o /dev/null "http://localhost:3000/preview/$SLUG"
           node "$RUNNER_TEMP/shots/shots.ts" "$SLUG" | tee report.txt
