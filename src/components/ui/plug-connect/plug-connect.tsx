@@ -1307,8 +1307,11 @@ export function PlugConnect({
   // Announce state transitions once in the polite live region (skip initial mount).
   const resolvedError =
     runtimeError ?? errorMessage ?? messages?.error ?? "Connection refused";
+  const isDriving =
+    drivingConnect && (currentState === "disconnected" || currentState === "error");
+  const isBusy = currentState === "connecting" || isDriving;
   const statusText =
-    currentState === "connecting"
+    isBusy
       ? (messages?.connecting ?? "Connecting...")
       : currentState === "connected"
         ? (messages?.connected ?? "Connected")
@@ -1561,10 +1564,6 @@ export function PlugConnect({
 
   /* ------------------------------------------------------------------------------------ markup */
 
-  const isDriving =
-    drivingConnect && (currentState === "disconnected" || currentState === "error");
-  const isBusy = currentState === "connecting" || isDriving;
-
   const buttonVisibleLabel = isBusy
     ? "Connecting"
     : currentState === "connected"
@@ -1596,7 +1595,7 @@ export function PlugConnect({
   const statusTextClass =
     currentState === "connected"
       ? "text-success"
-      : currentState === "connecting"
+      : isBusy
         ? "text-warning"
         : currentState === "error"
           ? "text-destructive-text"
@@ -1605,7 +1604,7 @@ export function PlugConnect({
   const dotClass =
     currentState === "connected"
       ? "bg-success"
-      : currentState === "connecting"
+      : isBusy
         ? "bg-warning animate-pulse motion-reduce:animate-none"
         : currentState === "error"
           ? "bg-destructive"

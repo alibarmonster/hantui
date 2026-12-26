@@ -484,19 +484,16 @@ export function ExplodedLayers({
   const manualProgressRef = useRef<number>(manualProgress);
   const triggerRef = useRef<ExplodedLayersTrigger>(trigger);
   const wakeRef = useRef<() => void>(() => {});
-  const remeasureRef = useRef<() => void>(() => {});
   const onActiveChangeRef = useRef(onActiveChange);
   const isControlledActiveRef = useRef(activeId !== undefined);
 
   useEffect(() => {
-    const wasActive = activeIdRef.current !== null;
     activeIdRef.current = currentActiveId;
     controlledProgressRef.current = progress;
     manualProgressRef.current = manualProgress;
     triggerRef.current = trigger;
     onActiveChangeRef.current = onActiveChange;
     isControlledActiveRef.current = activeId !== undefined;
-    if (wasActive && currentActiveId === null) remeasureRef.current();
     wakeRef.current();
   }, [currentActiveId, progress, manualProgress, trigger, onActiveChange, activeId]);
 
@@ -566,6 +563,7 @@ export function ExplodedLayers({
     let lastFrameTime = 0;
     let lastStageW = -1;
     let lastSvgH = -1;
+    let lastListH = -1;
 
     let introStarted = false;
     let introElapsed = reducedMotion ? VIEW_INTRO_MS : 0;
@@ -606,7 +604,13 @@ export function ExplodedLayers({
       const stageRect = stage.getBoundingClientRect();
       const svgRect = drawingSvg.getBoundingClientRect();
       if (stageRect.width <= 0 || svgRect.width <= 0 || svgRect.height <= 0) return;
-      if (!force && Math.abs(stageRect.width - lastStageW) < 1 && Math.abs(svgRect.height - lastSvgH) < 1) {
+      const listH = listRef.current?.offsetHeight ?? 0;
+      if (
+        !force &&
+        Math.abs(stageRect.width - lastStageW) < 1 &&
+        Math.abs(svgRect.height - lastSvgH) < 1 &&
+        Math.abs(listH - lastListH) < 1
+      ) {
         return;
       }
       lastStageW = stageRect.width;
@@ -635,7 +639,7 @@ export function ExplodedLayers({
 
       // Align desktop labels to their exploded marker Ys cleanly without overlapping siblings.
       const listEl = listRef.current;
-      if (listEl && activeIdRef.current === null) {
+      if (listEl) {
         for (const layer of scene.layers) {
           itemRefs.current[layer.item.id]?.style.setProperty("--el-mt", "0px");
         }
@@ -644,8 +648,10 @@ export function ExplodedLayers({
         for (let i = 0; i < count; i++) {
           const layer = scene.layers[i];
           const itemEl = itemRefs.current[layer.item.id];
-          if (!itemEl) continue;
-          const itemH = itemEl.getBoundingClientRect().height;
+          const btnEl = buttonRefs.current[layer.item.id];
+          if (!itemEl || !btnEl) continue;
+          // An open (or still closing) detail panel must not move the labels below it.
+          const itemH = btnEl.getBoundingClientRect().bottom - itemEl.getBoundingClientRect().top;
           const markerScreenY = svgOffY + (layer.explodedY + layer.markerY - scene.vbY) * scale;
           const desiredTop = markerScreenY - listTop - 4;
           const minTop = i === 0 ? 0 : cursorY + 12;
@@ -654,6 +660,11 @@ export function ExplodedLayers({
           cursorY = actualTop + itemH;
         }
       }
+
+      lastListH = listEl?.offsetHeight ?? 0;
+
+      // Leaders are hidden while a layer is inspected; closing it resizes the list and measures again.
+      if (activeIdRef.current !== null) return;
 
       const measured: Record<string, LeaderGeometry> = {};
       let prevItemBottom = -Infinity;
@@ -827,6 +838,8 @@ export function ExplodedLayers({
       if (disposed || !isVisible || !tabVisible) return;
 
       const dt = Math.min(0.05, Math.max(0.001, lastFrameTime > 0 ? (now - lastFrameTime) / 1000 : 1 / 60));
+      // The opening keeps real time on slow devices instead of stretching with each long frame.
+      const introDt = lastFrameTime > 0 ? Math.min(0.25, (now - lastFrameTime) / 1000) : dt;
       lastFrameTime = now;
 
       const active = activeIdRef.current;
@@ -836,7 +849,7 @@ export function ExplodedLayers({
       let needsMore = false;
 
       if (controlled === undefined && mode === "view" && !reducedMotion && introStarted && introElapsed < VIEW_INTRO_MS) {
-        introElapsed = Math.min(VIEW_INTRO_MS, introElapsed + dt * 1000);
+        introElapsed = Math.min(VIEW_INTRO_MS, introElapsed + introDt * 1000);
         if (introElapsed < VIEW_INTRO_MS) needsMore = true;
       }
 
@@ -962,9 +975,6 @@ export function ExplodedLayers({
     }
 
     wakeRef.current = wake;
-    remeasureRef.current = () => {
-      requestAnimationFrame(() => measureLeaders(true));
-    };
 
     const io = new IntersectionObserver(
       (entries) => {
@@ -1021,6 +1031,7 @@ export function ExplodedLayers({
 
     const ro = new ResizeObserver(scheduleMeasure);
     ro.observe(stage);
+    if (listRef.current) ro.observe(listRef.current);
 
     const onFontsDone = () => {
       measureLeaders(true);
@@ -1044,7 +1055,6 @@ export function ExplodedLayers({
     return () => {
       disposed = true;
       wakeRef.current = () => {};
-      remeasureRef.current = () => {};
       cancelAnimationFrame(initialMeasureRaf);
       if (rafId !== 0) cancelAnimationFrame(rafId);
       if (resizeTimer !== undefined) clearTimeout(resizeTimer);
@@ -1154,7 +1164,7 @@ export function ExplodedLayers({
         className="relative grid grid-cols-1 gap-3 px-4 pt-2 pb-3 @[36rem]:grid-cols-[minmax(164px,29%)_1fr] @[36rem]:items-stretch @[36rem]:gap-2 @[36rem]:px-8 @[36rem]:pt-2 @[36rem]:pb-3"
       >
         {/* Isometric & flat inspection SVG drawing (decorative, aria-hidden) */}
-        <div className="relative order-1 flex items-center justify-center @[36rem]:order-2">
+        <div className="relative order-1 flex items-center justify-center @[36rem]:order-2 @[36rem]:items-start">
           <svg
             ref={drawingSvgRef}
             viewBox={`${scene.vbX} ${scene.vbY} ${scene.vbW} ${scene.vbH}`}
@@ -1374,7 +1384,7 @@ export function ExplodedLayers({
         <ul
           ref={listRef}
           aria-label="Assembly layers"
-          className="relative z-20 order-2 flex flex-col gap-2 @[36rem]:order-1 @[36rem]:gap-0"
+          className="relative z-20 order-2 flex flex-col gap-2 @[36rem]:order-1 @[36rem]:gap-0 @[36rem]:self-start"
         >
           {scene.layers.map((layer) => {
             const { id, label, description, detail } = layer.item;

@@ -1625,7 +1625,8 @@ export function CableSpoolScroll({
         targetFrac = 1;
       } else {
         const frac = rt.restingClipFracs[index] ?? index / Math.max(1, count - 1);
-        targetFrac = Math.min(0.99, frac + 0.015);
+        // Past the clip, so it still closes when the emptier spool changes the cable's lead-in.
+        targetFrac = Math.min(0.98, frac + 30 / rt.restingTotalLen);
       }
 
       const targetPos = bounds.start + (bounds.end - bounds.start) * targetFrac;
