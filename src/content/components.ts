@@ -242,6 +242,7 @@ const rows: Record<CategoryId, Row[]> = {
     ["cell-map-poster", "Cell Map Poster", "A map drawn in cells, set like a printed poster.", "ready", V050],
     ["palette-specimen-poster", "Palette Specimen Poster", "A color palette as a poster with living art, rows that copy each color and a button to try it on a page.", "ready", V050],
     ["signal-spectrogram", "Signal Spectrogram", "A live spectrogram in square dots that finds each fault, boxes it and lets you mark your own.", "ready", V050],
+    ["dither-year-landscape", "Dither Year Landscape", "A year of values drawn as a pixel landscape that you can probe month by month.", "ready", V050],
   ],
   cards: [
     ["tilt-card", "Tilt Card", "3D perspective tilt with cursor-tracked glare.", "ready"],
