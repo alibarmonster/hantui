@@ -4,7 +4,7 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ## [Unreleased]
 
-Work toward 0.5.0: 22 new components (#244–291), all in existing categories. No breaking changes.
+Work toward 0.5.0: 23 new components (#244–291), all in existing categories. No breaking changes.
 
 ### Added
 
@@ -30,6 +30,7 @@ Work toward 0.5.0: 22 new components (#244–291), all in existing categories. N
 - **Loaders, AI & Widgets**: Skeleton Confirm Card (#256), one small window that shows a task from start to finish. It comes into focus, its button fills up as the progress bar, and each skeleton bar, measured from the real text, turns into the line that replaces it while the label rolls over and a check draws itself; failures collapse into one message with a retry. `TaskReel` then pulls the finished card back into a row of tiles.
 - **Media, Scroll & Backgrounds**: Waveform Footnote Card (#259), a quote from a recording as a card: one very large line ends in a hand-cut asterisk, the waveform runs off both card edges, and the selected part is the proof. Drag either handle or the whole block to trim in 0.1 s steps, press Space to loop the selection, and follow the asterisk to a real footnote and back.
 - **Shaders & Backgrounds**: Light Scene Gradient (#276), eight grainy light scenes drawn by small shaders, with custom colors, a progress control, pointer drift and an optional text scrim. It holds a WebGL context only near the viewport and falls back to CSS gradients.
+- **Shaders & Backgrounds**: Riso Dot Screen (#267), a domain-warped gradient printed through a rotated dot screen in tinted or overprinted inks; it loops seamlessly, can be scrubbed with `progress` and swells under a press.
 - `src/lib/webgl/halftone.glsl.ts`: a screen-locked halftone chunk (dots, checker, solid ink with paper holes) that samples a field once per cell, with a TypeScript twin for 2D canvas fallbacks.
 - `src/lib/gaze.ts`: any number of eyes on one pointer listener and one spring loop, with seeded glances and blinks that never fall together.
 - `src/lib/dot-sphere.ts`: evenly spread sphere points with rotate and project helpers that allocate nothing per frame.

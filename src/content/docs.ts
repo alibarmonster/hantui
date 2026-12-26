@@ -267,4 +267,5 @@ export const docsLoaders: Record<string, () => Promise<{ docs: ComponentDocs }>>
   "street-poster-wall": () => import("@/components/ui/street-poster-wall/docs"),
   "section-stack-page": () => import("@/components/ui/section-stack-page/docs"),
   "light-scene-gradient": () => import("@/components/ui/light-scene-gradient/docs"),
+  "riso-dot-screen": () => import("@/components/ui/riso-dot-screen/docs"),
 };
