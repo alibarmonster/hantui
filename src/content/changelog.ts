@@ -23,6 +23,7 @@ export const releases: Release[] = [
       {
         type: "Added",
         items: [
+          "Cable Spool Scroll: scroll, and a spool pays out a cable that links every stop down the page.",
           "Garden Sign-in: one button to sign in, with a crayon garden to play with while you decide.",
           "Stack Swap Figure: swap the head, middle or base of a little paper creature and it stays one creature.",
           "Cutout Agent Run: a torn-paper card where you approve or deny an agent, then pause its run or hold the picture to rein it in.",

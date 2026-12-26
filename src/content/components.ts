@@ -280,6 +280,7 @@ const rows: Record<CategoryId, Row[]> = {
     ["petal-shutter-portrait", "Petal Shutter Portrait", "A portrait behind six rounded wedges that open like a camera shutter, in front of a fan of glossy petals.", "ready", V050],
     ["needle-vortex-field", "Needle Vortex Field", "A field of short needles that combs itself around a drifting or pointer-led center.", "ready", V050],
     ["video-time-block", "Video Time Block", "A video as a solid block of time: the front shows the current frame, the depth holds every other moment, and tracks run along the top.", "ready", V050],
+    ["cable-spool-scroll", "Cable Spool Scroll", "A reading progress bar drawn as a cable spool that pays out down the page and clips to each stop.", "ready", V050],
   ],
   ai: [
     ["skeleton-reveal", "Skeleton to Content", "A pulsing skeleton cross-fades into content.", "ready"],

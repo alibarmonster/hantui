@@ -4,7 +4,7 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ## [Unreleased]
 
-Work toward 0.5.0: 44 new components (#244–291), all in existing categories. No breaking changes.
+Work toward 0.5.0: 45 new components (#244–291), all in existing categories. No breaking changes.
 
 ### Added
 
@@ -52,6 +52,7 @@ Work toward 0.5.0: 44 new components (#244–291), all in existing categories. N
 - **Loaders, AI & Widgets**: Cutout Agent Run (#278), an approval card for an AI agent told in torn paper at 8 frames a second, with Approve, Deny, Pause and Resume and a different scene for each of six states. Holding the picture halts the run until you let go.
 - **Toggles & Selection**: Stack Swap Figure (#279), a configurator drawn as a three-block torn-paper creature where each swap knocks the old block out and slams the new one in. Choices are radio groups with arrows, swipe and Shuffle, and an invalid mix makes it shake its head with a text message.
 - **Marketing Sections & Logo Clouds**: Garden Sign-in (#285), a full-screen sign-in with one action set in eight crayon gardens you can play with. It has waiting, success and error states, a daily or seeded scene, and finished still pictures under reduced motion.
+- **Media, Scroll & Backgrounds**: Cable Spool Scroll (#274), a line-drawn spool that turns as you scroll and pays out a cable through each stop to a socket at the end. Clips close and titles get their highlight as the cable arrives, and fast scrolling makes it swing.
 - `src/lib/webgl/halftone.glsl.ts`: a screen-locked halftone chunk (dots, checker, solid ink with paper holes) that samples a field once per cell, with a TypeScript twin for 2D canvas fallbacks.
 - `src/lib/gaze.ts`: any number of eyes on one pointer listener and one spring loop, with seeded glances and blinks that never fall together.
 - `src/lib/dot-sphere.ts`: evenly spread sphere points with rotate and project helpers that allocate nothing per frame.

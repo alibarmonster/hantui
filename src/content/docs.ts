@@ -289,4 +289,5 @@ export const docsLoaders: Record<string, () => Promise<{ docs: ComponentDocs }>>
   "cutout-agent-run": () => import("@/components/ui/cutout-agent-run/docs"),
   "stack-swap-figure": () => import("@/components/ui/stack-swap-figure/docs"),
   "garden-sign-in": () => import("@/components/ui/garden-sign-in/docs"),
+  "cable-spool-scroll": () => import("@/components/ui/cable-spool-scroll/docs"),
 };
