@@ -269,4 +269,5 @@ export const docsLoaders: Record<string, () => Promise<{ docs: ComponentDocs }>>
   "light-scene-gradient": () => import("@/components/ui/light-scene-gradient/docs"),
   "riso-dot-screen": () => import("@/components/ui/riso-dot-screen/docs"),
   "halftone-ribbon": () => import("@/components/ui/halftone-ribbon/docs"),
+  "needle-vortex-field": () => import("@/components/ui/needle-vortex-field/docs"),
 };

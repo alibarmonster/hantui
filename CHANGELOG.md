@@ -4,7 +4,7 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ## [Unreleased]
 
-Work toward 0.5.0: 24 new components (#244–291), all in existing categories. No breaking changes.
+Work toward 0.5.0: 25 new components (#244–291), all in existing categories. No breaking changes.
 
 ### Added
 
@@ -32,6 +32,7 @@ Work toward 0.5.0: 24 new components (#244–291), all in existing categories. N
 - **Shaders & Backgrounds**: Light Scene Gradient (#276), eight grainy light scenes drawn by small shaders, with custom colors, a progress control, pointer drift and an optional text scrim. It holds a WebGL context only near the viewport and falls back to CSS gradients.
 - **Shaders & Backgrounds**: Riso Dot Screen (#267), a domain-warped gradient printed through a rotated dot screen in tinted or overprinted inks; it loops seamlessly, can be scrubbed with `progress` and swells under a press.
 - **Shaders & Backgrounds**: Halftone Ribbon (#269), a banded or braided ribbon of dots with a ragged edge and twinkling dot stars; it grows in from the left, lifts under the pointer and takes a specimen palette.
+- **Media, Scroll & Backgrounds**: Needle Vortex Field (#268), a canvas grid of headless needles shaded by distance that turn on springs around up to three centers, follow seeded wind in flow mode and ripple on click.
 - `src/lib/webgl/halftone.glsl.ts`: a screen-locked halftone chunk (dots, checker, solid ink with paper holes) that samples a field once per cell, with a TypeScript twin for 2D canvas fallbacks.
 - `src/lib/gaze.ts`: any number of eyes on one pointer listener and one spring loop, with seeded glances and blinks that never fall together.
 - `src/lib/dot-sphere.ts`: evenly spread sphere points with rotate and project helpers that allocate nothing per frame.
