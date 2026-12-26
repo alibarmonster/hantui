@@ -273,4 +273,5 @@ export const demoLoaders: Record<string, () => Promise<Record<string, unknown>>>
   "needle-vortex-field": () => import("@/components/ui/needle-vortex-field/demo"),
   "texture-tile-cards": () => import("@/components/ui/texture-tile-cards/demo"),
   "palette-specimen-poster": () => import("@/components/ui/palette-specimen-poster/demo"),
+  "banner-shuffle-stack": () => import("@/components/ui/banner-shuffle-stack/demo"),
 };

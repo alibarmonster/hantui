@@ -4,7 +4,7 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ## [Unreleased]
 
-Work toward 0.5.0: 27 new components (#244–291), all in existing categories. No breaking changes.
+Work toward 0.5.0: 28 new components (#244–291), all in existing categories. No breaking changes.
 
 ### Added
 
@@ -35,6 +35,7 @@ Work toward 0.5.0: 27 new components (#244–291), all in existing categories. N
 - **Media, Scroll & Backgrounds**: Needle Vortex Field (#268), a canvas grid of headless needles shaded by distance that turn on springs around up to three centers, follow seeded wind in flow mode and ripple on click.
 - **Cards & Layout**: Texture Tile Cards (#271), a feature card with a reactive 2D canvas texture (cubes, characters, wire net, cut tiles or dots) that melts into the card color, plus a standalone `TextureField`.
 - **Numbers & Data Display**: Palette Specimen Poster (#270), a tall poster with five color roles that copy their hex, contrast ratios, a loop scrubber, "Try it" with Undo and a SpecimenWall that widens the hovered poster.
+- **3D Galleries & Carousels**: Banner Shuffle Stack (#275), five slots that turn at trailer or calm pace with a slow creep between changes, never more than twice a second, with wheel, drag, key and button control.
 - `src/lib/webgl/halftone.glsl.ts`: a screen-locked halftone chunk (dots, checker, solid ink with paper holes) that samples a field once per cell, with a TypeScript twin for 2D canvas fallbacks.
 - `src/lib/gaze.ts`: any number of eyes on one pointer listener and one spring loop, with seeded glances and blinks that never fall together.
 - `src/lib/dot-sphere.ts`: evenly spread sphere points with rotate and project helpers that allocate nothing per frame.

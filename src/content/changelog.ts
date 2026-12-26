@@ -23,6 +23,7 @@ export const releases: Release[] = [
       {
         type: "Added",
         items: [
+          "Banner Shuffle Stack: wide banners that flip through themselves and hold when you hover.",
           "Palette Specimen Poster: a color palette you can copy from or try on your page.",
           "Texture Tile Cards: five cards whose textures rise, gather, bend, break and make way under the pointer.",
           "Needle Vortex Field: a field of needles that combs itself around your pointer.",
