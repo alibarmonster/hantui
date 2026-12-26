@@ -277,4 +277,5 @@ export const docsLoaders: Record<string, () => Promise<{ docs: ComponentDocs }>>
   "contour-well": () => import("@/components/ui/contour-well/docs"),
   "signal-spectrogram": () => import("@/components/ui/signal-spectrogram/docs"),
   "dither-year-landscape": () => import("@/components/ui/dither-year-landscape/docs"),
+  "text-ring-tunnel": () => import("@/components/ui/text-ring-tunnel/docs"),
 };

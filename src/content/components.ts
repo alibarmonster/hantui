@@ -227,6 +227,7 @@ const rows: Record<CategoryId, Row[]> = {
     ["gradient-text", "Gradient Text", "A slow gradient wash moves across the letters.", "ready"],
     ["misprint-text", "Misprint Text", "A paragraph that prints like a misregistered press, with stickers and glitches.", "ready", V040],
     ["ink-swell-headline", "Ink Swell Headline", "A headline that rises light, floods with ink from left to right and dries heavier.", "ready", V050],
+    ["text-ring-tunnel", "Text Ring Tunnel", "A tunnel of text rings where falling statements come back as answers that disagree.", "ready", V050],
   ],
   data: [
     ["number-ticker", "Number Ticker", "Counts up when it scrolls into view.", "ready"],

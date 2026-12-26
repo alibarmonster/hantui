@@ -47,6 +47,7 @@ const LIB_FILES: Record<string, string> = {
   "@/lib/light-scenes/brush.glsl": "src/lib/light-scenes/brush.glsl.ts",
   "@/lib/light-scenes/dusk.glsl": "src/lib/light-scenes/dusk.glsl.ts",
   "@/lib/year-landscape/scene": "src/lib/year-landscape/scene.ts",
+  "@/lib/text-ring/tunnel": "src/lib/text-ring/tunnel.ts",
   "@/lib/paper-grain": "src/lib/paper-grain.ts",
   "@/lib/sidebar/data-blocks": "src/lib/sidebar/data-blocks.tsx",
   "@/lib/webgl/use-shader-canvas": "src/lib/webgl/use-shader-canvas.ts",

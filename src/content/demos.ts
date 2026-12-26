@@ -278,4 +278,5 @@ export const demoLoaders: Record<string, () => Promise<Record<string, unknown>>>
   "contour-well": () => import("@/components/ui/contour-well/demo"),
   "signal-spectrogram": () => import("@/components/ui/signal-spectrogram/demo"),
   "dither-year-landscape": () => import("@/components/ui/dither-year-landscape/demo"),
+  "text-ring-tunnel": () => import("@/components/ui/text-ring-tunnel/demo"),
 };
