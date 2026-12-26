@@ -15,9 +15,9 @@ export default async (page: Page, shot: Shot, log: Log) => {
   await slider.focus();
   for (const key of ["Home", "PageUp", "ArrowRight", "End"]) {
     await page.keyboard.press(key);
-    log(`${key}: ${await slider.getAttribute("aria-valuetext")}`);
+    log(`${key}: ${await slider.getAttribute("aria-valuetext")} | shown ${await page.getByText(/^\d:\d\d\.\d \/ /).innerText()}`);
   }
-  await page.getByRole("button", { name: /^Boat 1 \d/ }).focus();
+  await page.getByRole("button", { name: /^Boat 1, .*Jump/ }).focus();
   await page.waitForTimeout(400);
   await shot("slice");
   await page.keyboard.press("Enter");
