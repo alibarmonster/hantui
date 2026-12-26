@@ -282,4 +282,5 @@ export const docsLoaders: Record<string, () => Promise<{ docs: ComponentDocs }>>
   "coin-drop-bank": () => import("@/components/ui/coin-drop-bank/docs"),
   "facade-light-hero": () => import("@/components/ui/facade-light-hero/docs"),
   "glass-arc-hero": () => import("@/components/ui/glass-arc-hero/docs"),
+  "guideline-board": () => import("@/components/ui/guideline-board/docs"),
 };

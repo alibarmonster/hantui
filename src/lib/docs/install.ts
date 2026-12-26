@@ -52,6 +52,7 @@ const LIB_FILES: Record<string, string> = {
   "@/lib/coin-bank/art": "src/lib/coin-bank/art.ts",
   "@/lib/facade/scene": "src/lib/facade/scene.ts",
   "@/lib/glass-arc/arcs": "src/lib/glass-arc/arcs.ts",
+  "@/lib/guideline-board/timeline": "src/lib/guideline-board/timeline.ts",
   "@/lib/paper-grain": "src/lib/paper-grain.ts",
   "@/lib/sidebar/data-blocks": "src/lib/sidebar/data-blocks.tsx",
   "@/lib/webgl/use-shader-canvas": "src/lib/webgl/use-shader-canvas.ts",
