@@ -271,4 +271,5 @@ export const docsLoaders: Record<string, () => Promise<{ docs: ComponentDocs }>>
   "halftone-ribbon": () => import("@/components/ui/halftone-ribbon/docs"),
   "needle-vortex-field": () => import("@/components/ui/needle-vortex-field/docs"),
   "texture-tile-cards": () => import("@/components/ui/texture-tile-cards/docs"),
+  "palette-specimen-poster": () => import("@/components/ui/palette-specimen-poster/docs"),
 };

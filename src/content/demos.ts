@@ -272,4 +272,5 @@ export const demoLoaders: Record<string, () => Promise<Record<string, unknown>>>
   "halftone-ribbon": () => import("@/components/ui/halftone-ribbon/demo"),
   "needle-vortex-field": () => import("@/components/ui/needle-vortex-field/demo"),
   "texture-tile-cards": () => import("@/components/ui/texture-tile-cards/demo"),
+  "palette-specimen-poster": () => import("@/components/ui/palette-specimen-poster/demo"),
 };
