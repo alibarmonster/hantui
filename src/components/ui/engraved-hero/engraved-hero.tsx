@@ -116,19 +116,19 @@ const SCENE_FILES: Record<SceneFile, SceneMeta> = {
   "paper-mill": {
     load: () => (import("@/lib/engravings/paper-mill") as Promise<{ PAPER_MILL_SCENE: typeof PAPER_MILL_SCENE }>).then((m) => m.PAPER_MILL_SCENE),
     size: [1400, 520],
-    crop: { x: 350, y: 0, width: 700, height: 520 },
+    crop: { x: 620, y: 130, width: 720, height: 390 },
     sweep: "right",
   },
   terrain: {
     load: () => (import("@/lib/engravings/terrain") as Promise<{ TERRAIN_SCENE: typeof TERRAIN_SCENE }>).then((m) => m.TERRAIN_SCENE),
     size: [1400, 520],
-    crop: { x: 420, y: 0, width: 760, height: 520 },
+    crop: { x: 640, y: 0, width: 520, height: 520 },
     sweep: "right",
   },
   greenhouse: {
     load: () => (import("@/lib/engravings/greenhouse") as Promise<{ GREENHOUSE_SCENE: typeof GREENHOUSE_SCENE }>).then((m) => m.GREENHOUSE_SCENE),
     size: [1352, 822],
-    crop: { x: 0, y: 430, width: 700, height: 392 },
+    crop: { x: 0, y: 0, width: 1352, height: 822 },
     sweep: "up",
   },
   "crane-left": {
@@ -667,7 +667,7 @@ function useDepthShift(ref: RefObject<HTMLElement | null>, enabled: boolean) {
 /* ------------------------------------------------------------------------- page pieces */
 
 const FOCUS = "focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background";
-const BUTTON = "inline-flex min-h-11 cursor-pointer items-center justify-center rounded-xl px-5 text-[0.9375rem] font-medium transition-[opacity,background-color] duration-150";
+const BUTTON = "inline-flex min-h-11 shrink-0 cursor-pointer items-center justify-center rounded-xl px-5 text-[0.9375rem] font-medium whitespace-nowrap transition-[opacity,background-color] duration-150";
 const FILLED =
   "bg-foreground text-background shadow-[inset_0_1px_0_rgb(255_255_255/0.28),inset_0_10px_18px_-10px_rgb(255_255_255/0.32),0_1px_2px_rgb(0_0_0/0.18)] hover:opacity-90 dark:shadow-[inset_0_1px_0_#fff,inset_0_-10px_18px_-10px_rgb(0_0_0/0.28)]";
 const OUTLINED = "border border-border bg-background text-foreground hover:bg-muted";
@@ -808,7 +808,7 @@ export function EngravedHero({
           <div className={cn("relative isolate z-10 flex w-full flex-col items-center px-5 pt-10 pb-8 text-center", COPY[arranged], arranged === "side" && mirrored && "@[48rem]:ml-auto")}>
             {/* Keeps the words readable where the drawing comes close. */}
             <span aria-hidden className="pointer-events-none absolute -inset-x-12 -inset-y-10 -z-10 bg-[radial-gradient(closest-side,var(--background)_45%,transparent)]" />
-            <Heading className="text-[clamp(2.25rem,3.9cqw,3.5rem)] leading-[1.14] font-light tracking-[-0.03em] text-balance">{title}</Heading>
+            <Heading className={cn("text-[clamp(2.25rem,3.9cqw,3.5rem)] leading-[1.14] font-light tracking-[-0.03em] text-balance", arranged === "reach" && "@[64rem]:max-w-[30cqw]")}>{title}</Heading>
             <p className={cn("mt-4 max-w-[30rem] text-base leading-relaxed text-pretty text-muted-foreground @[64rem]:text-lg", arranged === "reach" && "@[64rem]:max-w-[18rem] @[80rem]:max-w-[23rem]")}>{description}</p>
             {actions.length > 0 ? (
               <div

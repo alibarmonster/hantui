@@ -960,10 +960,11 @@ export function buildLighthouseScene(): EngravingScene {
       { group: "accent", role: "accent", width, opacity, keep: true },
     );
   };
-  // Out over the headline.
-  ray([330, 4], 40, 1.2, 1);
-  ray([200, 6], 40, 0.8, 0.65);
-  ray([70, 12], 40, 1.2, 1);
+  // Up and out, ending before the words begin.
+  const until = (to: Pt, x: number): Pt => [x, source[1] + ((to[1] - source[1]) * (x - source[0])) / (to[0] - source[0])];
+  ray(until([330, 4], 664), 40, 1.2, 1);
+  ray(until([200, 6], 640), 40, 0.8, 0.65);
+  ray(until([70, 12], 652), 40, 1.2, 1);
   // Past the buttons, down to the sea.
   ray([236, 436], 40, 1.2, 1);
   ray([286, 466], 40, 0.8, 0.65);
