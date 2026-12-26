@@ -282,4 +282,5 @@ export const demoLoaders: Record<string, () => Promise<Record<string, unknown>>>
   "answer-beam": () => import("@/components/ui/answer-beam/demo"),
   "coin-drop-bank": () => import("@/components/ui/coin-drop-bank/demo"),
   "facade-light-hero": () => import("@/components/ui/facade-light-hero/demo"),
+  "glass-arc-hero": () => import("@/components/ui/glass-arc-hero/demo"),
 };

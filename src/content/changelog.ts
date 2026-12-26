@@ -23,6 +23,7 @@ export const releases: Release[] = [
       {
         type: "Added",
         items: [
+          "Glass Arc Hero: glass domes that rise and breathe, copied live into a word-sized pill in the headline.",
           "Facade Light Hero: move the sun and every shadow on a flat vector building moves with it.",
           "Coin Drop Bank: every deposit drops a coin into a piggy bank that fills toward your goal.",
           "Answer Beam: a person asks, a beam of pages is scanned and only the ones that matter light up.",
