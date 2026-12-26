@@ -51,7 +51,7 @@ jobs:
           wait "$packages"
       - name: Take the screenshots
         run: |
-          extra=".github/review/extra/$SLUG.tsx"
+          extra=".github/review/extra/$SLUG.txt"
           if [ -f "$extra" ]; then
             cat "$extra" >> "src/components/ui/$SLUG/demo.tsx"
             sed -i 's/import { specimenPalette }/import { specimenPalette, specimenPalettes }/' "src/components/ui/$SLUG/demo.tsx"
