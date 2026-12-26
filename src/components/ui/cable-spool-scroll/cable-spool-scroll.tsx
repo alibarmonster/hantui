@@ -687,10 +687,17 @@ interface SpoolRefs {
  * Memoized spool SVG so parent `currentStop` updates never reconcile over imperatively rotated
  * spool sub-groups. Initial SSR markup matches the exact `buildSpool` geometry at rest.
  */
-const SpoolArtwork = memo(function SpoolArtwork({ refs }: { readonly refs: SpoolRefs }) {
+const SpoolArtwork = memo(function SpoolArtwork({
+  svgRef,
+  coreRef,
+  windingsRef,
+  windingFaceRef,
+  frontFlangeRef,
+  hubRef,
+}: SpoolRefs) {
   return (
     <svg
-      ref={refs.svgRef}
+      ref={svgRef}
       viewBox={`${SPOOL_VB_X} ${SPOOL_VB_Y} ${SPOOL_VB_W} ${SPOOL_VB_H}`}
       aria-hidden="true"
       focusable="false"
@@ -699,10 +706,10 @@ const SpoolArtwork = memo(function SpoolArtwork({ refs }: { readonly refs: Spool
       <g data-part="spool-back-flange">
         <IsoPathList paths={INITIAL_SPOOL_SCENE.backFlange.paths} />
       </g>
-      <g ref={refs.coreRef} data-part="spool-core">
+      <g ref={coreRef} data-part="spool-core">
         <IsoPathList paths={INITIAL_SPOOL_SCENE.core.paths} />
       </g>
-      <g ref={refs.windingsRef} data-part="spool-windings">
+      <g ref={windingsRef} data-part="spool-windings">
         {INITIAL_SPOOL_SCENE.windings.map((winding) => {
           const attrs = isoPathProps(winding.paths[0], CSS_PALETTE);
           return (
@@ -720,13 +727,13 @@ const SpoolArtwork = memo(function SpoolArtwork({ refs }: { readonly refs: Spool
           );
         })}
       </g>
-      <g ref={refs.windingFaceRef} data-part="spool-winding-face">
+      <g ref={windingFaceRef} data-part="spool-winding-face">
         <IsoPathList paths={INITIAL_SPOOL_SCENE.windingFace.paths} />
       </g>
-      <g ref={refs.frontFlangeRef} data-part="spool-front-flange">
+      <g ref={frontFlangeRef} data-part="spool-front-flange">
         <IsoPathList paths={INITIAL_SPOOL_SCENE.frontFlange.paths} />
       </g>
-      <g ref={refs.hubRef} data-part="spool-hub">
+      <g ref={hubRef} data-part="spool-hub">
         <IsoPathList paths={INITIAL_SPOOL_SCENE.hub.paths} />
       </g>
     </svg>
@@ -755,25 +762,35 @@ interface OverlayRefs {
 const CableOverlay = memo(function CableOverlay({
   stopCount,
   cableWidth,
-  refs,
-}: {
+  svgRef,
+  guidePathRef,
+  cableOuterRef,
+  cableCoreRef,
+  cableDetailRef,
+  clipsBackGroupRef,
+  clipsFrontGroupRef,
+  socketGroupRef,
+  socketLedRef,
+  socketGlowRef,
+  plugGroupRef,
+  plugPinRef,
+}: OverlayRefs & {
   readonly stopCount: number;
   readonly cableWidth: number;
-  readonly refs: OverlayRefs;
 }) {
   const coreWidth = Math.max(2, cableWidth - 3.2);
   const clipIndices = useMemo(() => Array.from({ length: stopCount }, (_, i) => i), [stopCount]);
 
   return (
     <svg
-      ref={refs.svgRef}
+      ref={svgRef}
       aria-hidden="true"
       focusable="false"
       className="pointer-events-none absolute inset-0 z-[3] h-full w-full overflow-visible opacity-0 transition-opacity duration-200 motion-reduce:transition-none"
     >
       {/* Subtle blueprint route ahead of the plug */}
       <path
-        ref={refs.guidePathRef}
+        ref={guidePathRef}
         d=""
         fill="none"
         stroke="var(--cs-guide)"
@@ -784,7 +801,7 @@ const CableOverlay = memo(function CableOverlay({
       />
 
       {/* Mounting brackets and dashed leader lines behind the cable */}
-      <g ref={refs.clipsBackGroupRef}>
+      <g ref={clipsBackGroupRef}>
         {clipIndices.map((idx) => (
           <g key={idx} data-clip-back={idx}>
             <line
@@ -826,9 +843,9 @@ const CableOverlay = memo(function CableOverlay({
       </g>
 
       {/* Isometric panel socket at the bottom of the cable rail */}
-      <g ref={refs.socketGroupRef} data-plugged="false" transform="translate(0 0)">
-        <IsoPathList paths={SOCKET_ART.paths} ledRef={refs.socketLedRef} />
-        <g ref={refs.socketGlowRef} opacity={0}>
+      <g ref={socketGroupRef} data-plugged="false" transform="translate(0 0)">
+        <IsoPathList paths={SOCKET_ART.paths} ledRef={socketLedRef} />
+        <g ref={socketGlowRef} opacity={0}>
           <circle
             cx={fmt(SOCKET_ART.ledCenter.x)}
             cy={fmt(SOCKET_ART.ledCenter.y)}
@@ -848,7 +865,7 @@ const CableOverlay = memo(function CableOverlay({
 
       {/* Paid-out cable: three synchronized strokes sharing one path and stroke-dashoffset */}
       <path
-        ref={refs.cableOuterRef}
+        ref={cableOuterRef}
         d=""
         fill="none"
         stroke="var(--cs-ink)"
@@ -857,7 +874,7 @@ const CableOverlay = memo(function CableOverlay({
         strokeLinejoin="round"
       />
       <path
-        ref={refs.cableCoreRef}
+        ref={cableCoreRef}
         d=""
         fill="none"
         stroke="var(--cs-body)"
@@ -866,7 +883,7 @@ const CableOverlay = memo(function CableOverlay({
         strokeLinejoin="round"
       />
       <path
-        ref={refs.cableDetailRef}
+        ref={cableDetailRef}
         d=""
         fill="none"
         stroke="var(--cs-ink)"
@@ -878,7 +895,7 @@ const CableOverlay = memo(function CableOverlay({
       />
 
       {/* Hinged clamp jaws in front of the cable */}
-      <g ref={refs.clipsFrontGroupRef}>
+      <g ref={clipsFrontGroupRef}>
         {clipIndices.map((idx) => (
           <g key={idx} data-clip-front={idx} transform="translate(0 0)">
             <circle
@@ -923,8 +940,8 @@ const CableOverlay = memo(function CableOverlay({
       </g>
 
       {/* Stepped industrial plug riding the tip of the unwinding cable */}
-      <g ref={refs.plugGroupRef} transform="translate(0 0)">
-        <g ref={refs.plugPinRef}>
+      <g ref={plugGroupRef} transform="translate(0 0)">
+        <g ref={plugPinRef}>
           <path
             d="M2 -1.8 L10.5 -1.4 L14 0 L10.5 1.4 L2 1.8 Z"
             fill="var(--cs-body)"
@@ -1055,36 +1072,6 @@ export function CableSpoolScroll({
   const socketGlowRef = useRef<SVGGElement>(null);
   const plugGroupRef = useRef<SVGGElement>(null);
   const plugPinRef = useRef<SVGGElement>(null);
-
-  const spoolRefs = useMemo<SpoolRefs>(
-    () => ({
-      svgRef: spoolSvgRef,
-      coreRef: spoolCoreRef,
-      windingsRef: spoolWindingsRef,
-      windingFaceRef: spoolWindingFaceRef,
-      frontFlangeRef: spoolFrontFlangeRef,
-      hubRef: spoolHubRef,
-    }),
-    [],
-  );
-
-  const overlayRefs = useMemo<OverlayRefs>(
-    () => ({
-      svgRef: overlaySvgRef,
-      guidePathRef,
-      cableOuterRef,
-      cableCoreRef,
-      cableDetailRef,
-      clipsBackGroupRef,
-      clipsFrontGroupRef,
-      socketGroupRef,
-      socketLedRef,
-      socketGlowRef,
-      plugGroupRef,
-      plugPinRef,
-    }),
-    [],
-  );
 
   const latestRef = useRef({
     stops,
@@ -1683,11 +1670,33 @@ export function CableSpoolScroll({
     >
       {/* Top stage: isometric six-window cable spool */}
       <div className="relative z-[1] flex justify-center">
-        <SpoolArtwork refs={spoolRefs} />
+        <SpoolArtwork
+          svgRef={spoolSvgRef}
+          coreRef={spoolCoreRef}
+          windingsRef={spoolWindingsRef}
+          windingFaceRef={spoolWindingFaceRef}
+          frontFlangeRef={spoolFrontFlangeRef}
+          hubRef={spoolHubRef}
+        />
       </div>
 
       {/* Measured cable, clips, plug, and bottom socket overlay */}
-      <CableOverlay stopCount={stopCount} cableWidth={clampedCableWidth} refs={overlayRefs} />
+      <CableOverlay
+        stopCount={stopCount}
+        cableWidth={clampedCableWidth}
+        svgRef={overlaySvgRef}
+        guidePathRef={guidePathRef}
+        cableOuterRef={cableOuterRef}
+        cableCoreRef={cableCoreRef}
+        cableDetailRef={cableDetailRef}
+        clipsBackGroupRef={clipsBackGroupRef}
+        clipsFrontGroupRef={clipsFrontGroupRef}
+        socketGroupRef={socketGroupRef}
+        socketLedRef={socketLedRef}
+        socketGlowRef={socketGlowRef}
+        plugGroupRef={plugGroupRef}
+        plugPinRef={plugPinRef}
+      />
 
       {/* Accessible stop links in a labelled nav landmark */}
       <nav ref={navRef} aria-label={navLabel} className="relative z-[2] mt-12 @[640px]:mt-14">
