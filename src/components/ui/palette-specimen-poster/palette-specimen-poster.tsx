@@ -325,7 +325,7 @@ export function PaletteSpecimenPoster({
     <article
       aria-label={`${palette.name} palette`}
       {...props}
-      className={cn("@container mx-auto flex w-full max-w-md min-w-0 flex-col", className)}
+      className={cn("@container relative mx-auto flex w-full max-w-md min-w-0 flex-col", className)}
       style={{ backgroundColor: palette.background, color: palette.text, ...style }}
     >
       <div className="flex items-center justify-between gap-3 px-6 pt-6 text-[13px]">
