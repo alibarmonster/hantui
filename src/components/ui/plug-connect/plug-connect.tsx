@@ -1477,9 +1477,8 @@ export function PlugConnect({
         const pullSvg = Math.max(0, -alongSvg);
         if (pullSvg >= DISCONNECT_PULL_PX) {
           drag.brokeFree = true;
-          drag.startSvgX = curSvgX;
-          drag.startSvgY = curSvgY;
-          drag.startOffset = sim.plugPos;
+          // From here the plug sits under the pointer, clear of the magnet that would re-seat it.
+          drag.startOffset = 1;
           performDisconnect(false);
           sim.dragging = true;
         } else {
