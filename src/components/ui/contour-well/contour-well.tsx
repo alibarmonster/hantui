@@ -224,7 +224,7 @@ interface LayerState {
 }
 
 interface WellLayerProps {
-  anchors: readonly ContourWellAnchor[];
+  anchor: ContourWellAnchor | readonly ContourWellAnchor[];
   /** The anchor is a wrapper around `children`: measure the element inside it. */
   wrapped: boolean;
   colors: readonly [string, string];
@@ -237,13 +237,16 @@ interface WellLayerProps {
   paused: boolean;
 }
 
+const listOf = (anchor: ContourWellAnchor | readonly ContourWellAnchor[]): readonly ContourWellAnchor[] =>
+  "current" in anchor ? [anchor] : anchor.slice(0, WELLS);
+
 const measured = (anchor: ContourWellAnchor, wrapped: boolean): Element | null => {
   const element = anchor.current;
   return wrapped && element?.childElementCount === 1 ? element.firstElementChild : element;
 };
 
 /** Holds the WebGL context. It is only mounted near the viewport, so unmounting frees it. */
-function WellLayer({ anchors, wrapped, colors, rings, depth, tilt, roughness, interactive, seed, paused }: WellLayerProps) {
+function WellLayer({ anchor, wrapped, colors, rings, depth, tilt, roughness, interactive, seed, paused }: WellLayerProps) {
   const rootRef = useRef<HTMLDivElement>(null);
   const [scene, setScene] = useState<Scene>({ width: 1, height: 1, wells: [] });
   // Only ever rendered on the client.
@@ -324,6 +327,7 @@ function WellLayer({ anchors, wrapped, colors, rings, depth, tilt, roughness, in
   useEffect(() => {
     const root = rootRef.current;
     if (!root) return;
+    const anchors = listOf(anchor);
     let frame = 0;
     let key = "";
     let alive = true;
@@ -333,8 +337,8 @@ function WellLayer({ anchors, wrapped, colors, rings, depth, tilt, roughness, in
       frame = 0;
       const frameBox = root.getBoundingClientRect();
       const wells: WellBox[] = [];
-      for (const anchor of anchors.slice(0, WELLS)) {
-        const element = measured(anchor, wrapped);
+      for (const item of anchors) {
+        const element = measured(item, wrapped);
         if (!element) continue;
         if (!watched.has(element)) {
           watched.add(element);
@@ -380,13 +384,14 @@ function WellLayer({ anchors, wrapped, colors, rings, depth, tilt, roughness, in
       around.removeEventListener("animationend", schedule);
       window.removeEventListener("resize", schedule);
     };
-  }, [anchors, wrapped]);
+  }, [anchor, wrapped]);
 
   useEffect(() => {
     const root = rootRef.current;
     if (!root || !interactive) return;
+    const anchors = listOf(anchor);
     const wellAt = (target: EventTarget | null) =>
-      target instanceof Node ? anchors.slice(0, WELLS).findIndex((anchor) => measured(anchor, wrapped)?.contains(target)) : -1;
+      target instanceof Node ? anchors.findIndex((item) => measured(item, wrapped)?.contains(target)) : -1;
     const move = (event: PointerEvent) => {
       const box = root.getBoundingClientRect();
       const x = event.clientX - box.left;
@@ -440,7 +445,7 @@ function WellLayer({ anchors, wrapped, colors, rings, depth, tilt, roughness, in
       document.removeEventListener("focusout", focusOut);
       document.removeEventListener("click", click);
     };
-  }, [anchors, wrapped, interactive]);
+  }, [anchor, wrapped, interactive]);
 
   return (
     <div ref={rootRef} className="absolute inset-0">
@@ -491,8 +496,6 @@ export function ContourWell({
     return () => observer.disconnect();
   }, []);
 
-  const anchors: readonly ContourWellAnchor[] = [anchor ?? wrapperRef].flat();
-
   return (
     <div
       ref={rootRef}
@@ -503,7 +506,7 @@ export function ContourWell({
       <div aria-hidden="true" className="pointer-events-none absolute inset-0 -z-10">
         {near && (
           <WellLayer
-            anchors={anchors}
+            anchor={anchor ?? wrapperRef}
             wrapped={wrapped}
             colors={colors}
             rings={rings}
