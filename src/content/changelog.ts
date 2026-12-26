@@ -23,6 +23,7 @@ export const releases: Release[] = [
       {
         type: "Added",
         items: [
+          "Answer Beam: a person asks, a beam of pages is scanned and only the ones that matter light up.",
           "Text Ring Tunnel: statements drop into a tunnel and come back as rings of answers that never agree.",
           "Dither Year Landscape: read a year of numbers as dry, rainy and green hills.",
           "Signal Spectrogram: see a sound, with faults boxed and labeled as they scroll in.",

@@ -4,7 +4,7 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ## [Unreleased]
 
-Work toward 0.5.0: 33 new components (#244–291), all in existing categories. No breaking changes.
+Work toward 0.5.0: 34 new components (#244–291), all in existing categories. No breaking changes.
 
 ### Added
 
@@ -41,6 +41,7 @@ Work toward 0.5.0: 33 new components (#244–291), all in existing categories. N
 - **Numbers & Data Display**: Signal Spectrogram (#290), pitch over time as dithered dots on a ring-buffer canvas, with labels that travel with their events. It runs on your data, a stream you pass in or a simulated hum, and pauses on hover so you can mark a range.
 - **Numbers & Data Display**: Dither Year Landscape (#288), twelve months as dithered hills whose outline is the data, with sun, rain, trees and a flooded valley under a threshold. The land reshapes when the data changes, and pointer or arrow keys probe any month.
 - **Text Animations**: Text Ring Tunnel (#280), pills fall into a tunnel and return as rings of small text turning against each other; hovering slows them and joins every phrase about the same claim.
+- **Loaders, AI & Widgets**: Answer Beam (#281), rows of page names are swept while a search runs, then the question types itself and the matching pages light up as links with snippets.
 - `src/lib/webgl/halftone.glsl.ts`: a screen-locked halftone chunk (dots, checker, solid ink with paper holes) that samples a field once per cell, with a TypeScript twin for 2D canvas fallbacks.
 - `src/lib/gaze.ts`: any number of eyes on one pointer listener and one spring loop, with seeded glances and blinks that never fall together.
 - `src/lib/dot-sphere.ts`: evenly spread sphere points with rotate and project helpers that allocate nothing per frame.
