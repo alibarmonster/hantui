@@ -23,6 +23,7 @@ export const releases: Release[] = [
       {
         type: "Added",
         items: [
+          "Coin Drop Bank: every deposit drops a coin into a piggy bank that fills toward your goal.",
           "Answer Beam: a person asks, a beam of pages is scanned and only the ones that matter light up.",
           "Text Ring Tunnel: statements drop into a tunnel and come back as rings of answers that never agree.",
           "Dither Year Landscape: read a year of numbers as dry, rainy and green hills.",

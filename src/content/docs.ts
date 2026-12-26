@@ -279,4 +279,5 @@ export const docsLoaders: Record<string, () => Promise<{ docs: ComponentDocs }>>
   "dither-year-landscape": () => import("@/components/ui/dither-year-landscape/docs"),
   "text-ring-tunnel": () => import("@/components/ui/text-ring-tunnel/docs"),
   "answer-beam": () => import("@/components/ui/answer-beam/docs"),
+  "coin-drop-bank": () => import("@/components/ui/coin-drop-bank/docs"),
 };

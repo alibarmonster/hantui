@@ -427,6 +427,7 @@ const rows: Record<CategoryId, Row[]> = {
     ["credit-breakdown", "Credit Breakdown", "Credits by category, workflow and teammate.", "ready", V030],
     ["printed-receipt", "Printed Receipt", "An order receipt that feeds out of a thermal printer.", "ready", V030],
     ["wallet-agent-chat", "Wallet Agent Chat", "An AI wallet assistant that answers with transaction cards.", "ready", V030],
+    ["coin-drop-bank", "Coin Drop Bank", "A savings goal as a faceted piggy bank that squashes, blinks and fills as coins drop through its slot.", "ready", V050],
   ],
   "html-canvas": [
     ["ripple-form", "Ripple Form", "A live sign-up form on a rippling water surface.", "ready", V030],

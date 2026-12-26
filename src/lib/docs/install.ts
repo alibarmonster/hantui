@@ -49,6 +49,7 @@ const LIB_FILES: Record<string, string> = {
   "@/lib/year-landscape/scene": "src/lib/year-landscape/scene.ts",
   "@/lib/text-ring/tunnel": "src/lib/text-ring/tunnel.ts",
   "@/lib/answer-beam/layout": "src/lib/answer-beam/layout.ts",
+  "@/lib/coin-bank/art": "src/lib/coin-bank/art.ts",
   "@/lib/paper-grain": "src/lib/paper-grain.ts",
   "@/lib/sidebar/data-blocks": "src/lib/sidebar/data-blocks.tsx",
   "@/lib/webgl/use-shader-canvas": "src/lib/webgl/use-shader-canvas.ts",
