@@ -304,13 +304,18 @@ export function GardenSignIn({
     const tick = (now: number) => {
       frame = 0;
       if (!actor) return;
-      const dt = Math.min(0.05, Math.max(0, (now - last) / 1000));
+      let rest = Math.min(0.25, Math.max(0, (now - last) / 1000));
       last = now;
       const holding = waitAll && queue.length > 0;
       let moving = false;
       if (!holding) {
-        time += dt;
-        moving = actor.step({ dt, time, pointer, mood: live.current.mood });
+        // A slow frame takes several small steps, so the garden keeps real time on slow devices.
+        do {
+          const dt = Math.min(0.05, rest);
+          rest -= dt;
+          time += dt;
+          moving = actor.step({ dt, time, pointer, mood: live.current.mood });
+        } while (rest > 0.001);
       }
       const fading = draw(now, true);
       follow(actor.action?.());

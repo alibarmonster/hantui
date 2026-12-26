@@ -1,6 +1,6 @@
 /**
  * The `path` scene: a walk along a stream between tall flowers. On arrival the garden comes towards
- * the viewer for a few seconds; moving the pointer looks left and right.
+ * the viewer for a few seconds, past plants that end up behind; moving the pointer looks left and right.
  */
 import type { CrayonContext } from "@/lib/crayon";
 import type { GardenPose } from "@/lib/garden/draw";
@@ -14,6 +14,12 @@ const WATER = "#bfe3e0";
 /** Height of the prototype plants every other plant is a smaller or larger copy of. */
 const TALL = 300;
 const WALK = 4.5;
+/** How far the walk is, in depths. Phones start closer, where the ground ends above the words. */
+const reach = (width: number) => (width < NARROW ? 0.8 : 2.4);
+/** Plants closer than this are behind us. */
+const BEHIND = 0.5;
+/** Height of the plants we walk past, next to the tallest ones. */
+const PASSING = 0.8;
 
 const approach = (value: number, target: number, rate: number, dt: number) => value + (target - value) * (1 - Math.exp(-rate * dt));
 const clamp01 = (value: number) => Math.min(1, Math.max(0, value));
@@ -34,7 +40,7 @@ function view(width: number, height: number) {
   const narrow = width < NARROW;
   const floor = narrow ? height * 0.6 : height;
   const horizon = narrow ? height * 0.27 : height * 0.57;
-  return { narrow, floor, horizon, drop: floor - horizon, center: width / 2 };
+  return { narrow, floor, horizon, drop: floor - horizon, center: width / 2, base: narrow ? height * 0.27 : height * 0.52 };
 }
 
 /** The stream's middle and half width at a depth, in pixels at depth 1. */
@@ -42,7 +48,7 @@ const stream = (z: number, width: number) => ({ middle: Math.sin(z * 1.15) * wid
 
 function layout(width: number, height: number, seed: string | number): GardenScene {
   const garden = createGarden(seed);
-  const { narrow, floor, horizon, drop, center } = view(width, height);
+  const { narrow, floor, horizon, drop, center, base } = view(width, height);
   const copy: GardenRect = narrow
     ? { x: 20, y: Math.round(height * 0.62), width: width - 40, height: Math.round(height * 0.36) }
     : { x: Math.round(center - 250), y: Math.round(height * 0.04), width: 500, height: Math.round(Math.min(height * 0.5, 440)) };
@@ -59,7 +65,6 @@ function layout(width: number, height: number, seed: string | number): GardenSce
   for (const sprite of Object.values(low.sprites)) garden.sprite(sprite.id, [...sprite.pieces]);
 
   const random = garden.random.fork("rows");
-  const base = narrow ? height * 0.27 : height * 0.52;
   const ceiling = copy.y + copy.height;
   let count = 0;
   /** Stands a copy of one picture on the ground, `x` across the screen at a depth. */
@@ -105,11 +110,27 @@ function layout(width: number, height: number, seed: string | number): GardenSce
     : [[0.17, 2, 0.95], [0.04, 0, 1.3], [0.83, 4, 0.9], [0.95, 3, 1.35]];
   near.forEach(([x, kind, tall]) => stand(kind, x * width, 1.03, base * tall));
   [0.02, 0.14, 0.27, 0.74, 0.87, 0.99].forEach((x, i) => clump(`${i % 2 ? "tuft" : "bush"}-${i % 2}`, x * width, 1.01, (narrow ? 62 : 150) * random.range(0.8, 1.15)));
+  // Plants we only pass on the way in. They rest behind us, so at size 0 and measured at depth 1.
+  if (!narrow) {
+    for (let z = 0.7; z > BEHIND - reach(width); z -= 0.2) {
+      for (const side of [-1, 1]) {
+        const order = Math.round(z * 100);
+        const x = side * width * random.range(0.44, 0.7);
+        const flower = garden.group(`flower-${count++}`, "plant", center + x, horizon + drop, order);
+        const kind = random.int(0, KINDS.length - 1);
+        const size = (base * PASSING) / TALL;
+        for (const part of pieces[kind]) garden.place(part.sprite, flower, "stem", center + x + part.x * size, horizon + drop + part.y * size, part.rotation, 0);
+        const leaves = garden.group(`leaves-${count++}`, "plant", center + x * 0.6, horizon + drop, order);
+        garden.place(`${random.chance(0.5) ? "tuft" : "bush"}-${side < 0 ? 0 : 1}`, leaves, "stem", center + x * 0.6, horizon + drop, 0, 0);
+      }
+    }
+  }
   return garden.scene("path", width, Math.max(height, floor), BACKGROUND, copy);
 }
 
 function act(scene: GardenScene): GardenActor {
-  const { narrow, horizon, drop, center, floor } = view(scene.width, scene.height);
+  const { narrow, horizon, drop, center, floor, base } = view(scene.width, scene.height);
+  const passing = { flower: (base * PASSING) / TALL, leaves: PASSING * 2 };
   const pose: GardenPose = { x: 0, y: 0, rotation: 0, scale: 1 };
   let time = 0;
   let mood: GardenMood = "idle";
@@ -117,7 +138,7 @@ function act(scene: GardenScene): GardenActor {
   let droop = 0;
   let bloom = 9;
   /** How far there is still to walk. */
-  const remaining = () => 2.4 * (1 - clamp01(time / WALK)) ** 3;
+  const remaining = () => reach(scene.width) * (1 - clamp01(time / WALK)) ** 3;
 
   return {
     step({ dt, pointer, mood: now }) {
@@ -137,7 +158,10 @@ function act(scene: GardenScene): GardenActor {
       const group = scene.groups[part.group];
       const z = group.order / 100;
       const now = z + remaining();
-      const ratio = z / now;
+      const passed = part.scale === 0;
+      if (passed && now < BEHIND) return null;
+      const ratio = passed ? 1 / now : z / now;
+      const size = !passed ? part.scale : part.group.startsWith("flower") ? passing.flower : passing.leaves;
       const x = center + (group.pivot.x - center) * ratio + look / now;
       const y = horizon + (group.pivot.y - horizon) * ratio;
       const side = group.pivot.x < center ? -1 : 1;
@@ -150,7 +174,7 @@ function act(scene: GardenScene): GardenActor {
       pose.x = x + dx * cos - dy * sin;
       pose.y = y + dx * sin + dy * cos;
       pose.rotation = part.rotation + lean;
-      pose.scale = part.scale * ratio * (head && bloom < 1 ? 1 + Math.sin(Math.PI * bloom) * 0.2 : 1);
+      pose.scale = size * ratio * (head && bloom < 1 ? 1 + Math.sin(Math.PI * bloom) * 0.2 : 1);
       return pose;
     },
     paint(ctx: CrayonContext) {
@@ -159,9 +183,10 @@ function act(scene: GardenScene): GardenActor {
         const { middle, half } = stream(z, scene.width);
         const now = z + rem;
         const rough = Math.sin(z * 23) * half * 0.09;
-        return [center + (middle + side * (half + rough)) / z * (z / now) + look / now, horizon + drop / now];
+        return [center + (middle + side * (half + rough)) / now + look / now, horizon + drop / now];
       };
-      const depths = Array.from({ length: 46 }, (_, i) => 0.8 * 1.07 ** i);
+      const depths: number[] = [];
+      for (let z = Math.ceil((0.78 - rem) * 10) / 10; z < 16; z += z < 2 ? 0.1 : z * 0.07) depths.push(z);
       ctx.fillStyle = WATER;
       ctx.beginPath();
       // Past the bottom of the screen on a wide one, cut off at the soil on a phone.
