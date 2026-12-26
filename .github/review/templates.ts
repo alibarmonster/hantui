@@ -45,7 +45,8 @@ const walk = (name: string, settle: number) => async (page: Page) => {
 
 const controls = async (page: Page, log: (line: string) => void) => {
   const shot = (label: string) => page.screenshot({ path: `${out}/use-${label}.png` });
-  await page.waitForTimeout(2500);
+  await page.waitForTimeout(7000);
+  await shot("preview");
   const small = await page.evaluate(() => [...document.querySelectorAll<HTMLElement>("a, button")].filter((n) => n.offsetParent && n.getBoundingClientRect().height < 24).map((n) => `${n.textContent?.trim().slice(0, 24)}:${Math.round(n.getBoundingClientRect().height)}`));
   log(`controls under 24px: ${small.join(", ") || "none"}`);
   const broken = await page.evaluate(() => [...document.querySelectorAll<HTMLAnchorElement>('a[href^="#"]')].filter((a) => a.hash && !document.querySelector(a.hash)).map((a) => a.hash));
@@ -76,7 +77,7 @@ const controls = async (page: Page, log: (line: string) => void) => {
     await shot("approve");
     await page.getByRole("button", { name: "Ask again" }).waitFor({ timeout: 20000 });
     log("run finished");
-    await page.locator("#connect").getByRole("button", { name: "Nimbra", exact: true }).click();
+    await page.locator("#connect").getByRole("button", { name: /nimbra/i }).click();
     await page.locator("#connect").getByRole("button", { name: /^Connect/ }).first().click();
     await page.waitForTimeout(4000);
     await shot("connect");
@@ -98,7 +99,7 @@ const controls = async (page: Page, log: (line: string) => void) => {
     await page.locator("#deck").getByRole("button", { name: /Weighing sheet/ }).first().click();
     await page.waitForTimeout(2000);
     await shot("deck");
-    await page.getByRole("button", { name: "Do you need a road to the site?" }).click();
+    await page.getByRole("button", { name: "Do you need a road to the site?" }).first().click();
     await page.waitForTimeout(900);
     await shot("faq");
   }
