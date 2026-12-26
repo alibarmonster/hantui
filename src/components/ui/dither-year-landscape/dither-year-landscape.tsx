@@ -80,7 +80,6 @@ const FPS = 12;
 
 const clamp = (v: number, lo = 0, hi = 1) => Math.min(hi, Math.max(lo, v));
 const inOut = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2);
-const pct = (i: number, n: number) => `${Math.round(((i + 0.5) / Math.max(1, n)) * 10000) / 100}%`;
 
 interface Live {
   levels: number[];

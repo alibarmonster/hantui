@@ -1031,7 +1031,8 @@ export function DitheredCollage({
       if (!raf) raf = requestAnimationFrame(tick);
     };
 
-    parallaxRef.current.wake = wake;
+    const parallax = parallaxRef.current;
+    parallax.wake = wake;
     const onMotionChange = () => {
       if (reducedMotion.matches) {
         if (raf) cancelAnimationFrame(raf);
@@ -1044,7 +1045,7 @@ export function DitheredCollage({
     return () => {
       disposed = true;
       if (raf) cancelAnimationFrame(raf);
-      parallaxRef.current.wake = () => {};
+      parallax.wake = () => {};
       reducedMotion.removeEventListener("change", onMotionChange);
     };
   }, [paused, sampleList]);
