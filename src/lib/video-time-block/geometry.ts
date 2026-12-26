@@ -588,7 +588,6 @@ export function computeTrackFences(
 ): TrackFenceGeometry[] {
   const safeDur = Math.max(0.1, duration);
   const scrubU = clamp(time / safeDur, 0, 1);
-  const hw = m.width / 2;
   const hh = m.height / 2;
   const hd = m.depth / 2;
   const frontZ = hd - scrubU * m.depth;
