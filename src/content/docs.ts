@@ -274,4 +274,5 @@ export const docsLoaders: Record<string, () => Promise<{ docs: ComponentDocs }>>
   "palette-specimen-poster": () => import("@/components/ui/palette-specimen-poster/docs"),
   "banner-shuffle-stack": () => import("@/components/ui/banner-shuffle-stack/docs"),
   "contour-logo-reveal": () => import("@/components/ui/contour-logo-reveal/docs"),
+  "contour-well": () => import("@/components/ui/contour-well/docs"),
 };

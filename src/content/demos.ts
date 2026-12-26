@@ -275,4 +275,5 @@ export const demoLoaders: Record<string, () => Promise<Record<string, unknown>>>
   "palette-specimen-poster": () => import("@/components/ui/palette-specimen-poster/demo"),
   "banner-shuffle-stack": () => import("@/components/ui/banner-shuffle-stack/demo"),
   "contour-logo-reveal": () => import("@/components/ui/contour-logo-reveal/demo"),
+  "contour-well": () => import("@/components/ui/contour-well/demo"),
 };

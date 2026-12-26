@@ -367,6 +367,7 @@ const rows: Record<CategoryId, Row[]> = {
     ["riso-dot-screen", "Riso Dot Screen", "A looping soft gradient printed through a rotated screen of dots that swell when pressed.", "ready", V050],
     ["halftone-ribbon", "Halftone Ribbon", "A wide ribbon of dots that waves across the frame among small dot stars.", "ready", V050],
     ["contour-logo-reveal", "Contour Logo Reveal", "Contour lines spread out around a logo behind a front made of pixels.", "ready", V050],
+    ["contour-well", "Contour Well", "Torn bands of color wrap around a button like a deep well, and the pointer raises a second hill.", "ready", V050],
   ],
   orbits: [
     ["orbiting-circles", "Orbiting Circles", "Icons orbit a center element on concentric rings.", "ready", V020],
