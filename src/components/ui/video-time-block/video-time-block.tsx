@@ -11,6 +11,7 @@ import {
   type ComponentProps,
   type FormEvent,
   type KeyboardEvent,
+  type MouseEvent as ReactMouseEvent,
   type PointerEvent as ReactPointerEvent,
   type ReactNode,
 } from "react";
@@ -694,6 +695,10 @@ export function VideoTimeBlock({
       applyDrawProgress(1);
     }
 
+    // Playback moves the DOM without React, so put it back in step whenever playing, state or layout changes.
+    lastFrameIdxRef.current = -1;
+    applyTimeVisuals(playTimeRef.current);
+
     wakeLoopRef.current = wake;
 
     const io = new IntersectionObserver(
@@ -917,7 +922,7 @@ export function VideoTimeBlock({
     setHoveredSlice({ t: hit.t, trackId: fence.id });
   };
 
-  const handleFenceClick = (fence: TrackFenceGeometry, event: ReactPointerEvent<SVGPathElement>) => {
+  const handleFenceClick = (fence: TrackFenceGeometry, event: ReactMouseEvent<SVGPathElement>) => {
     event.stopPropagation();
     const stageEl = stageRef.current;
     if (!stageEl) return;
@@ -1127,7 +1132,7 @@ export function VideoTimeBlock({
           onPointerCancel={handleStagePointerEnd}
           onPointerLeave={() => setHoveredSlice(null)}
           className={cn(
-            "relative z-10 mx-auto w-full touch-pan-y select-none",
+            "relative z-10 mx-auto mt-3 w-full touch-pan-y select-none sm:mt-0",
             activeState === "done" || activeState === "ready" ? "cursor-grab active:cursor-grabbing" : "",
           )}
           style={{
@@ -1553,7 +1558,7 @@ export function VideoTimeBlock({
               {allTrackSummaries.map((tr) => {
                 const isVisible = !hiddenTrackIds.includes(tr.id);
                 const left = r2(clamp(tr.labelAnchor.x, 48, metrics.stageWidth - 48));
-                const top = r2(clamp(tr.labelAnchor.y - 12, 8, metrics.stageHeight - 40));
+                const top = r2(clamp(tr.labelAnchor.y - 12, 14, metrics.stageHeight - 40));
                 const sourceTrack = activeTracks.find((item) => item.id === tr.id);
                 if (!sourceTrack) return null;
 
@@ -1699,7 +1704,7 @@ export function VideoTimeBlock({
               ref={timeReadoutRef}
               className="shrink-0 font-mono text-[11px] tabular-nums text-muted-foreground"
             >
-              {formatTime(displayTime)} / {formatTime(activeDuration, false)}
+              {`${formatTime(displayTime)} / ${formatTime(activeDuration, false)}`}
             </span>
 
             {/* Keyboard-accessible angle rotation controls */}
@@ -1750,6 +1755,7 @@ export function VideoTimeBlock({
                   >
                     <button
                       type="button"
+                      aria-label={`${tr.label}, ${formatTime(tr.range[0], false)} to ${formatTime(tr.range[1], false)}. Jump to its peak.`}
                       onClick={() => jumpToTime(tr.peak.t, tr.label, tr.peak.value)}
                       onFocus={() => isVisible && setHoveredSlice({ t: tr.peak.t, trackId: tr.id })}
                       onBlur={() => setHoveredSlice(null)}
