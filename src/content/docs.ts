@@ -285,4 +285,5 @@ export const docsLoaders: Record<string, () => Promise<{ docs: ComponentDocs }>>
   "guideline-board": () => import("@/components/ui/guideline-board/docs"),
   "dithered-object": () => import("@/components/ui/dithered-object/docs"),
   "arrow-flock-field": () => import("@/components/ui/arrow-flock-field/docs"),
+  "video-time-block": () => import("@/components/ui/video-time-block/docs"),
 };

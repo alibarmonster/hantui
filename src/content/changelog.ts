@@ -23,6 +23,7 @@ export const releases: Release[] = [
       {
         type: "Added",
         items: [
+          "Video Time Block: a clip that grows into a solid block of time you can scrub, turn and search.",
           "Arrow Flock Field: thousands of arrowheads flying as one twisting ribbon that parts for the pointer and streams into cards.",
           "Dithered Object: 3D machine parts printed as square dots that turn, come apart and wear.",
           "Guideline Board: a brand guide that sets itself up like a stage, from one brand object.",

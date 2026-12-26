@@ -57,6 +57,8 @@ const LIB_FILES: Record<string, string> = {
   "@/lib/dither-object/fallback": "src/lib/dither-object/fallback.ts",
   "@/lib/dither-object/webgl": "src/lib/dither-object/webgl.ts",
   "@/lib/arrow-flock/flock": "src/lib/arrow-flock/flock.ts",
+  "@/lib/video-time-block/geometry": "src/lib/video-time-block/geometry.ts",
+  "@/lib/video-time-block/scenes": "src/lib/video-time-block/scenes.ts",
   "@/lib/paper-grain": "src/lib/paper-grain.ts",
   "@/lib/sidebar/data-blocks": "src/lib/sidebar/data-blocks.tsx",
   "@/lib/webgl/use-shader-canvas": "src/lib/webgl/use-shader-canvas.ts",
