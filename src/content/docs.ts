@@ -287,4 +287,5 @@ export const docsLoaders: Record<string, () => Promise<{ docs: ComponentDocs }>>
   "arrow-flock-field": () => import("@/components/ui/arrow-flock-field/docs"),
   "video-time-block": () => import("@/components/ui/video-time-block/docs"),
   "cutout-agent-run": () => import("@/components/ui/cutout-agent-run/docs"),
+  "stack-swap-figure": () => import("@/components/ui/stack-swap-figure/docs"),
 };

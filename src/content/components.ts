@@ -170,6 +170,7 @@ const rows: Record<CategoryId, Row[]> = {
     ["color-picker", "Color Picker", "Swatches, a hue slider and a hex input.", "ready"],
     ["animated-select", "Animated Select", "A filterable list that scales from its trigger.", "ready"],
     ["merge-filter-chips", "Merge Filter Chips", "Filter chips that melt into a results pill and pinch back out, with a rolling count.", "ready", V040],
+    ["stack-swap-figure", "Stack Swap Figure", "A little stacked paper creature whose head, middle and base are three choices you can swap by arrow, swipe or radio button.", "ready", V050],
   ],
   overlays: [
     ["morphing-modal", "Morphing Modal", "One panel morphs between inner views with a blur cross-fade.", "ready"],
