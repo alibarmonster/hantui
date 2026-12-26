@@ -10,7 +10,8 @@ const mix = (page: Page) =>
 export default async (page: Page, shot: Shot, log: Log) => {
   await tour(page, log, 12);
   await page.locator('[role="radio"][aria-checked="true"]').first().focus();
-  await page.keyboard.press("ArrowRight");
+  // Radix chooses on focus only while the arrow key is still down, as under a real finger.
+  await page.keyboard.press("ArrowRight", { delay: 80 });
   await page.waitForTimeout(200);
   await shot("mid-swap");
   log(`arrow right: ${await focused(page)} | ${await mix(page)}`);
