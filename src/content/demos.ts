@@ -267,4 +267,5 @@ export const demoLoaders: Record<string, () => Promise<Record<string, unknown>>>
   "protocol-poster-set": () => import("@/components/ui/protocol-poster-set/demo"),
   "street-poster-wall": () => import("@/components/ui/street-poster-wall/demo"),
   "section-stack-page": () => import("@/components/ui/section-stack-page/demo"),
+  "light-scene-gradient": () => import("@/components/ui/light-scene-gradient/demo"),
 };

@@ -360,6 +360,7 @@ const rows: Record<CategoryId, Row[]> = {
     ["dither-wildlife", "Dither Wildlife", "Galloping horses, a wheeling flock or swaying trees in shaded, dithered ASCII.", "ready", V030],
     ["fluted-gradient", "Fluted Gradient", "A glowing gradient seen through ribbed glass, with bands for posters and heroes.", "ready", V050],
     ["halftone-bloom", "Halftone Bloom", "A flower that keeps opening, drawn in halftone cells of one ink.", "ready", V050],
+    ["light-scene-gradient", "Light Scene Gradient", "Grainy light scenes made from math, from a sunrise on a planet's edge to silk, aurora and a glowing dusk line.", "ready", V050],
   ],
   orbits: [
     ["orbiting-circles", "Orbiting Circles", "Icons orbit a center element on concentric rings.", "ready", V020],

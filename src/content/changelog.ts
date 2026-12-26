@@ -23,6 +23,7 @@ export const releases: Release[] = [
       {
         type: "Added",
         items: [
+          "Light Scene Gradient: eight grainy scenes of light, from a sunrise on a planet's edge to aurora and silk.",
           "Section Stack Page: a landing-page shell of round-shouldered color sheets that slide over each other, with a folder that peeks, naps and ends up inside the wordmark.",
           "Street Poster Wall: your campaign on a hoarding in a small illustrated street, by day, dusk or night, with passers-by and a camera that moves in on a poster.",
           "App Sidebar Kit: a header, rail, search, tabs, trees and nine small data blocks that snap into app sidebars, with ten complete examples.",
