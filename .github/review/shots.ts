@@ -37,8 +37,8 @@ async function run({ slug, variant, theme, width, reduced, script }: Job) {
     if (script) await page.waitForTimeout(2500);
     if (script) await (await import(script)).default(page, shot, (line: string) => report.push(`${slug} ${line}`));
     else {
-      await page.waitForTimeout(3500);
-      await shot("3500");
+      await page.waitForTimeout(6500);
+      await shot("6500");
     }
     const over = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
     report.push(`${slug} ${name}: overflowX=${over} console=${log.size ? [...log].join(" | ") : "clean"}`);
