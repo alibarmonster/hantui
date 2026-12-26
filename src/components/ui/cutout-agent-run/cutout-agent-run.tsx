@@ -370,7 +370,7 @@ export function CutoutAgentRun({
   const focusLost = useRef(false);
   const focusParked = useRef(false);
   const hold = useRef<{ timer?: number; pointer?: number; x: number; y: number; active: boolean }>({ x: 0, y: 0, active: false });
-  const latest = useRef({ state, change: (next: CutoutAgentState) => void next });
+  const latest = useRef<{ state: CutoutAgentState; change: (next: CutoutAgentState) => void }>({ state, change: () => {} });
 
   const change = (next: CutoutAgentState) => {
     if (next === state) return;
@@ -518,7 +518,8 @@ export function CutoutAgentRun({
 
       <div
         aria-hidden="true"
-        className={cn("my-3 touch-pan-y select-none [-webkit-touch-callout:none]", state === "running" && "cursor-grab", held && "cursor-grabbing")}
+        // Its own layer, so redrawing the scene does not repaint the card's grain.
+        className={cn("my-3 will-change-transform touch-pan-y select-none [-webkit-touch-callout:none]", state === "running" && "cursor-grab", held && "cursor-grabbing")}
         onPointerDown={onPointerDown}
         onPointerMove={onPointerMove}
         onPointerUp={onPointerEnd}
