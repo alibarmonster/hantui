@@ -36,6 +36,9 @@ export const ISO_YAW = Math.PI / 4;
 export const ISO_PITCH = Math.atan(1 / Math.SQRT2);
 /** Top-down elevation (`90°`) for turning a horizontal layer flat to face the viewer. */
 export const FLAT_PITCH = Math.PI / 2;
+/** Declared first: `DEFAULT_LIGHT` is computed while the module loads and needs it. */
+const EPS = 1e-6;
+
 /** Default directional light vector pointing upper-left-front (normalized). */
 export const DEFAULT_LIGHT: Vec3 = norm3([-0.48, -0.35, 0.8]);
 
@@ -146,7 +149,6 @@ export interface FaceRecessOptions extends IsoBaseOptions {
 }
 
 const TAU = Math.PI * 2;
-const EPS = 1e-6;
 const ZERO3: Vec3 = [0, 0, 0];
 const add3 = (a: Vec3, b: Vec3): Vec3 => [a[0] + b[0], a[1] + b[1], a[2] + b[2]];
 const sub3 = (a: Vec3, b: Vec3): Vec3 => [a[0] - b[0], a[1] - b[1], a[2] - b[2]];
