@@ -166,7 +166,7 @@ export function HalvaneSite() {
       <main>
         <Hero />
         <div id="work" className="scroll-mt-16">
-          <PosterStepRail posters={RAIL} brand={<PlaceholderLogo brand={brand} />} title="Work for plant libraries, harbor swims and a radio hour" label="Selected posters" />
+          <PosterStepRail posters={RAIL} brand={null} title="Work for plant libraries, harbor swims and a radio hour" label="Selected posters" />
         </div>
         <section aria-labelledby="street-title" className="border-t-2 border-border py-20 sm:py-28">
           <div className={wrap}>
@@ -191,12 +191,14 @@ export function HalvaneSite() {
           <SpecimenWall palettes={["poppy", "marigold", "inkwell"].map(specimenPalette)} />
         </section>
         <section id="catalogue" aria-labelledby="catalogue-title" className="scroll-mt-16 border-t-2 border-border py-20 sm:py-28">
-          <div className={wrap}>
-            <h2 id="catalogue-title" className={cn(shout, "text-center")}>
-              Turn the page
-            </h2>
-            <p className="mx-auto mt-5 max-w-sm text-center text-lg leading-snug text-muted-foreground">The winter catalogue. Drag a corner, or use the arrows.</p>
-            <PageFlipBook items={CATALOGUE} ariaLabel="Winter catalogue" className="mt-12" />
+          <div className={cn(wrap, "grid items-center gap-12 lg:grid-cols-[1fr_minmax(0,41rem)]")}>
+            <div>
+              <h2 id="catalogue-title" className={shout}>
+                Turn the page
+              </h2>
+              <p className="mt-6 max-w-xs text-lg leading-snug text-muted-foreground">The winter catalogue. Drag a corner, or use the arrows.</p>
+            </div>
+            <PageFlipBook items={CATALOGUE} startSpread={1} ariaLabel="Winter catalogue" />
           </div>
         </section>
         <Shop />

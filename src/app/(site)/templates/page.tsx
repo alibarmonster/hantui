@@ -18,7 +18,7 @@ const templates = [
     description: "A footbridge builder's site drawn like an engraved field notebook: a hero that draws itself, a cable that unwinds as you scroll and a deck that comes apart in layers.",
     image: "/templates/fernwick.png",
     source: "src/app/templates/fernwick/fernwick-site.tsx",
-    components: ["Engraved Hero", "Cable Spool Scroll", "Exploded Layers", "Stats Section", "FAQ Section", "Dot Screen Footer"],
+    components: ["Engraved Hero", "Cable Spool Scroll", "Exploded Layers", "Stats Section", "Bouncy Accordion", "Dot Screen Footer"],
   },
   {
     slug: "halvane",
@@ -36,7 +36,7 @@ const templates = [
     description: "A dark launch page for an agent platform where every section works: ask a question, approve a run, plug in a tool and watch the agent hum.",
     image: "/templates/orbiq.png",
     source: "src/app/templates/orbiq/orbiq-site.tsx",
-    components: ["Glass Arc Hero", "AI Prompt Input", "Answer Beam", "Cutout Agent Run", "Plug Connect", "Signal Spectrogram", "Glass Tier Pricing", "FAQ Section", "Dot Screen Footer"],
+    components: ["Glass Arc Hero", "AI Prompt Input", "Answer Beam", "Cutout Agent Run", "Plug Connect", "Signal Spectrogram", "Pricing Section", "Bouncy Accordion", "Dot Screen Footer"],
   },
   {
     slug: "pennant",

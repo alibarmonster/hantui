@@ -2,18 +2,16 @@
 
 import { useEffect, useState, type ReactNode } from "react";
 import Link from "next/link";
-import { Building2, Layers, PenTool } from "lucide-react";
 import { PlaceholderLogo, getPlaceholderBrand } from "@/components/site/placeholder-logos";
 import { AIPromptInput } from "@/components/ui/ai-prompt-input/ai-prompt-input";
 import { AnswerBeam, type AnswerBeamSource, type AnswerBeamState } from "@/components/ui/answer-beam/answer-beam";
+import { BouncyAccordion, type AccordionSection } from "@/components/ui/bouncy-accordion/bouncy-accordion";
 import { CutoutAgentRun, type CutoutAgentState } from "@/components/ui/cutout-agent-run/cutout-agent-run";
 import { DotScreenFooter } from "@/components/ui/dot-screen-footer/dot-screen-footer";
-import { FaqSection } from "@/components/ui/faq-section/faq-section";
 import { GlassArcHero, GlassArcPill } from "@/components/ui/glass-arc-hero/glass-arc-hero";
-import { GlassTierPricing } from "@/components/ui/glass-tier-pricing/glass-tier-pricing";
 import { PlugConnect } from "@/components/ui/plug-connect/plug-connect";
+import { PricingSection, type PricingPlan } from "@/components/ui/pricing-section/pricing-section";
 import { SignalSpectrogram, type SignalEvent } from "@/components/ui/signal-spectrogram/signal-spectrogram";
-import type { Plan } from "@/lib/pricing/types";
 import { cn } from "@/lib/utils";
 
 /*
@@ -23,7 +21,7 @@ import { cn } from "@/lib/utils";
 
 const brand = getPlaceholderBrand("Orbiq");
 
-/** The page is always dark (`data-theme="dark"` below); these tokens tint it and add one mint accent. */
+/** The page is always dark; these tokens tint it and add one mint accent. */
 const THEME = cn(
   "[--background:#0b0f11] [--card:#12181b] [--popover:#12181b] [--surface:#10161a] [--surface-2:#1c2529] [--muted:#161d20] [--accent:#1c2529] [--secondary:#1c2529]",
   "[--foreground:#eaf3f1] [--card-foreground:#eaf3f1] [--accent-foreground:#eaf3f1] [--muted-foreground:#95a7a8] [--border:#243034] [--input:#6a7d7f]",
@@ -329,93 +327,72 @@ function Listen() {
   );
 }
 
-const PLANS: Plan[] = [
-  {
-    id: "solo",
-    name: "Solo",
-    icon: <PenTool />,
-    description: "For one person with too many tabs open.",
-    price: { amount: { monthly: 0, yearly: 0 }, currency: "USD" },
-    features: ["Three agents", "Approval on every step", "Two connected tools"],
-    cta: { label: "Start free", href: "#ask" },
-  },
-  {
-    id: "team",
-    name: "Team",
-    icon: <Layers />,
-    badge: "Popular",
-    description: "For teams that want help without surprises.",
-    price: { amount: { monthly: 24, yearly: 19 }, currency: "USD" },
-    features: ["Unlimited agents", "Approval rules by amount", "Every connection", "Loop detection", "A log you can search"],
-    cta: { label: "Start a trial", href: "#ask" },
-  },
-  {
-    id: "company",
-    name: "Company",
-    icon: <Building2 />,
-    description: "For companies with their own rules to follow.",
-    customPrice: "Let's talk",
-    features: ["Everything in Team", "Your own approval chain", "Runs in your cloud", "A named person to call"],
-    cta: { label: "Write to us", href: "mailto:hello@example.com" },
-  },
+const PLANS: PricingPlan[] = [
+  { name: "Solo", description: "For one person with too many tabs open.", price: { monthly: 0, yearly: 0 }, features: ["Three agents", "Approval on every step", "Two connected tools"], cta: "Start free", href: "#ask" },
+  { name: "Team", description: "For teams that want help without surprises.", price: { monthly: 24, yearly: 19 }, features: ["Unlimited agents", "Approval rules by amount", "Every connection", "Loop detection", "A log you can search"], cta: "Start a trial", href: "#ask", popular: true },
+  { name: "Company", description: "For companies with their own rules to follow.", price: { monthly: 52, yearly: 44 }, features: ["Everything in Team", "Your own approval chain", "Runs in your cloud", "A named person to call"], cta: "Write to us", href: "mailto:hello@example.com" },
+];
+
+const QUESTIONS: AccordionSection[] = [
+  { id: "q1", title: "Can an agent act without me?", content: "Only on the steps you allow. Sending, paying and deleting ask first until you change the rule yourself." },
+  { id: "q2", title: "What does it read?", content: "Only the tools you plug in, with the same access you have. Unplug one and it can't read it any more." },
+  { id: "q3", title: "What happens when it gets something wrong?", content: "Stop the run, open the log and undo the step. The page that led to the mistake is linked right there." },
+  { id: "q4", title: "Do you train on our data?", content: "This is a template, so that answer is yours to write. Say it plainly and put it near the top." },
+  { id: "q5", title: "Is Orbiq a real product?", content: "No. The company, the people and the numbers are made up, and no model runs on this page." },
 ];
 
 export function OrbiqSite() {
   return (
-    <div data-theme="dark" className={cn(THEME, "min-h-dvh overflow-x-clip bg-background font-sans text-foreground antialiased")}>
-      <main>
-        <Hero />
-        <Ask />
-        <Approve />
-        <Connect />
-        <Listen />
-        <div id="pricing" className={cn(wrap, "scroll-mt-4 py-24 sm:py-32")}>
-          <GlassTierPricing title="Pay for people, not for prompts." description="Per person, per month. Agents are included." plans={PLANS} featuredId="team" defaultBilling="yearly" />
-        </div>
-        <section aria-label="Questions" className="border-t border-border py-24 sm:py-32">
-          <div className={wrap}>
-            <FaqSection
-              className="mx-auto"
-              title="Before you ask"
-              items={[
-                { question: "Can an agent act without me?", answer: "Only on the steps you allow. Sending, paying and deleting ask first until you change the rule yourself." },
-                { question: "What does it read?", answer: "Only the tools you plug in, with the same access you have. Unplug one and it can't read it any more." },
-                { question: "What happens when it gets something wrong?", answer: "Stop the run, open the log and undo the step. The page that led to the mistake is linked right there." },
-                { question: "Do you train on our data?", answer: "This is a template, so that answer is yours to write. Say it plainly and put it near the top." },
-                { question: "Is Orbiq a real product?", answer: "No. The company, the people and the numbers are made up, and no model runs on this page." },
-              ]}
-            />
+    // `data-theme` sets the dark tokens on its own element, so the tint goes one level in.
+    <div data-theme="dark">
+      <div className={cn(THEME, "min-h-dvh overflow-x-clip bg-background font-sans text-foreground antialiased")}>
+        <main>
+          <Hero />
+          <Ask />
+          <Approve />
+          <Connect />
+          <Listen />
+          <div id="pricing" className={cn(wrap, "scroll-mt-4 py-24 sm:py-32")}>
+            <PricingSection title="Pay for people, not for prompts" description="Per person, per month. Agents are included." plans={PLANS} defaultBilling="yearly" yearlyBadge="2 months free" />
           </div>
-        </section>
-        <section aria-labelledby="start-title" className="border-t border-border py-28 text-center sm:py-40">
-          <div className={wrap}>
-            <h2 id="start-title" className={cn(heading, "mx-auto max-w-3xl")}>
-              Give it something small. <em className="font-serif italic">See if it asks.</em>
-            </h2>
-            <a href="#ask" className={cn("mt-9 inline-flex min-h-12 items-center rounded-full bg-primary px-8 text-base font-medium text-primary-foreground transition-colors hover:bg-primary-hover", focus)}>
-              Try it again
-            </a>
-          </div>
-        </section>
-      </main>
-      <DotScreenFooter
-        wordmark="orbiq"
-        brand={<PlaceholderLogo brand={brand} />}
-        meta={
-          <>
-            © 2026 Orbiq (fictional)
-            <br />
-            <Link href="/templates" className="underline underline-offset-4">
-              Built with hantui · More templates
-            </Link>
-          </>
-        }
-        palette={{ ground: "#0e1517", ink: "#d8efe9", warm: "#ff9d6c" }}
-        columns={[
-          { title: "Product", links: [{ label: "Ask", href: "#ask" }, { label: "Approve", href: "#approve" }, { label: "Connect", href: "#connect" }, { label: "Pricing", href: "#pricing" }] },
-          { title: "Contact", links: [{ label: "hello@example.com", href: "mailto:hello@example.com" }, { label: "(555) 010-0142", href: "tel:5550100142" }] },
-        ]}
-      />
+          <section aria-labelledby="questions-title" className="border-t border-border py-24 sm:py-32">
+            <div className={cn(wrap, "grid gap-10 lg:grid-cols-[1fr_1.4fr] lg:gap-16")}>
+              <h2 id="questions-title" className={heading}>
+                Before you ask
+              </h2>
+              <BouncyAccordion items={QUESTIONS} />
+            </div>
+          </section>
+          <section aria-labelledby="start-title" className="border-t border-border py-28 text-center sm:py-40">
+            <div className={wrap}>
+              <h2 id="start-title" className={cn(heading, "mx-auto max-w-3xl")}>
+                Give it something small. <em className="font-serif italic">See if it asks.</em>
+              </h2>
+              <a href="#ask" className={cn("mt-9 inline-flex min-h-12 items-center rounded-full bg-primary px-8 text-base font-medium text-primary-foreground transition-colors hover:bg-primary-hover", focus)}>
+                Try it again
+              </a>
+            </div>
+          </section>
+        </main>
+        <DotScreenFooter
+          wordmark="orbiq"
+          brand={<PlaceholderLogo brand={brand} />}
+          meta={
+            <>
+              © 2026 Orbiq (fictional)
+              <br />
+              <Link href="/templates" className="underline underline-offset-4">
+                Built with hantui · More templates
+              </Link>
+            </>
+          }
+          palette={{ ground: "#0e1517", ink: "#d8efe9", warm: "#ff9d6c" }}
+          columns={[
+            { title: "Product", links: [{ label: "Ask", href: "#ask" }, { label: "Approve", href: "#approve" }, { label: "Connect", href: "#connect" }, { label: "Pricing", href: "#pricing" }] },
+            { title: "Contact", links: [{ label: "hello@example.com", href: "mailto:hello@example.com" }, { label: "(555) 010-0142", href: "tel:5550100142" }] },
+          ]}
+        />
+      </div>
     </div>
   );
 }

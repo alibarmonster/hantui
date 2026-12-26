@@ -3,11 +3,11 @@
 import type { ReactNode } from "react";
 import Link from "next/link";
 import { PlaceholderLogo, getPlaceholderBrand } from "@/components/site/placeholder-logos";
+import { BouncyAccordion, type AccordionSection } from "@/components/ui/bouncy-accordion/bouncy-accordion";
 import { CableSpoolScroll, type CableSpoolStop } from "@/components/ui/cable-spool-scroll/cable-spool-scroll";
 import { DotScreenFooter } from "@/components/ui/dot-screen-footer/dot-screen-footer";
 import { EngravedHero } from "@/components/ui/engraved-hero/engraved-hero";
 import { ExplodedLayers, type ExplodedLayerItem } from "@/components/ui/exploded-layers/exploded-layers";
-import { FaqSection } from "@/components/ui/faq-section/faq-section";
 import { StatsSection } from "@/components/ui/stats-section/stats-section";
 import { cn } from "@/lib/utils";
 
@@ -111,6 +111,14 @@ const CROSSINGS = [
   { name: "Two Pines", place: "North Fell Loop", span: "29 m", kind: "Cable-stayed", year: 2024 },
 ];
 
+const QUESTIONS: AccordionSection[] = [
+  { id: "q1", title: "How long does a crossing take?", content: "A short timber beam takes about six weeks from the first walk. A cable-stayed span takes a season, most of it in our yard and not on your path." },
+  { id: "q2", title: "Do you need a road to the site?", content: "No. Every part is sized so four people can carry it. We have worked half a day's walk from the nearest gate." },
+  { id: "q3", title: "Who looks after it once it's up?", content: "You sweep the leaves, we do the rest. The weighing sheet tells us when a cable needs a turn, and we visit once a year either way." },
+  { id: "q4", title: "Can you repair an old bridge?", content: "Often, yes. If the stone is sound we keep it and hang a new deck from it. We'll tell you honestly when it isn't." },
+  { id: "q5", title: "Is Fernwick a real company?", content: "No. Fernwick, its crossings and its numbers are made up for this template." },
+];
+
 function Process() {
   return (
     <section id="process" aria-labelledby="process-title" className={cn(sheet, inset, "scroll-mt-6 border-t pt-24 pb-16 md:pt-32")}>
@@ -185,25 +193,17 @@ export function FernwickSite() {
         <section id="deck" aria-label="Inside the deck" className={cn(sheet, "scroll-mt-6 border-t py-10 md:py-16")}>
           <ExplodedLayers
             layers={LAYERS}
-            title="Four layers under every step"
+            title={<span className="font-light">Four layers under every step</span>}
+            className="rounded-none border-0 [--el-ground:var(--background)] dark:[--el-ground:var(--background)]"
             brand={<PlaceholderLogo brand={brand} />}
             caption="Deck module, pulled apart"
             markerColor="var(--link)"
           />
         </section>
         <Crossings />
-        <section id="questions" aria-label="Questions" className={cn(sheet, inset, "scroll-mt-6 border-t py-24 md:py-32")}>
-          <FaqSection
-            className="mx-auto"
-            title="Asked on the bank"
-            items={[
-              { question: "How long does a crossing take?", answer: "A short timber beam takes about six weeks from the first walk. A cable-stayed span takes a season, most of it in our yard and not on your path." },
-              { question: "Do you need a road to the site?", answer: "No. Every part is sized so four people can carry it. We have worked half a day's walk from the nearest gate." },
-              { question: "Who looks after it once it's up?", answer: "You sweep the leaves, we do the rest. The weighing sheet tells us when a cable needs a turn, and we visit once a year either way." },
-              { question: "Can you repair an old bridge?", answer: "Often, yes. If the stone is sound we keep it and hang a new deck from it. We'll tell you honestly when it isn't." },
-              { question: "Is Fernwick a real company?", answer: "No. Fernwick, its crossings and its numbers are made up for this template." },
-            ]}
-          />
+        <section id="questions" aria-labelledby="questions-title" className={cn(sheet, inset, "grid gap-10 scroll-mt-6 border-t py-24 md:py-32 lg:grid-cols-[1fr_1.4fr] lg:gap-16")}>
+          <Heading id="questions-title" note="Before you write" title="Asked on the bank" />
+          <BouncyAccordion items={QUESTIONS} />
         </section>
         <div id="start" className="scroll-mt-6 border-t border-border">
           <EngravedHero
