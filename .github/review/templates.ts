@@ -114,8 +114,24 @@ const edges = async (page: Page, log: (line: string) => void) => {
   }
 };
 
-// Two at a time: software WebGL is slow, and more would blur the timings.
-await Promise.all([open("light", 1440, 900, "light", false, walk("light", 2200)), open("use", 1440, 900, "light", false, controls)]);
-await Promise.all([open("phone", 390, 844, "light", false, walk("phone", 1200)), open("dark", 1440, 900, "dark", false, walk("dark", 1500))]);
-await Promise.all([open("reduced", 1440, 900, "light", true, walk("reduced", 500)), open("edges", 1440, 900, "light", false, edges)]);
+// One at a time, on its own runner per view, so slow software WebGL can't starve a page.
+const views: Record<string, () => Promise<void>> = {
+  light: () => open("light", 1440, 900, "light", false, walk("light", 2200)),
+  use: () => open("use", 1440, 900, "light", false, controls),
+  phone: () => open("phone", 390, 844, "light", false, walk("phone", 1200)),
+  dark: () => open("dark", 1440, 900, "dark", false, walk("dark", 1500)),
+  reduced: () => open("reduced", 1440, 900, "light", true, walk("reduced", 500)),
+  edges: () => open("edges", 1440, 900, "light", false, edges),
+};
+await views[process.argv[3]]();
+if (process.argv[3] === "edges") {
+  for (const theme of ["light", "dark"] as const) {
+    const page = await browser.newPage({ viewport: { width: 1200, height: 900 }, colorScheme: theme });
+    await page.goto("http://localhost:3000/templates", { waitUntil: "networkidle" });
+    await page.evaluate(() => document.querySelectorAll("img").forEach((image) => (image.loading = "eager")));
+    await page.waitForTimeout(2500);
+    await page.screenshot({ path: `${out}/index-${theme}.png`, fullPage: true });
+    console.log(`index ${theme}: ${await page.evaluate(() => [...document.images].filter((i) => !i.naturalWidth).length)} broken images`);
+  }
+}
 await browser.close();
