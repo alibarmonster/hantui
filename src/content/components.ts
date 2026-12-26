@@ -241,6 +241,7 @@ const rows: Record<CategoryId, Row[]> = {
     ["stat-card", "Stat Card", "A value, delta badge and mini chart that animate on change.", "ready"],
     ["cell-map-poster", "Cell Map Poster", "A map drawn in cells, set like a printed poster.", "ready", V050],
     ["palette-specimen-poster", "Palette Specimen Poster", "A color palette as a poster with living art, rows that copy each color and a button to try it on a page.", "ready", V050],
+    ["signal-spectrogram", "Signal Spectrogram", "A live spectrogram in square dots that finds each fault, boxes it and lets you mark your own.", "ready", V050],
   ],
   cards: [
     ["tilt-card", "Tilt Card", "3D perspective tilt with cursor-tracked glare.", "ready"],

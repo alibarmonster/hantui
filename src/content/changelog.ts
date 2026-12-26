@@ -23,6 +23,7 @@ export const releases: Release[] = [
       {
         type: "Added",
         items: [
+          "Signal Spectrogram: see a sound, with faults boxed and labeled as they scroll in.",
           "Contour Well: torn color bands that wrap around your button and squeeze toward the pointer.",
           "Contour Logo Reveal: a logo with contour lines that grow out around it behind a pixel edge.",
           "Banner Shuffle Stack: wide banners that flip through themselves and hold when you hover.",
