@@ -23,6 +23,7 @@ export const releases: Release[] = [
       {
         type: "Added",
         items: [
+          "Contour Logo Reveal: a logo with contour lines that grow out around it behind a pixel edge.",
           "Banner Shuffle Stack: wide banners that flip through themselves and hold when you hover.",
           "Palette Specimen Poster: a color palette you can copy from or try on your page.",
           "Texture Tile Cards: five cards whose textures rise, gather, bend, break and make way under the pointer.",
