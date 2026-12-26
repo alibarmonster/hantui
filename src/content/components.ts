@@ -257,6 +257,7 @@ const rows: Record<CategoryId, Row[]> = {
     ["burst-pack-opening", "Burst Pack Opening", "A foil card pack you tear open in a burst of pixel rays, cards and confetti.", "ready", V040],
     ["peek-pocket-cards", "Peek Pocket Cards", "Pocket-shaped cards with things sticking out and eyes that follow you.", "ready", V050],
     ["lanyard-badge", "Lanyard Badge", "An event badge that hangs on a strap, swings when you drag it and turns over.", "ready", V050],
+    ["texture-tile-cards", "Texture Tile Cards", "Feature cards whose upper half is a material that answers the pointer in five different ways.", "ready", V050],
   ],
   media: [
     ["draggable-marquee", "Draggable Marquee", "An infinite loop you can pause and scrub.", "ready"],

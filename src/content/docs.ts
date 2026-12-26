@@ -270,4 +270,5 @@ export const docsLoaders: Record<string, () => Promise<{ docs: ComponentDocs }>>
   "riso-dot-screen": () => import("@/components/ui/riso-dot-screen/docs"),
   "halftone-ribbon": () => import("@/components/ui/halftone-ribbon/docs"),
   "needle-vortex-field": () => import("@/components/ui/needle-vortex-field/docs"),
+  "texture-tile-cards": () => import("@/components/ui/texture-tile-cards/docs"),
 };

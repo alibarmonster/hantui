@@ -23,6 +23,7 @@ export const releases: Release[] = [
       {
         type: "Added",
         items: [
+          "Texture Tile Cards: five cards whose textures rise, gather, bend, break and make way under the pointer.",
           "Needle Vortex Field: a field of needles that combs itself around your pointer.",
           "Halftone Ribbon: a waving ribbon of dots, banded or braided, that lifts under your pointer.",
           "Riso Dot Screen: a soft looping gradient made entirely of dots, with a scrubbable loop.",
