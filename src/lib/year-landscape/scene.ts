@@ -233,7 +233,7 @@ export function createLandscapeScene(width: number, height: number): LandscapeSc
   const sky: Cache = { key: "", pixels: new Uint32Array(size) };
   const land: Cache = { key: "", pixels: new Uint32Array(size) };
   const top = new Int32Array(width);
-  let curve = new Float32Array(width);
+  let curve: Float32Array = new Float32Array(width);
   // Sizes of things, from a scene about 290 dots wide.
   const unit = clamp(Math.min(width / 290, height / 180), 0.55, 1.6);
 

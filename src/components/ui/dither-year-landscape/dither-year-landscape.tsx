@@ -74,7 +74,8 @@ const formatMoney = (value: number) => money.format(value);
 const MORPH = 0.9;
 /** Seconds: sky, then hills, then color, then trees. */
 const BUILD = { sky: [0, 0.3], rise: [0.15, 1.4], color: [1.55, 0.5], trees: [1.95, 0.45] } as const;
-const BUILT = 2.4;
+/** A little past the last stage, so rounding never leaves it just short of finished. */
+const BUILT = 2.5;
 const FPS = 12;
 
 const clamp = (v: number, lo = 0, hi = 1) => Math.min(hi, Math.max(lo, v));
