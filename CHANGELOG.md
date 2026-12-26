@@ -35,6 +35,12 @@ Work toward 0.5.0: 21 new components (#244–264), all in existing categories. N
 - `src/lib/paper-grain.ts`: a static, seamlessly tiling paper grain as a CSS background.
 - `src/lib/sidebar/data-blocks.tsx`: the data blocks of App Sidebar Kit (heat map, bars, sparklines, meters, stages, calendar, agenda, player and flow).
 - `src/lib/street/scene.tsx`: the illustrated street behind Street Poster Wall, drawn for day, dusk and night with CSS variables.
+- `src/lib/webgl/dot-screen.glsl.ts`: a rotated screen of round dots that grow with the ink until they touch, overlap and leave star-shaped holes, with a TypeScript twin for 2D fallbacks.
+- `src/lib/webgl/contour.glsl.ts`: a height field as contour lines of constant width or as bands with torn edges, with a TypeScript twin and a marching squares helper for SVG fallbacks.
+- `src/lib/specimen-palettes.ts`: twelve palettes with named roles, six light and six dark, whose text reads at 4.5:1 or better on background, surface and primary.
+- `src/lib/iso-line.ts`: an isometric line-drawing kit for SVG with plates, boxes, cylinders, windings, pins, cables and ribbons, hidden faces removed and solid ink on the shaded side.
+- `src/lib/torn-paper.ts`: seeded torn-paper outlines in three variants, a smeared in-between and one shared clock at eight frames a second.
+- `src/lib/crayon.ts`: petals, leaves, stems and ribbons in thick wax crayon, each rendered once and then only moved.
 
 ## [0.4.0] - 2026-12-25
 
