@@ -98,13 +98,14 @@ interface LightCanvasProps {
 /** Holds the WebGL context. It is only mounted near the viewport, so unmounting frees it. */
 function LightCanvas({ scene, ramp, speed, paused, interactive, progress, seed, onFrame }: LightCanvasProps) {
   // Only ever rendered on the client. Phones draw at half resolution; the grain layer stays sharp.
+  // Scenes with stars keep full resolution, where half would swell every star into a blob.
   const [coarse] = useState(() => window.matchMedia("(pointer: coarse)").matches);
   const { ref } = useShaderCanvas<HTMLDivElement>({
     fragmentShader: SHADERS[scene],
     speed,
     paused,
     pointer: interactive,
-    renderScale: coarse ? 0.5 : 1,
+    renderScale: coarse && scene !== "horizon" && scene !== "aurora" ? 0.5 : 1,
     staticTime: 0,
     uniforms: () => {
       onFrame();
