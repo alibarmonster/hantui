@@ -455,6 +455,7 @@ const rows: Record<CategoryId, Row[]> = {
     ["glyph-map-card", "Glyph Map Card", "An image redrawn as a living glyph map that shifts under the cursor.", "ready", V040],
     ["flow-line-chat-card", "Flow Line Chat Card", "A feature card with a live chat channel over flowing lines.", "ready", V040],
     ["multiplayer-canvas-card", "Multiplayer Canvas Card", "A feature card where named cursors select, type and comment on a canvas.", "ready", V040],
+    ["dithered-object", "Dithered Object", "Ray-marched 3D machine parts dithered onto a fixed grid of separate square dots in mono or three-ink print layers.", "ready", V050],
   ],
 };
 

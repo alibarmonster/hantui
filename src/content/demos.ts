@@ -284,4 +284,5 @@ export const demoLoaders: Record<string, () => Promise<Record<string, unknown>>>
   "facade-light-hero": () => import("@/components/ui/facade-light-hero/demo"),
   "glass-arc-hero": () => import("@/components/ui/glass-arc-hero/demo"),
   "guideline-board": () => import("@/components/ui/guideline-board/demo"),
+  "dithered-object": () => import("@/components/ui/dithered-object/demo"),
 };
