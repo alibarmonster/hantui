@@ -4,10 +4,13 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ## [Unreleased]
 
-Work toward 0.5.0: 48 new components (#244–291), all in existing categories. No breaking changes.
+Work toward 0.5.0: 48 new components (#244–291), all in existing categories, and three new website templates. No breaking changes.
 
 ### Added
 
+- **Templates**: Fernwick, a footbridge builder's site drawn like an engraved field notebook, with a hero that draws itself, a cable that unwinds down the page and a deck that comes apart in layers. Follows the light and dark theme.
+- **Templates**: Halvane, a print studio and shop as loud as a fresh poster, with its own rail and street posters, ink swatches, a catalogue to flip and a cart that prints a receipt. Follows the light and dark theme.
+- **Templates**: Orbiq, a dark launch page for an agent platform where the sections work: ask a question, approve a run, plug in a tool and watch the agent hum.
 - **Marketing**: Section Stack Page (#246), a landing-page shell of round-shouldered color sheets that slide over each other, with hero, scatter, ask, year-line and footer blocks and a folder with eyes that keeps turning up.
 - **Marketing**: Street Poster Wall (#257), a hoarding in a small illustrated city that hangs three to six posters, with passers-by in front, day, dusk and night, and a camera that moves in on a poster; pasted images stay in the browser.
 - **Web3: DeFi & Trading**: Protocol Poster Set (#264), twelve tall geometric posters that each perform one blockchain idea as a short loop, on a wall where the hovered poster widens and opens a reading view.
@@ -68,6 +71,10 @@ Work toward 0.5.0: 48 new components (#244–291), all in existing categories. N
 - `src/lib/iso-line.ts`: an isometric line-drawing kit for SVG with plates, boxes, cylinders, windings, pins, cables and ribbons, hidden faces removed and solid ink on the shaded side.
 - `src/lib/torn-paper.ts`: seeded torn-paper outlines in three variants, a smeared in-between and one shared clock at eight frames a second.
 - `src/lib/crayon.ts`: petals, leaves, stems and ribbons in thick wax crayon, each rendered once and then only moved.
+
+### Fixed
+
+- **Marketing Sections & Logo Clouds**: Glass Tier Pricing (#233) now looks like glass: clear panes with lit edges and reflections over solid color shapes that blur where they pass behind. On a dark theme the panes turn to smoked glass, where the text used to be unreadable.
 
 ## [0.4.0] - 2026-12-25
 

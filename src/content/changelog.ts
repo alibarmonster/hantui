@@ -23,6 +23,7 @@ export const releases: Release[] = [
       {
         type: "Added",
         items: [
+          "Three website templates: Fernwick, a bridge builder's notebook; Halvane, a loud print shop; and Orbiq, a dark launch page for an agent platform.",
           "Engraved Hero: an ink engraving that draws itself around your headline, with a single blue accent.",
           "Exploded Layers: a product drawing that comes apart, layer by layer.",
           "Plug Connect: connect two services by actually plugging them together.",
@@ -62,6 +63,12 @@ export const releases: Release[] = [
           "Poster Step Rail, Moodboard Burst and Cell Map Poster: a stepping rail of posters, a mood as a draggable constellation, and an editorial cell map with a crosshair.",
           "Petal Shutter Portrait, Compass Arrow Grid, Waveform Footnote Card and Ink Swell Headline: a portrait behind a petal shutter, a field of compasses, a quote cut from its recording, and a headline that floods with ink.",
           "Shared helpers: a screen-locked halftone shader chunk, eyes that follow the pointer and blink on a seeded schedule, dot sphere projection, and a tiling paper grain.",
+        ],
+      },
+      {
+        type: "Fixed",
+        items: [
+          "Glass Tier Pricing now looks like glass, with clear panes, lit edges and color that blurs where it passes behind, and it is readable in dark mode.",
         ],
       },
     ],

@@ -40,6 +40,21 @@ export interface GlassTierPricingProps extends Omit<ComponentProps<"section">, "
 const PERIODS: Record<Billing, string> = { once: "One time", monthly: "/ month", yearly: "/ month, billed yearly" };
 const ACCENT_GRADIENT = "linear-gradient(135deg, var(--primary), color-mix(in oklab, var(--primary) 55%, #7c3aed))";
 
+/**
+ * A one pixel rim that catches light at the top left and bottom right corners, like the cut edge of a pane.
+ * The panes themselves are tinted with --background: clear on a light theme, smoked on a dark one, so text keeps its contrast.
+ */
+const RIM =
+  "before:pointer-events-none before:absolute before:inset-0 before:rounded-[inherit] before:p-px before:content-[''] before:[background:linear-gradient(135deg,rgb(255_255_255/0.7),rgb(255_255_255/0.12)_32%,rgb(255_255_255/0.08)_62%,rgb(255_255_255/0.7))] before:[mask:linear-gradient(#000_0_0)_content-box_exclude,linear-gradient(#000_0_0)]";
+
+/** Solid shapes behind the row. Their edges stay sharp in the gaps and melt under the panes, which is what makes the panes read as glass. */
+const SHAPES = [
+  "top-[-5%] left-[14%] size-[max(36cqw,15rem)] from-[color-mix(in_oklab,var(--primary)_60%,#fbbf24)] to-primary",
+  "right-[4%] bottom-[3%] @[40rem]:bottom-[-8%] size-[max(30cqw,13rem)] from-[#c084fc] to-[#7c3aed]",
+  "bottom-[5%] left-[-4%] @[40rem]:bottom-[-4%] size-[max(17cqw,9rem)] from-[#fda4af] to-[#e11d48]",
+  "top-[-6%] right-[-3%] size-[max(13cqw,7rem)] from-[#fcd34d] to-[color-mix(in_oklab,var(--primary)_60%,#fbbf24)]",
+];
+
 interface TierProps {
   plan: Plan;
   price: PlanPrice | null;
@@ -57,7 +72,7 @@ function Tier({ plan, price, period, featured, spotlit, onActivate, onSelect }: 
   const rotateY = useSpring(0, { stiffness: 220, damping: 20 });
   const glareX = useMotionValue(50);
   const glareY = useMotionValue(0);
-  const glare = useMotionTemplate`radial-gradient(220px circle at ${glareX}% ${glareY}%, rgb(255 255 255 / 0.9), transparent 70%)`;
+  const glare = useMotionTemplate`radial-gradient(220px circle at ${glareX}% ${glareY}%, rgb(255 255 255 / 0.4), transparent 70%)`;
 
   function onPointerMove(event: PointerEvent<HTMLElement>) {
     if (event.pointerType === "touch") return;
@@ -82,7 +97,7 @@ function Tier({ plan, price, period, featured, spotlit, onActivate, onSelect }: 
     "focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2",
     featured
       ? "text-white shadow-[0_8px_22px_-6px_color-mix(in_oklab,var(--primary)_75%,transparent),inset_0_1px_0_rgb(255_255_255/0.3)] hover:shadow-[0_10px_28px_-6px_color-mix(in_oklab,var(--primary)_90%,transparent),inset_0_1px_0_rgb(255_255_255/0.3)]"
-      : "bg-white text-foreground shadow-[0_1px_2px_rgb(0_0_0/0.06),0_6px_16px_-8px_rgb(0_0_0/0.2)] hover:bg-white/80",
+      : cn(RIM, "bg-background/45 text-foreground shadow-[inset_0_1px_0_rgb(255_255_255/0.2),0_6px_16px_-8px_rgb(0_0_0/0.25)] hover:bg-background/70"),
   );
   const buttonStyle = featured ? { background: ACCENT_GRADIENT } : undefined;
 
@@ -97,8 +112,13 @@ function Tier({ plan, price, period, featured, spotlit, onActivate, onSelect }: 
       onPointerLeave={onPointerLeave}
       onFocus={onActivate}
       className={cn(
-        "group/tier relative flex w-[84%] max-w-sm shrink-0 snap-center flex-col rounded-3xl border border-white/80 bg-white/55 p-2 shadow-[0_1px_2px_rgb(0_0_0/0.04),0_16px_40px_-24px_rgb(30_41_90/0.35)] backdrop-blur-xl",
-        "[@supports_not_(backdrop-filter:blur(1px))]:bg-white/[0.92] @[40rem]:w-auto @[40rem]:max-w-none",
+        "group/tier relative flex w-[84%] max-w-sm shrink-0 snap-center flex-col rounded-3xl bg-background/45 p-2 backdrop-blur-lg backdrop-saturate-150",
+        "shadow-[inset_0_0_28px_rgb(255_255_255/0.12),0_1px_2px_rgb(0_0_0/0.05),0_16px_32px_-18px_rgb(20_10_30/0.5)]",
+        RIM,
+        // Nearly solid panes where blur is missing, or where people ask for less transparency.
+        "[@supports_not_(backdrop-filter:blur(1px))]:bg-background/[0.92]",
+        "[@media(prefers-reduced-transparency:reduce)]:bg-background/[0.92]",
+        "@[40rem]:w-auto @[40rem]:max-w-none",
       )}
     >
       {/* One spotlight for the whole row: it glides to whichever tier is hovered, focused or snapped. */}
@@ -108,9 +128,14 @@ function Tier({ plan, price, period, featured, spotlit, onActivate, onSelect }: 
           aria-hidden="true"
           transition={reduceMotion ? { duration: 0 } : spring.smooth}
           style={{ borderRadius: 24 }}
-          className="pointer-events-none absolute inset-0 bg-[radial-gradient(90%_55%_at_50%_0%,color-mix(in_oklab,var(--primary)_22%,transparent),transparent_75%)] shadow-[0_24px_60px_-28px_color-mix(in_oklab,var(--primary)_65%,transparent)]"
+          className="pointer-events-none absolute inset-0 bg-[radial-gradient(90%_55%_at_50%_0%,color-mix(in_oklab,var(--primary)_22%,transparent),transparent_75%)] shadow-[0_16px_36px_-20px_color-mix(in_oklab,var(--primary)_65%,transparent)]"
         />
       ) : null}
+      {/* A slanted reflection across the pane. */}
+      <span
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 rounded-3xl bg-[linear-gradient(115deg,rgb(255_255_255/0.2)_0%,rgb(255_255_255/0.07)_22%,transparent_22.5%,transparent_58%,rgb(255_255_255/0.09)_58.5%,rgb(255_255_255/0.02)_74%,transparent_74.5%)]"
+      />
       <motion.div
         aria-hidden="true"
         style={{ background: glare }}
@@ -126,7 +151,10 @@ function Tier({ plan, price, period, featured, spotlit, onActivate, onSelect }: 
       <div className="relative [perspective:900px]">
         <motion.div
           style={{ rotateX, rotateY }}
-          className="rounded-2xl bg-white p-4 shadow-[0_1px_2px_rgb(0_0_0/0.05),0_10px_24px_-14px_rgb(30_41_90/0.3)]"
+          className={cn(
+            "relative rounded-2xl bg-background/35 p-4 shadow-[inset_0_1px_0_rgb(255_255_255/0.15),0_12px_24px_-16px_rgb(20_10_30/0.5)]",
+            RIM,
+          )}
         >
           <span aria-hidden="true" className="grid size-10 place-items-center rounded-xl text-white [&_svg]:size-5" style={{ background: ACCENT_GRADIENT }}>
             {plan.icon ?? <Sparkles />}
@@ -134,7 +162,7 @@ function Tier({ plan, price, period, featured, spotlit, onActivate, onSelect }: 
           <h3 id={headingId} className="mt-4 text-lg font-semibold tracking-tight text-foreground">
             {plan.name}
           </h3>
-          {plan.description ? <p className="mt-1.5 min-h-20 text-[13px] leading-5 text-muted-foreground">{plan.description}</p> : null}
+          {plan.description ? <p className="mt-1.5 min-h-20 text-[13px] leading-5 text-foreground/80">{plan.description}</p> : null}
           <p className="mt-4 flex min-h-10 flex-wrap items-baseline gap-x-2 gap-y-1">
             {price ? (
               <>
@@ -143,7 +171,7 @@ function Tier({ plan, price, period, featured, spotlit, onActivate, onSelect }: 
                   <RollingDigits {...price.rolling} animateOnMount={false} />
                   {price.symbolFirst ? null : ` ${price.symbol}`}
                 </span>
-                {period ? <span className="text-[13px] text-muted-foreground">{period}</span> : null}
+                {period ? <span className="text-[13px] text-foreground/80">{period}</span> : null}
               </>
             ) : (
               <span className="text-2xl font-semibold tracking-tight whitespace-nowrap text-foreground @[56rem]:text-3xl">{plan.customPrice}</span>
@@ -155,7 +183,7 @@ function Tier({ plan, price, period, featured, spotlit, onActivate, onSelect }: 
       <ul className="relative flex-1 space-y-2.5 px-3 pt-5 pb-6 text-[13.5px] text-foreground">
         {plan.features.map((feature) => (
           <li key={feature} className="flex items-start gap-2.5">
-            <Check aria-hidden="true" className="mt-0.5 size-4 shrink-0 text-primary" strokeWidth={3} />
+            <Check aria-hidden="true" className="mt-0.5 size-4 shrink-0" strokeWidth={3} />
             {feature}
           </li>
         ))}
@@ -260,50 +288,51 @@ export function GlassTierPricing({
   return (
     <section
       className={cn(
-        "@container relative isolate w-full overflow-hidden rounded-[2rem] bg-[#f4f5fb] px-4 py-12 @[40rem]:px-5 @[40rem]:py-14 @[56rem]:px-8",
+        "@container relative isolate w-full overflow-hidden rounded-[2rem] bg-[color-mix(in_oklab,var(--background)_95%,#7c3aed)] px-4 py-12 @[40rem]:px-5 @[40rem]:py-14 @[56rem]:px-8",
         className,
       )}
       {...props}
     >
-      {/* Soft color behind the cards, so the frosted glass has something to blur. */}
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-0 -z-10 bg-[radial-gradient(40%_45%_at_18%_62%,color-mix(in_oklab,var(--primary)_20%,transparent),transparent),radial-gradient(38%_42%_at_84%_70%,rgb(168_85_247/0.2),transparent),radial-gradient(45%_35%_at_52%_100%,rgb(56_189_248/0.22),transparent)]"
-      />
-
       <div className="flex flex-col items-center text-center">
         {eyebrow ? (
-          <p className="rounded-full border border-white bg-white/70 px-3 py-1 text-xs font-medium text-foreground/70 shadow-[0_1px_2px_rgb(0_0_0/0.05)]">{eyebrow}</p>
+          <p className="rounded-full border border-foreground/10 bg-background/60 px-3 py-1 text-xs font-medium text-foreground/80 shadow-[0_1px_2px_rgb(0_0_0/0.05)]">{eyebrow}</p>
         ) : null}
         <h2 className="mt-4 max-w-xl text-3xl font-semibold tracking-tight text-balance text-foreground @[40rem]:text-4xl">{title}</h2>
-        {description ? <p className="mt-3 max-w-lg text-[15px] leading-7 text-foreground/65">{description}</p> : null}
-        {showToggle ? <BillingToggle value={state.billing} onValueChange={state.setBilling} options={billingOptions} className="mt-6 border-white bg-white/70" /> : null}
+        {description ? <p className="mt-3 max-w-lg text-[15px] leading-7 text-foreground/75">{description}</p> : null}
+        {showToggle ? <BillingToggle value={state.billing} onValueChange={state.setBilling} options={billingOptions} className="mt-6 border-foreground/10 bg-background/60 backdrop-blur-lg backdrop-saturate-150" /> : null}
       </div>
 
-      <LayoutGroup id={id}>
-        <div
-          ref={rowRef}
-          onPointerLeave={() => setActive(null)}
-          onBlur={(event) => {
-            if (!event.currentTarget.contains(event.relatedTarget)) setActive(null);
-          }}
-          className="-mx-4 mt-10 flex snap-x snap-mandatory gap-3 @[56rem]:gap-4 overflow-x-auto px-4 pt-1 pb-8 [scrollbar-width:none] @[40rem]:mx-0 @[40rem]:grid @[40rem]:grid-cols-[repeat(var(--tiers),minmax(0,1fr))] @[40rem]:overflow-visible @[40rem]:px-0 @[40rem]:pb-0 [&::-webkit-scrollbar]:hidden"
-          style={{ "--tiers": plans.length } as CSSProperties}
-        >
-          {plans.map((plan) => (
-            <Tier
-              key={plan.id}
-              plan={plan}
-              price={state.priceFor(plan)}
-              period={showToggle && hasBillingPrices(plan) ? (periodLabels?.[state.billing] ?? PERIODS[state.billing]) : plan.price?.period}
-              featured={plan.id === featured}
-              spotlit={plan.id === spotlight}
-              onActivate={() => setActive(plan.id)}
-              onSelect={() => onSelect?.(plan, state.billing)}
-            />
+      <div className="relative mt-10">
+        <div aria-hidden="true" className="pointer-events-none absolute inset-0 -z-10">
+          {SHAPES.map((shape) => (
+            <span key={shape} className={cn("absolute rounded-full bg-linear-150", shape)} />
           ))}
         </div>
-      </LayoutGroup>
+        <LayoutGroup id={id}>
+          <div
+            ref={rowRef}
+            onPointerLeave={() => setActive(null)}
+            onBlur={(event) => {
+              if (!event.currentTarget.contains(event.relatedTarget)) setActive(null);
+            }}
+            className="-mx-4 flex snap-x snap-mandatory gap-3 @[56rem]:gap-4 overflow-x-auto px-4 pt-1 pb-8 [scrollbar-width:none] @[40rem]:mx-0 @[40rem]:grid @[40rem]:grid-cols-[repeat(var(--tiers),minmax(0,1fr))] @[40rem]:overflow-visible @[40rem]:px-0 @[40rem]:pb-0 [&::-webkit-scrollbar]:hidden"
+            style={{ "--tiers": plans.length } as CSSProperties}
+          >
+            {plans.map((plan) => (
+              <Tier
+                key={plan.id}
+                plan={plan}
+                price={state.priceFor(plan)}
+                period={showToggle && hasBillingPrices(plan) ? (periodLabels?.[state.billing] ?? PERIODS[state.billing]) : plan.price?.period}
+                featured={plan.id === featured}
+                spotlit={plan.id === spotlight}
+                onActivate={() => setActive(plan.id)}
+                onSelect={() => onSelect?.(plan, state.billing)}
+              />
+            ))}
+          </div>
+        </LayoutGroup>
+      </div>
 
       {snapped ? (
         <div className="flex justify-center gap-1 @[40rem]:hidden">
