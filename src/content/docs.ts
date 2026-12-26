@@ -291,4 +291,5 @@ export const docsLoaders: Record<string, () => Promise<{ docs: ComponentDocs }>>
   "garden-sign-in": () => import("@/components/ui/garden-sign-in/docs"),
   "cable-spool-scroll": () => import("@/components/ui/cable-spool-scroll/docs"),
   "plug-connect": () => import("@/components/ui/plug-connect/docs"),
+  "exploded-layers": () => import("@/components/ui/exploded-layers/docs"),
 };

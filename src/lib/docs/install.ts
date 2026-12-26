@@ -78,6 +78,7 @@ const LIB_FILES: Record<string, string> = {
   "@/lib/garden/scenes/hare": "src/lib/garden/scenes/hare.ts",
   "@/lib/iso-parts/spool": "src/lib/iso-parts/spool.ts",
   "@/lib/iso-parts/connectors": "src/lib/iso-parts/connectors.ts",
+  "@/lib/iso-parts/layers": "src/lib/iso-parts/layers.ts",
   "@/lib/paper-grain": "src/lib/paper-grain.ts",
   "@/lib/sidebar/data-blocks": "src/lib/sidebar/data-blocks.tsx",
   "@/lib/webgl/use-shader-canvas": "src/lib/webgl/use-shader-canvas.ts",

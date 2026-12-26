@@ -397,6 +397,7 @@ const rows: Record<CategoryId, Row[]> = {
     ["ink-walker-card", "Ink Walker Card", "A line-art figure walks across a strip of paper, and you can poke it.", "ready", V040],
     ["line-art-street", "Line Art Street", "A living line-art street that runs from day to night and reacts to the pointer.", "ready", V040],
     ["cutout-boil-icons", "Cutout Boil Icons", "Paper-cut icons with ragged edges that tremble at eight frames a second, each one telling a tiny looping story.", "ready", V050],
+    ["exploded-layers", "Exploded Layers", "A line-drawn product that comes apart as you scroll so every layer can be named and inspected.", "ready", V050],
   ],
   galleries: [
     ["sleeve-rail", "Sleeve Rail", "A fanned rail of album sleeves; the focused record slides out and spins.", "ready", V030],
