@@ -23,6 +23,7 @@ export const releases: Release[] = [
       {
         type: "Added",
         items: [
+          "Halftone Ribbon: a waving ribbon of dots, banded or braided, that lifts under your pointer.",
           "Riso Dot Screen: a soft looping gradient made entirely of dots, with a scrubbable loop.",
           "Light Scene Gradient: eight grainy scenes of light, from a sunrise on a planet's edge to aurora and silk.",
           "Section Stack Page: a landing-page shell of round-shouldered color sheets that slide over each other, with a folder that peeks, naps and ends up inside the wordmark.",

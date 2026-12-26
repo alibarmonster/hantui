@@ -362,6 +362,7 @@ const rows: Record<CategoryId, Row[]> = {
     ["halftone-bloom", "Halftone Bloom", "A flower that keeps opening, drawn in halftone cells of one ink.", "ready", V050],
     ["light-scene-gradient", "Light Scene Gradient", "Grainy light scenes made from math, from a sunrise on a planet's edge to silk, aurora and a glowing dusk line.", "ready", V050],
     ["riso-dot-screen", "Riso Dot Screen", "A looping soft gradient printed through a rotated screen of dots that swell when pressed.", "ready", V050],
+    ["halftone-ribbon", "Halftone Ribbon", "A wide ribbon of dots that waves across the frame among small dot stars.", "ready", V050],
   ],
   orbits: [
     ["orbiting-circles", "Orbiting Circles", "Icons orbit a center element on concentric rings.", "ready", V020],

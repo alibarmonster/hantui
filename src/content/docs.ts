@@ -268,4 +268,5 @@ export const docsLoaders: Record<string, () => Promise<{ docs: ComponentDocs }>>
   "section-stack-page": () => import("@/components/ui/section-stack-page/docs"),
   "light-scene-gradient": () => import("@/components/ui/light-scene-gradient/docs"),
   "riso-dot-screen": () => import("@/components/ui/riso-dot-screen/docs"),
+  "halftone-ribbon": () => import("@/components/ui/halftone-ribbon/docs"),
 };

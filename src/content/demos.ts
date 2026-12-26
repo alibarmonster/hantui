@@ -269,4 +269,5 @@ export const demoLoaders: Record<string, () => Promise<Record<string, unknown>>>
   "section-stack-page": () => import("@/components/ui/section-stack-page/demo"),
   "light-scene-gradient": () => import("@/components/ui/light-scene-gradient/demo"),
   "riso-dot-screen": () => import("@/components/ui/riso-dot-screen/demo"),
+  "halftone-ribbon": () => import("@/components/ui/halftone-ribbon/demo"),
 };
