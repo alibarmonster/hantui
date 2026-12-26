@@ -290,4 +290,5 @@ export const docsLoaders: Record<string, () => Promise<{ docs: ComponentDocs }>>
   "stack-swap-figure": () => import("@/components/ui/stack-swap-figure/docs"),
   "garden-sign-in": () => import("@/components/ui/garden-sign-in/docs"),
   "cable-spool-scroll": () => import("@/components/ui/cable-spool-scroll/docs"),
+  "plug-connect": () => import("@/components/ui/plug-connect/docs"),
 };

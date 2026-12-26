@@ -291,4 +291,5 @@ export const demoLoaders: Record<string, () => Promise<Record<string, unknown>>>
   "stack-swap-figure": () => import("@/components/ui/stack-swap-figure/demo"),
   "garden-sign-in": () => import("@/components/ui/garden-sign-in/demo"),
   "cable-spool-scroll": () => import("@/components/ui/cable-spool-scroll/demo"),
+  "plug-connect": () => import("@/components/ui/plug-connect/demo"),
 };

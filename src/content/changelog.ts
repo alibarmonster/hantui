@@ -23,6 +23,7 @@ export const releases: Release[] = [
       {
         type: "Added",
         items: [
+          "Plug Connect: connect two services by actually plugging them together.",
           "Cable Spool Scroll: scroll, and a spool pays out a cable that links every stop down the page.",
           "Garden Sign-in: one button to sign in, with a crayon garden to play with while you decide.",
           "Stack Swap Figure: swap the head, middle or base of a little paper creature and it stays one creature.",
