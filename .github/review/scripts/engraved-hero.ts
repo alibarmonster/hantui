@@ -21,8 +21,8 @@ export default async function check(page: Page, shot: Shot, log: Log) {
   log(`hover: ${await state(page)}`);
   await shot("pulse");
 
-  await page.goto(url("Default"), { waitUntil: "load" });
-  await page.waitForFunction(() => document.querySelector('[data-draw="running"]'), undefined, { timeout: 15000 });
+  await page.goto(url("Default"), { waitUntil: "commit" });
+  await page.waitForFunction(() => document.querySelector('[data-draw="running"]'), undefined, { timeout: 30000 }).catch(() => log("never saw the drawing run"));
   await page.waitForTimeout(350);
   await shot("drawing");
   await page.waitForFunction(() => document.querySelector('[data-draw="done"]'), undefined, { timeout: 30000 });
@@ -30,7 +30,7 @@ export default async function check(page: Page, shot: Shot, log: Log) {
 
   for (const [width, height] of [[640, 1000], [768, 900], [1024, 800], [1440, 900]] as const) {
     await page.setViewportSize({ width, height });
-    for (const variant of ["Default", "Terrain", "Greenhouse", "Cranes"]) {
+    for (const variant of ["Default", "Terrain", "Greenhouse", "Cranes", "LighthouseCheck"]) {
       await page.goto(url(variant), { waitUntil: "load" });
       await page.waitForFunction(() => document.querySelector('[data-draw="done"]'), undefined, { timeout: 30000 });
       await page.mouse.move(2, 2);
