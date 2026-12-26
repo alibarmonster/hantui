@@ -18,11 +18,12 @@ export const releases: Release[] = [
     version: "0.5.0",
     title: "Pockets, posters and small creatures",
     summary:
-      "21 components for existing categories, among them pocket cards with eyes, halftone flowers, data and protocol posters, a poster wall in an illustrated street, agent status spheres, a mascot in three materials, a stacked landing page and a kit of app sidebars.",
+      "48 components for existing categories. Among them are pocket cards with eyes, halftone flowers, paper creatures that swap parts, twelve shader posters, line-drawn plugs and circuit boards that move, a crayon garden to sign in from, engraved heroes that draw themselves, a stacked landing page and a kit of app sidebars.",
     changes: [
       {
         type: "Added",
         items: [
+          "Engraved Hero: an ink engraving that draws itself around your headline, with a single blue accent.",
           "Exploded Layers: a product drawing that comes apart, layer by layer.",
           "Plug Connect: connect two services by actually plugging them together.",
           "Cable Spool Scroll: scroll, and a spool pays out a cable that links every stop down the page.",

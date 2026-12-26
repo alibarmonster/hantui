@@ -4,7 +4,7 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ## [Unreleased]
 
-Work toward 0.5.0: 47 new components (#244–291), all in existing categories. No breaking changes.
+Work toward 0.5.0: 48 new components (#244–291), all in existing categories. No breaking changes.
 
 ### Added
 
@@ -55,6 +55,7 @@ Work toward 0.5.0: 47 new components (#244–291), all in existing categories. N
 - **Media, Scroll & Backgrounds**: Cable Spool Scroll (#274), a line-drawn spool that turns as you scroll and pays out a cable through each stop to a socket at the end. Clips close and titles get their highlight as the cable arrives, and fast scrolling makes it swing.
 - **Buttons & Actions**: Plug Connect (#273), two isometric connectors that join two services when you drag the plug home or press the button. It snaps in with a latch, sends pulses through its cables while connecting, and pops back out with the reason when it fails.
 - **Orbits, Beams & Illustrations**: Exploded Layers (#272), an isometric line drawing that pulls apart by scroll, slider or on view, with dotted leaders to each layer's label. Hover or focus slides a layer out, and a click turns it flat with a longer text.
+- **Marketing Sections & Logo Clouds**: Engraved Hero (#284), a hero with four layouts and six hatched scenes that draw themselves in from outline to shade, shift with the pointer and send a pulse along the one blue accent. The drawings load only when needed and turn pale on dark themes.
 - `src/lib/webgl/halftone.glsl.ts`: a screen-locked halftone chunk (dots, checker, solid ink with paper holes) that samples a field once per cell, with a TypeScript twin for 2D canvas fallbacks.
 - `src/lib/gaze.ts`: any number of eyes on one pointer listener and one spring loop, with seeded glances and blinks that never fall together.
 - `src/lib/dot-sphere.ts`: evenly spread sphere points with rotate and project helpers that allocate nothing per frame.

@@ -292,4 +292,5 @@ export const docsLoaders: Record<string, () => Promise<{ docs: ComponentDocs }>>
   "cable-spool-scroll": () => import("@/components/ui/cable-spool-scroll/docs"),
   "plug-connect": () => import("@/components/ui/plug-connect/docs"),
   "exploded-layers": () => import("@/components/ui/exploded-layers/docs"),
+  "engraved-hero": () => import("@/components/ui/engraved-hero/docs"),
 };

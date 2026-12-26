@@ -293,4 +293,5 @@ export const demoLoaders: Record<string, () => Promise<Record<string, unknown>>>
   "cable-spool-scroll": () => import("@/components/ui/cable-spool-scroll/demo"),
   "plug-connect": () => import("@/components/ui/plug-connect/demo"),
   "exploded-layers": () => import("@/components/ui/exploded-layers/demo"),
+  "engraved-hero": () => import("@/components/ui/engraved-hero/demo"),
 };
