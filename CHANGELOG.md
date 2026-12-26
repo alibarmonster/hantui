@@ -4,7 +4,7 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ## [Unreleased]
 
-Work toward 0.5.0: 21 new components (#244–264), all in existing categories. No breaking changes.
+Work toward 0.5.0: 48 new components (#244–291), all in existing categories. No breaking changes.
 
 ### Added
 
@@ -29,12 +29,45 @@ Work toward 0.5.0: 21 new components (#244–264), all in existing categories. N
 - **Media, Scroll & Backgrounds**: Compass Arrow Grid (#250), a grid of small compasses that all turn to point at one cell. In auto mode the target jumps and the news travels outward as a wave; in pointer mode the field follows you. Arrows always turn the short way round, a click pins the target, `onTargetChange` makes it a keyboard grid, and above 200 cells it draws on one canvas.
 - **Loaders, AI & Widgets**: Skeleton Confirm Card (#256), one small window that shows a task from start to finish. It comes into focus, its button fills up as the progress bar, and each skeleton bar, measured from the real text, turns into the line that replaces it while the label rolls over and a check draws itself; failures collapse into one message with a retry. `TaskReel` then pulls the finished card back into a row of tiles.
 - **Media, Scroll & Backgrounds**: Waveform Footnote Card (#259), a quote from a recording as a card: one very large line ends in a hand-cut asterisk, the waveform runs off both card edges, and the selected part is the proof. Drag either handle or the whole block to trim in 0.1 s steps, press Space to loop the selection, and follow the asterisk to a real footnote and back.
+- **Shaders & Backgrounds**: Light Scene Gradient (#276), eight grainy light scenes drawn by small shaders, with custom colors, a progress control, pointer drift and an optional text scrim. It holds a WebGL context only near the viewport and falls back to CSS gradients.
+- **Shaders & Backgrounds**: Riso Dot Screen (#267), a domain-warped gradient printed through a rotated dot screen in tinted or overprinted inks; it loops seamlessly, can be scrubbed with `progress` and swells under a press.
+- **Shaders & Backgrounds**: Halftone Ribbon (#269), a banded or braided ribbon of dots with a ragged edge and twinkling dot stars; it grows in from the left, lifts under the pointer and takes a specimen palette.
+- **Media, Scroll & Backgrounds**: Needle Vortex Field (#268), a canvas grid of headless needles shaded by distance that turn on springs around up to three centers, follow seeded wind in flow mode and ripple on click.
+- **Cards & Layout**: Texture Tile Cards (#271), a feature card with a reactive 2D canvas texture (cubes, characters, wire net, cut tiles or dots) that melts into the card color, plus a standalone `TextureField`.
+- **Numbers & Data Display**: Palette Specimen Poster (#270), a tall poster with five color roles that copy their hex, contrast ratios, a loop scrubber, "Try it" with Undo and a SpecimenWall that widens the hovered poster.
+- **3D Galleries & Carousels**: Banner Shuffle Stack (#275), five slots that turn at trailer or calm pace with a slow creep between changes, never more than twice a second, with wheel, drag, key and button control.
+- **Shaders & Backgrounds**: Contour Logo Reveal (#282), a WebGL2 contour map that grows out from a logo behind a pixel front and follows its outline; the pointer raises a small hill and a click sends rings through the lines.
+- **Shaders & Backgrounds**: Contour Well (#286), a background of torn filled bands that winds into a leaning well around up to three real elements; hover or focus sinks it, a press sends a ring outward and the pointer raises a second hill.
+- **Numbers & Data Display**: Signal Spectrogram (#290), pitch over time as dithered dots on a ring-buffer canvas, with labels that travel with their events. It runs on your data, a stream you pass in or a simulated hum, and pauses on hover so you can mark a range.
+- **Numbers & Data Display**: Dither Year Landscape (#288), twelve months as dithered hills whose outline is the data, with sun, rain, trees and a flooded valley under a threshold. The land reshapes when the data changes, and pointer or arrow keys probe any month.
+- **Text Animations**: Text Ring Tunnel (#280), pills fall into a tunnel and return as rings of small text turning against each other; hovering slows them and joins every phrase about the same claim.
+- **Loaders, AI & Widgets**: Answer Beam (#281), rows of page names are swept while a search runs, then the question types itself and the matching pages light up as links with snippets.
+- **Usage, Billing & Agent Commerce**: Coin Drop Bank (#265), a savings meter where each deposit is a coin that turns twice and drops into a faceted piggy bank while the amount rolls up. Coins can also be dragged in, withdrawals tip one out, and reaching the goal spins the coins and uncurls the tail.
+- **Marketing Sections & Logo Clouds**: Facade Light Hero (#266), a hero with a flat invented hall, or a flower under glass, whose shadows are computed from a sun that follows the pointer or scroll. Night lights the windows one by one and the headline link opens the doors.
+- **Marketing Sections & Logo Clouds**: Glass Arc Hero (#289), a hero whose overlapping glass domes rise from the lower left, breathe and catch the pointer's light, with a turning stat card and a pill in the headline that shows the same live art; an SVG stands in without WebGL.
+- **Marketing Sections & Logo Clouds**: Guideline Board (#277), six slides made from one brand object that set themselves up and clear in the order they came, replay on hover, copy swatches and open large with arrow keys.
+- **Studio Pieces & Glyph Art**: Dithered Object (#291), ray-marched machine parts (bearing with rolling balls, gear pair, valve, coil, bulb or your own shape) drawn as separate square dots in one to three inks, with explode, wear, drag momentum and 15-degree arrow keys, plus a DitheredCollage layout.
+- **Shaders & Backgrounds**: Arrow Flock Field (#287), a flock of up to 9,000 notched arrowheads flying along a twisting wave, a rising sweep or a loop. It splits around the pointer, scatters on click, keeps clear of a headline, streams into a card and falls back to a still 2D canvas.
+- **Media, Scroll & Backgrounds**: Video Time Block (#283), a clip that stands up as a slab and grows into a block of time. Drag to scrub the picture back through it or turn it, hover the glass tracks on top for a slice preview, ask from the prompt bar and pick clips from a drifting row. Built with CSS 3D and SVG.
+- **Loaders, AI & Widgets**: Cutout Agent Run (#278), an approval card for an AI agent told in torn paper at 8 frames a second, with Approve, Deny, Pause and Resume and a different scene for each of six states. Holding the picture halts the run until you let go.
+- **Toggles & Selection**: Stack Swap Figure (#279), a configurator drawn as a three-block torn-paper creature where each swap knocks the old block out and slams the new one in. Choices are radio groups with arrows, swipe and Shuffle, and an invalid mix makes it shake its head with a text message.
+- **Marketing Sections & Logo Clouds**: Garden Sign-in (#285), a full-screen sign-in with one action set in eight crayon gardens you can play with. It has waiting, success and error states, a daily or seeded scene, and finished still pictures under reduced motion.
+- **Media, Scroll & Backgrounds**: Cable Spool Scroll (#274), a line-drawn spool that turns as you scroll and pays out a cable through each stop to a socket at the end. Clips close and titles get their highlight as the cable arrives, and fast scrolling makes it swing.
+- **Buttons & Actions**: Plug Connect (#273), two isometric connectors that join two services when you drag the plug home or press the button. It snaps in with a latch, sends pulses through its cables while connecting, and pops back out with the reason when it fails.
+- **Orbits, Beams & Illustrations**: Exploded Layers (#272), an isometric line drawing that pulls apart by scroll, slider or on view, with dotted leaders to each layer's label. Hover or focus slides a layer out, and a click turns it flat with a longer text.
+- **Marketing Sections & Logo Clouds**: Engraved Hero (#284), a hero with four layouts and six hatched scenes that draw themselves in from outline to shade, shift with the pointer and send a pulse along the one blue accent. The drawings load only when needed and turn pale on dark themes.
 - `src/lib/webgl/halftone.glsl.ts`: a screen-locked halftone chunk (dots, checker, solid ink with paper holes) that samples a field once per cell, with a TypeScript twin for 2D canvas fallbacks.
 - `src/lib/gaze.ts`: any number of eyes on one pointer listener and one spring loop, with seeded glances and blinks that never fall together.
 - `src/lib/dot-sphere.ts`: evenly spread sphere points with rotate and project helpers that allocate nothing per frame.
 - `src/lib/paper-grain.ts`: a static, seamlessly tiling paper grain as a CSS background.
 - `src/lib/sidebar/data-blocks.tsx`: the data blocks of App Sidebar Kit (heat map, bars, sparklines, meters, stages, calendar, agenda, player and flow).
 - `src/lib/street/scene.tsx`: the illustrated street behind Street Poster Wall, drawn for day, dusk and night with CSS variables.
+- `src/lib/webgl/dot-screen.glsl.ts`: a rotated screen of round dots that grow with the ink until they touch, overlap and leave star-shaped holes, with a TypeScript twin for 2D fallbacks.
+- `src/lib/webgl/contour.glsl.ts`: a height field as contour lines of constant width or as bands with torn edges, with a TypeScript twin and a marching squares helper for SVG fallbacks.
+- `src/lib/specimen-palettes.ts`: twelve palettes with named roles, six light and six dark, whose text reads at 4.5:1 or better on background, surface and primary.
+- `src/lib/iso-line.ts`: an isometric line-drawing kit for SVG with plates, boxes, cylinders, windings, pins, cables and ribbons, hidden faces removed and solid ink on the shaded side.
+- `src/lib/torn-paper.ts`: seeded torn-paper outlines in three variants, a smeared in-between and one shared clock at eight frames a second.
+- `src/lib/crayon.ts`: petals, leaves, stems and ribbons in thick wax crayon, each rendered once and then only moved.
 
 ## [0.4.0] - 2026-12-25
 

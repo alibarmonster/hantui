@@ -143,6 +143,7 @@ const rows: Record<CategoryId, Row[]> = {
     ["tactile-button", "Tactile 3D Button", "A keycap with real depth that sinks when pressed.", "ready"],
     ["action-swap-button", "Action Swap Button", "Label and icon swap with blur and a vertical slide.", "ready"],
     ["invite-code-reveal", "Invite Code Reveal", "A ready pill that morphs into a labeled invite code with a copy button.", "ready", V040],
+    ["plug-connect", "Plug Connect", "A connect button drawn as two line-art connectors you plug together by dragging or with one press.", "ready", V050],
   ],
   inputs: [
     ["money-input", "Money Input", "Currency prefix, live separators and rolling digits (IDR/USD).", "ready"],
@@ -170,6 +171,7 @@ const rows: Record<CategoryId, Row[]> = {
     ["color-picker", "Color Picker", "Swatches, a hue slider and a hex input.", "ready"],
     ["animated-select", "Animated Select", "A filterable list that scales from its trigger.", "ready"],
     ["merge-filter-chips", "Merge Filter Chips", "Filter chips that melt into a results pill and pinch back out, with a rolling count.", "ready", V040],
+    ["stack-swap-figure", "Stack Swap Figure", "A little stacked paper creature whose head, middle and base are three choices you can swap by arrow, swipe or radio button.", "ready", V050],
   ],
   overlays: [
     ["morphing-modal", "Morphing Modal", "One panel morphs between inner views with a blur cross-fade.", "ready"],
@@ -227,6 +229,7 @@ const rows: Record<CategoryId, Row[]> = {
     ["gradient-text", "Gradient Text", "A slow gradient wash moves across the letters.", "ready"],
     ["misprint-text", "Misprint Text", "A paragraph that prints like a misregistered press, with stickers and glitches.", "ready", V040],
     ["ink-swell-headline", "Ink Swell Headline", "A headline that rises light, floods with ink from left to right and dries heavier.", "ready", V050],
+    ["text-ring-tunnel", "Text Ring Tunnel", "A tunnel of text rings where falling statements come back as answers that disagree.", "ready", V050],
   ],
   data: [
     ["number-ticker", "Number Ticker", "Counts up when it scrolls into view.", "ready"],
@@ -240,6 +243,9 @@ const rows: Record<CategoryId, Row[]> = {
     ["contribution-heatmap", "Contribution Heatmap", "A calendar grid that fades in with a stagger.", "ready"],
     ["stat-card", "Stat Card", "A value, delta badge and mini chart that animate on change.", "ready"],
     ["cell-map-poster", "Cell Map Poster", "A map drawn in cells, set like a printed poster.", "ready", V050],
+    ["palette-specimen-poster", "Palette Specimen Poster", "A color palette as a poster with living art, rows that copy each color and a button to try it on a page.", "ready", V050],
+    ["signal-spectrogram", "Signal Spectrogram", "A live spectrogram in square dots that finds each fault, boxes it and lets you mark your own.", "ready", V050],
+    ["dither-year-landscape", "Dither Year Landscape", "A year of values drawn as a pixel landscape that you can probe month by month.", "ready", V050],
   ],
   cards: [
     ["tilt-card", "Tilt Card", "3D perspective tilt with cursor-tracked glare.", "ready"],
@@ -257,6 +263,7 @@ const rows: Record<CategoryId, Row[]> = {
     ["burst-pack-opening", "Burst Pack Opening", "A foil card pack you tear open in a burst of pixel rays, cards and confetti.", "ready", V040],
     ["peek-pocket-cards", "Peek Pocket Cards", "Pocket-shaped cards with things sticking out and eyes that follow you.", "ready", V050],
     ["lanyard-badge", "Lanyard Badge", "An event badge that hangs on a strap, swings when you drag it and turns over.", "ready", V050],
+    ["texture-tile-cards", "Texture Tile Cards", "Feature cards whose upper half is a material that answers the pointer in five different ways.", "ready", V050],
   ],
   media: [
     ["draggable-marquee", "Draggable Marquee", "An infinite loop you can pause and scrub.", "ready"],
@@ -272,6 +279,9 @@ const rows: Record<CategoryId, Row[]> = {
     ["waveform-footnote-card", "Waveform Footnote Card", "A quote from a recording, with a trimmable waveform and a real footnote.", "ready", V050],
     ["compass-arrow-grid", "Compass Arrow Grid", "A grid of small compasses that all turn to point at one cell.", "ready", V050],
     ["petal-shutter-portrait", "Petal Shutter Portrait", "A portrait behind six rounded wedges that open like a camera shutter, in front of a fan of glossy petals.", "ready", V050],
+    ["needle-vortex-field", "Needle Vortex Field", "A field of short needles that combs itself around a drifting or pointer-led center.", "ready", V050],
+    ["video-time-block", "Video Time Block", "A video as a solid block of time: the front shows the current frame, the depth holds every other moment, and tracks run along the top.", "ready", V050],
+    ["cable-spool-scroll", "Cable Spool Scroll", "A reading progress bar drawn as a cable spool that pays out down the page and clips to each stop.", "ready", V050],
   ],
   ai: [
     ["skeleton-reveal", "Skeleton to Content", "A pulsing skeleton cross-fades into content.", "ready"],
@@ -290,6 +300,8 @@ const rows: Record<CategoryId, Row[]> = {
     ["dot-sphere-status", "Dot Sphere Status", "A sphere of tiny dots that shows what an AI agent is doing through light and shape.", "ready", V050],
     ["material-mascot", "Material Mascot", "One small creature for your assistant, made of jelly, LEDs or sticker foil.", "ready", V050],
     ["particle-lens-card", "Particle Lens Card", "A system card with a sphere of fine particles that folds like silk.", "ready", V050],
+    ["answer-beam", "Answer Beam", "A beam of page names over a person asking, where only the pages that answer light up.", "ready", V050],
+    ["cutout-agent-run", "Cutout Agent Run", "A torn-paper approval card for an AI agent, where a gloved hand answers the request and a running hound can be reined in.", "ready", V050],
   ],
   "web3-wallet": [
     ["connect-wallet-button", "Connect Wallet Button", "Opens a wallet list, spins while connecting, then morphs into an address pill.", "ready", V020],
@@ -341,6 +353,11 @@ const rows: Record<CategoryId, Row[]> = {
     ["postage-window-hero", "Postage Window Hero", "A hero with a big postage stamp whose picture is a window: tilt it and the scene behind the glass moves.", "ready", V050],
     ["street-poster-wall", "Street Poster Wall", "A hoarding in a small illustrated city that hangs your campaign, with passers-by in front and a camera that moves in on a poster.", "ready", V050],
     ["section-stack-page", "Section Stack Page", "A landing-page shell of flat, round-shouldered color sections that slide up over each other, with objects peeking from behind every edge.", "ready", V050],
+    ["facade-light-hero", "Facade Light Hero", "A flat archive hero whose shadows move with the sun, with night windows and doors that open.", "ready", V050],
+    ["glass-arc-hero", "Glass Arc Hero", "A hero with a panel of glass domes that breathe, a frosted stat card and the same art set into the headline.", "ready", V050],
+    ["guideline-board", "Guideline Board", "A brand guide on one board that builds itself, holds, clears and starts again.", "ready", V050],
+    ["garden-sign-in", "Garden Sign-in", "A full-screen sign-in with one button, set in eight playable crayon gardens.", "ready", V050],
+    ["engraved-hero", "Engraved Hero", "A white hero whose fine ink engraving draws itself in, with one blue part that keeps pulsing.", "ready", V050],
   ],
   shaders: [
     ["cloud-shader", "Cloud Shader", "Soft procedural clouds drifting across a sky gradient.", "ready", V020],
@@ -360,6 +377,12 @@ const rows: Record<CategoryId, Row[]> = {
     ["dither-wildlife", "Dither Wildlife", "Galloping horses, a wheeling flock or swaying trees in shaded, dithered ASCII.", "ready", V030],
     ["fluted-gradient", "Fluted Gradient", "A glowing gradient seen through ribbed glass, with bands for posters and heroes.", "ready", V050],
     ["halftone-bloom", "Halftone Bloom", "A flower that keeps opening, drawn in halftone cells of one ink.", "ready", V050],
+    ["light-scene-gradient", "Light Scene Gradient", "Grainy light scenes made from math, from a sunrise on a planet's edge to silk, aurora and a glowing dusk line.", "ready", V050],
+    ["riso-dot-screen", "Riso Dot Screen", "A looping soft gradient printed through a rotated screen of dots that swell when pressed.", "ready", V050],
+    ["halftone-ribbon", "Halftone Ribbon", "A wide ribbon of dots that waves across the frame among small dot stars.", "ready", V050],
+    ["contour-logo-reveal", "Contour Logo Reveal", "Contour lines spread out around a logo behind a front made of pixels.", "ready", V050],
+    ["contour-well", "Contour Well", "Torn bands of color wrap around a button like a deep well, and the pointer raises a second hill.", "ready", V050],
+    ["arrow-flock-field", "Arrow Flock Field", "Thousands of notched arrowheads streaming as one twisting ribbon that parts for the pointer and gathers toward cards.", "ready", V050],
   ],
   orbits: [
     ["orbiting-circles", "Orbiting Circles", "Icons orbit a center element on concentric rings.", "ready", V020],
@@ -375,6 +398,7 @@ const rows: Record<CategoryId, Row[]> = {
     ["ink-walker-card", "Ink Walker Card", "A line-art figure walks across a strip of paper, and you can poke it.", "ready", V040],
     ["line-art-street", "Line Art Street", "A living line-art street that runs from day to night and reacts to the pointer.", "ready", V040],
     ["cutout-boil-icons", "Cutout Boil Icons", "Paper-cut icons with ragged edges that tremble at eight frames a second, each one telling a tiny looping story.", "ready", V050],
+    ["exploded-layers", "Exploded Layers", "A line-drawn product that comes apart as you scroll so every layer can be named and inspected.", "ready", V050],
   ],
   galleries: [
     ["sleeve-rail", "Sleeve Rail", "A fanned rail of album sleeves; the focused record slides out and spins.", "ready", V030],
@@ -390,6 +414,7 @@ const rows: Record<CategoryId, Row[]> = {
     ["shelf-gallery", "Shelf Gallery", "Covers settle on floating shelves, tilt toward you and open forward.", "ready", V030],
     ["poster-step-rail", "Poster Step Rail", "A still headline beside a rail of flat-color posters that steps, stops and lets you read.", "ready", V050],
     ["moodboard-burst", "Moodboard Burst", "A mood as a constellation: pictures float around a title on thin strings, and another mood rearranges them all.", "ready", V050],
+    ["banner-shuffle-stack", "Banner Shuffle Stack", "A stack of wide banners that turns like a card dealer, one in front and two peeking above and below.", "ready", V050],
   ],
   surfaces: [
     ["card-wallet", "Card Wallet", "Metal, black, glass and color cards you can fan, cycle and lift out.", "ready", V030],
@@ -414,6 +439,7 @@ const rows: Record<CategoryId, Row[]> = {
     ["credit-breakdown", "Credit Breakdown", "Credits by category, workflow and teammate.", "ready", V030],
     ["printed-receipt", "Printed Receipt", "An order receipt that feeds out of a thermal printer.", "ready", V030],
     ["wallet-agent-chat", "Wallet Agent Chat", "An AI wallet assistant that answers with transaction cards.", "ready", V030],
+    ["coin-drop-bank", "Coin Drop Bank", "A savings goal as a faceted piggy bank that squashes, blinks and fills as coins drop through its slot.", "ready", V050],
   ],
   "html-canvas": [
     ["ripple-form", "Ripple Form", "A live sign-up form on a rippling water surface.", "ready", V030],
@@ -438,6 +464,7 @@ const rows: Record<CategoryId, Row[]> = {
     ["glyph-map-card", "Glyph Map Card", "An image redrawn as a living glyph map that shifts under the cursor.", "ready", V040],
     ["flow-line-chat-card", "Flow Line Chat Card", "A feature card with a live chat channel over flowing lines.", "ready", V040],
     ["multiplayer-canvas-card", "Multiplayer Canvas Card", "A feature card where named cursors select, type and comment on a canvas.", "ready", V040],
+    ["dithered-object", "Dithered Object", "Ray-marched 3D machine parts dithered onto a fixed grid of separate square dots in mono or three-ink print layers.", "ready", V050],
   ],
 };
 
