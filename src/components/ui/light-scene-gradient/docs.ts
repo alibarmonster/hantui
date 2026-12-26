@@ -15,7 +15,7 @@ export const docs: ComponentDocs = {
     "Scenes: horizon, silk, lava, haze, aurora, arc, brush and dusk. Each is a single-pass WebGL2 fragment shader in its own file under lib/light-scenes; all eight are imported statically, so they ship together.",
     "Colors are five hex stops mixed in OKLCH. Each scene reads them in its own order, so compare with its defaults (lightSceneColors) before passing colors. A palette is sorted from darkest to lightest.",
     "A WebGL context is held only while the box is within about 160px of the viewport and is released when it leaves, so a page can carry many scenes. Loops also pause in hidden tabs.",
-    "Touch devices render the light at half resolution; the grain layer is CSS and stays at full resolution.",
+    "Touch devices render the light at half resolution, except horizon and aurora, whose stars need every pixel. The grain layer is CSS and stays at full resolution.",
     "Without WebGL2, or on software rendering, layered CSS gradients and the same grain tile take over.",
   ],
 };
