@@ -4,7 +4,7 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ## [Unreleased]
 
-Work toward 0.5.0: 39 new components (#244–291), all in existing categories. No breaking changes.
+Work toward 0.5.0: 40 new components (#244–291), all in existing categories. No breaking changes.
 
 ### Added
 
@@ -47,6 +47,7 @@ Work toward 0.5.0: 39 new components (#244–291), all in existing categories. N
 - **Marketing Sections & Logo Clouds**: Glass Arc Hero (#289), a hero whose overlapping glass domes rise from the lower left, breathe and catch the pointer's light, with a turning stat card and a pill in the headline that shows the same live art; an SVG stands in without WebGL.
 - **Marketing Sections & Logo Clouds**: Guideline Board (#277), six slides made from one brand object that set themselves up and clear in the order they came, replay on hover, copy swatches and open large with arrow keys.
 - **Studio Pieces & Glyph Art**: Dithered Object (#291), ray-marched machine parts (bearing with rolling balls, gear pair, valve, coil, bulb or your own shape) drawn as separate square dots in one to three inks, with explode, wear, drag momentum and 15-degree arrow keys, plus a DitheredCollage layout.
+- **Shaders & Backgrounds**: Arrow Flock Field (#287), a flock of up to 9,000 notched arrowheads flying along a twisting wave, a rising sweep or a loop. It splits around the pointer, scatters on click, keeps clear of a headline, streams into a card and falls back to a still 2D canvas.
 - `src/lib/webgl/halftone.glsl.ts`: a screen-locked halftone chunk (dots, checker, solid ink with paper holes) that samples a field once per cell, with a TypeScript twin for 2D canvas fallbacks.
 - `src/lib/gaze.ts`: any number of eyes on one pointer listener and one spring loop, with seeded glances and blinks that never fall together.
 - `src/lib/dot-sphere.ts`: evenly spread sphere points with rotate and project helpers that allocate nothing per frame.

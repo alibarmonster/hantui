@@ -284,4 +284,5 @@ export const docsLoaders: Record<string, () => Promise<{ docs: ComponentDocs }>>
   "glass-arc-hero": () => import("@/components/ui/glass-arc-hero/docs"),
   "guideline-board": () => import("@/components/ui/guideline-board/docs"),
   "dithered-object": () => import("@/components/ui/dithered-object/docs"),
+  "arrow-flock-field": () => import("@/components/ui/arrow-flock-field/docs"),
 };
