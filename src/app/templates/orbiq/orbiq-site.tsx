@@ -329,8 +329,8 @@ function Listen() {
 
 const PLANS: PricingPlan[] = [
   { name: "Solo", description: "For one person with too many tabs open.", price: { monthly: 0, yearly: 0 }, features: ["Three agents", "Approval on every step", "Two connected tools"], cta: "Start free", href: "#ask" },
-  { name: "Team", description: "For teams that want help without surprises.", price: { monthly: 24, yearly: 19 }, features: ["Unlimited agents", "Approval rules by amount", "Every connection", "Loop detection", "A log you can search"], cta: "Start a trial", href: "#ask", popular: true },
-  { name: "Company", description: "For companies with their own rules to follow.", price: { monthly: 52, yearly: 44 }, features: ["Everything in Team", "Your own approval chain", "Runs in your cloud", "A named person to call"], cta: "Write to us", href: "mailto:hello@example.com" },
+  { name: "Team", description: "For teams that want help without surprises.", price: { monthly: 24, yearly: 20 }, features: ["Unlimited agents", "Approval rules by amount", "Every connection", "Loop detection", "A log you can search"], cta: "Start a trial", href: "#ask", popular: true },
+  { name: "Company", description: "For companies with their own rules to follow.", price: { monthly: 54, yearly: 45 }, features: ["Everything in Team", "Your own approval chain", "Runs in your cloud", "A named person to call"], cta: "Write to us", href: "mailto:hello@example.com" },
 ];
 
 const QUESTIONS: AccordionSection[] = [
