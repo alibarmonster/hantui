@@ -72,6 +72,10 @@ Work toward 0.5.0: 48 new components (#244–291), all in existing categories, a
 - `src/lib/torn-paper.ts`: seeded torn-paper outlines in three variants, a smeared in-between and one shared clock at eight frames a second.
 - `src/lib/crayon.ts`: petals, leaves, stems and ribbons in thick wax crayon, each rendered once and then only moved.
 
+### Fixed
+
+- **Marketing Sections & Logo Clouds**: Glass Tier Pricing (#233) now looks like glass: clear panes with lit edges and reflections over solid color shapes that blur where they pass behind. It also has a proper dark version, where the text used to be unreadable.
+
 ## [0.4.0] - 2026-12-25
 
 31 components. Ten (#213–222) form a new category, Studio Pieces & Glyph Art, built on a shared glyph engine; twenty-one more (#223–243) join existing categories, among them pricing, invite and footer sections, a date and time picker, a voice recorder, and pixel-art and line-art pieces. No breaking changes.

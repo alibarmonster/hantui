@@ -22,10 +22,10 @@ export function Pricing() {
     "With reduced motion enabled, the spotlight jumps between tiers, the inner panels do not tilt and prices swap instantly.",
   ],
   notes: [
-    "The accent wash and glow are one shared layout element that glides to the hovered, focused or snapped tier and returns to featuredId. The filled button stays on the featured tier.",
-    "The section paints its own soft color wash, so the frosted cards have something to blur. Without backdrop-filter support the cards fall back to solid white at 92%.",
+    "The accent light and glow are one shared layout element that glides to the hovered, focused or snapped tier and returns to featuredId. The filled button stays on the featured tier.",
+    "The section paints solid color shapes behind the row. They stay sharp in the gaps and melt under the panes, which is what makes the panes read as glass. Without backdrop-filter support, or with reduced transparency requested, the panes turn nearly solid.",
     "The toggle shows when billing or defaultBilling is set. Plans with one amount keep their own period text; plans with a custom price show customPrice.",
     "The layout follows the component's own width (container queries): three columns from 40rem, a carousel that opens on the featured tier below that.",
-    "Colors come from --primary. Text on the filled button is white, so keep --primary at 4.5:1 or better against white.",
+    "Panes, rims and shapes have light and dark versions. The accent comes from --primary. Text on the filled button is white, so keep --primary at 4.5:1 or better against white.",
   ],
 };

@@ -65,6 +65,12 @@ export const releases: Release[] = [
           "Shared helpers: a screen-locked halftone shader chunk, eyes that follow the pointer and blink on a seeded schedule, dot sphere projection, and a tiling paper grain.",
         ],
       },
+      {
+        type: "Fixed",
+        items: [
+          "Glass Tier Pricing now looks like glass, with clear panes, lit edges and color that blurs where it passes behind, and it is readable in dark mode.",
+        ],
+      },
     ],
   },
   {
