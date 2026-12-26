@@ -348,6 +348,7 @@ const rows: Record<CategoryId, Row[]> = {
     ["postage-window-hero", "Postage Window Hero", "A hero with a big postage stamp whose picture is a window: tilt it and the scene behind the glass moves.", "ready", V050],
     ["street-poster-wall", "Street Poster Wall", "A hoarding in a small illustrated city that hangs your campaign, with passers-by in front and a camera that moves in on a poster.", "ready", V050],
     ["section-stack-page", "Section Stack Page", "A landing-page shell of flat, round-shouldered color sections that slide up over each other, with objects peeking from behind every edge.", "ready", V050],
+    ["facade-light-hero", "Facade Light Hero", "A flat archive hero whose shadows move with the sun, with night windows and doors that open.", "ready", V050],
   ],
   shaders: [
     ["cloud-shader", "Cloud Shader", "Soft procedural clouds drifting across a sky gradient.", "ready", V020],

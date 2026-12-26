@@ -4,7 +4,7 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ## [Unreleased]
 
-Work toward 0.5.0: 35 new components (#244–291), all in existing categories. No breaking changes.
+Work toward 0.5.0: 36 new components (#244–291), all in existing categories. No breaking changes.
 
 ### Added
 
@@ -43,6 +43,7 @@ Work toward 0.5.0: 35 new components (#244–291), all in existing categories. N
 - **Text Animations**: Text Ring Tunnel (#280), pills fall into a tunnel and return as rings of small text turning against each other; hovering slows them and joins every phrase about the same claim.
 - **Loaders, AI & Widgets**: Answer Beam (#281), rows of page names are swept while a search runs, then the question types itself and the matching pages light up as links with snippets.
 - **Usage, Billing & Agent Commerce**: Coin Drop Bank (#265), a savings meter where each deposit is a coin that turns twice and drops into a faceted piggy bank while the amount rolls up. Coins can also be dragged in, withdrawals tip one out, and reaching the goal spins the coins and uncurls the tail.
+- **Marketing Sections & Logo Clouds**: Facade Light Hero (#266), a hero with a flat invented hall, or a flower under glass, whose shadows are computed from a sun that follows the pointer or scroll. Night lights the windows one by one and the headline link opens the doors.
 - `src/lib/webgl/halftone.glsl.ts`: a screen-locked halftone chunk (dots, checker, solid ink with paper holes) that samples a field once per cell, with a TypeScript twin for 2D canvas fallbacks.
 - `src/lib/gaze.ts`: any number of eyes on one pointer listener and one spring loop, with seeded glances and blinks that never fall together.
 - `src/lib/dot-sphere.ts`: evenly spread sphere points with rotate and project helpers that allocate nothing per frame.

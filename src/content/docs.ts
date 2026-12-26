@@ -280,4 +280,5 @@ export const docsLoaders: Record<string, () => Promise<{ docs: ComponentDocs }>>
   "text-ring-tunnel": () => import("@/components/ui/text-ring-tunnel/docs"),
   "answer-beam": () => import("@/components/ui/answer-beam/docs"),
   "coin-drop-bank": () => import("@/components/ui/coin-drop-bank/docs"),
+  "facade-light-hero": () => import("@/components/ui/facade-light-hero/docs"),
 };
