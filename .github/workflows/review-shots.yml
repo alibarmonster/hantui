@@ -1,0 +1,63 @@
+# Temporary: screenshots for reviewing the 0.5.0 components. Removed before merging.
+name: Review shots
+
+on:
+  pull_request:
+    paths: [".github/review/**"]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: shots-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  list:
+    name: List
+    runs-on: ubuntu-latest
+    outputs:
+      slugs: ${{ steps.read.outputs.slugs }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: read
+        run: echo "slugs=$(jq -Rsc 'split("\n") | map(select(length > 0))' .github/review/slugs)" >> "$GITHUB_OUTPUT"
+
+  shots:
+    name: Shots ${{ matrix.slug }}
+    needs: list
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        slug: ${{ fromJSON(needs.list.outputs.slugs) }}
+    env:
+      SLUG: ${{ matrix.slug }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: 1.4.4
+      - name: Install packages and the browser
+        run: |
+          bun install --frozen-lockfile & packages=$!
+          mkdir -p "$RUNNER_TEMP/shots" && cp -r .github/review/. "$RUNNER_TEMP/shots" && cd "$RUNNER_TEMP/shots"
+          npm init -y >/dev/null && npm pkg set type=module && npm install playwright@1.66.1
+          npx playwright install --with-deps --only-shell chromium
+          wait "$packages"
+      - name: Take the screenshots
+        run: |
+          bunx next dev -p 3000 >"$RUNNER_TEMP/next.log" 2>&1 &
+          curl -s --retry 60 --retry-delay 1 --retry-connrefused -o /dev/null "http://localhost:3000/preview/$SLUG"
+          node "$RUNNER_TEMP/shots/shots.ts" "$SLUG" | tee report.txt
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: shots-${{ matrix.slug }}
+          path: |
+            shots
+            report.txt
