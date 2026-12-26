@@ -29,7 +29,7 @@ export function LoadingScreen() {
   }, [percent]);
 
   return (
-    <div className="relative mx-auto max-w-3xl overflow-hidden rounded-xl">
+    <div className="relative mx-auto w-full max-w-3xl overflow-hidden rounded-xl">
       <ContourLogoReveal
         progress={percent / 100}
         mask="orbiq"
