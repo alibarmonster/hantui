@@ -26,6 +26,6 @@ export function Pricing() {
     "The section paints solid color shapes behind the row. They stay sharp in the gaps and melt under the panes, which is what makes the panes read as glass. Without backdrop-filter support, or with reduced transparency requested, the panes turn nearly solid.",
     "The toggle shows when billing or defaultBilling is set. Plans with one amount keep their own period text; plans with a custom price show customPrice.",
     "The layout follows the component's own width (container queries): three columns from 40rem, a carousel that opens on the featured tier below that.",
-    "Panes, rims and shapes have light and dark versions. The accent comes from --primary. Text on the filled button is white, so keep --primary at 4.5:1 or better against white.",
+    "Panes are tinted with --background, so they are clear on a light theme and smoked on a dark one. The accent comes from --primary. Text on the filled button is white, so keep --primary at 4.5:1 or better against white.",
   ],
 };

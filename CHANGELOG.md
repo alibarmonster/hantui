@@ -74,7 +74,7 @@ Work toward 0.5.0: 48 new components (#244–291), all in existing categories, a
 
 ### Fixed
 
-- **Marketing Sections & Logo Clouds**: Glass Tier Pricing (#233) now looks like glass: clear panes with lit edges and reflections over solid color shapes that blur where they pass behind. It also has a proper dark version, where the text used to be unreadable.
+- **Marketing Sections & Logo Clouds**: Glass Tier Pricing (#233) now looks like glass: clear panes with lit edges and reflections over solid color shapes that blur where they pass behind. On a dark theme the panes turn to smoked glass, where the text used to be unreadable.
 
 ## [0.4.0] - 2026-12-25
 
