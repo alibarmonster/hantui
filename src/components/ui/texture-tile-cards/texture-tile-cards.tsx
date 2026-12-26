@@ -331,12 +331,13 @@ function glyphsTexture(width: number, height: number, density: number, seed: num
 function meshTexture(width: number, height: number, density: number): Texture {
   const horizon = -height * 0.5;
   const depthAt = (y: number) => (height - horizon) / (y - horizon);
-  const near = depthAt(height * 1.12);
+  // Starts well below the frame, so the dome never lifts the loose line ends into view.
+  const near = depthAt(height * 1.7);
   const far = depthAt(-height * 0.1);
   const focal = width;
   const camera = (height - horizon) / focal;
   const spacing = 0.12 / Math.min(2, Math.max(0.5, density));
-  const samples = 44;
+  const samples = 60;
   let spot = { x: width / 2, y: height * 0.34 };
   let lift = 1;
   let swell = 1;
