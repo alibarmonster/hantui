@@ -41,19 +41,20 @@ export default async function check(page: Page, shot: Shot, log: Log) {
   await page.waitForTimeout(2600);
   await say("retried");
 
-  await drag(page, -30, -17);
+  await drag(page, -30, 17);
   await page.waitForTimeout(1500);
   await say("small pull");
-  await drag(page, -170, -98);
+  await drag(page, -170, 98);
   await page.waitForTimeout(1500);
   await say("pulled out");
-  await drag(page, 40, 23, false);
+  await shot("pulled-out");
+  await drag(page, 40, -23, false);
   await page.waitForTimeout(200);
   await shot("dragging");
   await page.mouse.up();
   await page.waitForTimeout(900);
   await say("let go early");
-  await drag(page, 170, 98);
+  await drag(page, 170, -98);
   await page.waitForTimeout(2600);
   await say("dragged home");
 

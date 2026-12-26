@@ -18,6 +18,8 @@ export default async function check(page: Page, shot: Shot, log: Log) {
   await page.waitForTimeout(900);
   log(`escape: ${await focused(page)} | ${await status(page)}`);
 
+  await shot("closed");
+
   // The drawing is clickable too.
   await page.mouse.move(5, 5);
   const layer = page.locator("main svg > g").nth(2);
