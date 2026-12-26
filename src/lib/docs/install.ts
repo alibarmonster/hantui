@@ -59,6 +59,8 @@ const LIB_FILES: Record<string, string> = {
   "@/lib/arrow-flock/flock": "src/lib/arrow-flock/flock.ts",
   "@/lib/video-time-block/geometry": "src/lib/video-time-block/geometry.ts",
   "@/lib/video-time-block/scenes": "src/lib/video-time-block/scenes.ts",
+  "@/lib/paper-cast/shapes": "src/lib/paper-cast/shapes.ts",
+  "@/lib/paper-cast/agent-run": "src/lib/paper-cast/agent-run.ts",
   "@/lib/paper-grain": "src/lib/paper-grain.ts",
   "@/lib/sidebar/data-blocks": "src/lib/sidebar/data-blocks.tsx",
   "@/lib/webgl/use-shader-canvas": "src/lib/webgl/use-shader-canvas.ts",

@@ -287,4 +287,5 @@ export const demoLoaders: Record<string, () => Promise<Record<string, unknown>>>
   "dithered-object": () => import("@/components/ui/dithered-object/demo"),
   "arrow-flock-field": () => import("@/components/ui/arrow-flock-field/demo"),
   "video-time-block": () => import("@/components/ui/video-time-block/demo"),
+  "cutout-agent-run": () => import("@/components/ui/cutout-agent-run/demo"),
 };

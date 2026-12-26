@@ -286,4 +286,5 @@ export const docsLoaders: Record<string, () => Promise<{ docs: ComponentDocs }>>
   "dithered-object": () => import("@/components/ui/dithered-object/docs"),
   "arrow-flock-field": () => import("@/components/ui/arrow-flock-field/docs"),
   "video-time-block": () => import("@/components/ui/video-time-block/docs"),
+  "cutout-agent-run": () => import("@/components/ui/cutout-agent-run/docs"),
 };

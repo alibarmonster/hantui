@@ -4,7 +4,7 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ## [Unreleased]
 
-Work toward 0.5.0: 41 new components (#244–291), all in existing categories. No breaking changes.
+Work toward 0.5.0: 42 new components (#244–291), all in existing categories. No breaking changes.
 
 ### Added
 
@@ -49,6 +49,7 @@ Work toward 0.5.0: 41 new components (#244–291), all in existing categories. N
 - **Studio Pieces & Glyph Art**: Dithered Object (#291), ray-marched machine parts (bearing with rolling balls, gear pair, valve, coil, bulb or your own shape) drawn as separate square dots in one to three inks, with explode, wear, drag momentum and 15-degree arrow keys, plus a DitheredCollage layout.
 - **Shaders & Backgrounds**: Arrow Flock Field (#287), a flock of up to 9,000 notched arrowheads flying along a twisting wave, a rising sweep or a loop. It splits around the pointer, scatters on click, keeps clear of a headline, streams into a card and falls back to a still 2D canvas.
 - **Media, Scroll & Backgrounds**: Video Time Block (#283), a clip that stands up as a slab and grows into a block of time. Drag to scrub the picture back through it or turn it, hover the glass tracks on top for a slice preview, ask from the prompt bar and pick clips from a drifting row. Built with CSS 3D and SVG.
+- **Loaders, AI & Widgets**: Cutout Agent Run (#278), an approval card for an AI agent told in torn paper at 8 frames a second, with Approve, Deny, Pause and Resume and a different scene for each of six states. Holding the picture halts the run until you let go.
 - `src/lib/webgl/halftone.glsl.ts`: a screen-locked halftone chunk (dots, checker, solid ink with paper holes) that samples a field once per cell, with a TypeScript twin for 2D canvas fallbacks.
 - `src/lib/gaze.ts`: any number of eyes on one pointer listener and one spring loop, with seeded glances and blinks that never fall together.
 - `src/lib/dot-sphere.ts`: evenly spread sphere points with rotate and project helpers that allocate nothing per frame.
