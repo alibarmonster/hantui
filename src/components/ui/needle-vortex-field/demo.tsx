@@ -10,7 +10,7 @@ export function Default() {
   return (
     <article className="relative mx-auto w-full max-w-sm overflow-hidden rounded-xl border border-border bg-background">
       <NeedleVortexField className="h-[640px]">
-        <div className="pointer-events-none absolute inset-x-0 top-0 p-6">
+        <div className="pointer-events-none absolute inset-x-0 top-0 bg-linear-to-b from-background from-65% to-transparent p-6 pb-14">
           <p className="flex items-center gap-2 text-sm font-semibold text-foreground">
             {orbiq ? <orbiq.Mark className="size-4" /> : null}
             Orbiq
@@ -19,7 +19,7 @@ export function Default() {
             Find the quiet middle.
           </h3>
         </div>
-        <p className="pointer-events-none absolute inset-x-0 bottom-0 p-6 font-mono text-[11px] tracking-[0.14em] text-muted-foreground uppercase">
+        <p className="pointer-events-none absolute inset-x-0 bottom-0 bg-linear-to-t from-background from-60% to-transparent p-6 pt-12 font-mono text-[11px] tracking-[0.14em] text-muted-foreground uppercase">
           Move to comb the field. Click to ripple it.
         </p>
       </NeedleVortexField>
