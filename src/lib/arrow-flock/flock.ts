@@ -425,22 +425,18 @@ function evalArrowPoint(
   // Protected clear zone: soft aerodynamic parting + smooth feathering around headline or card box.
   if (params.clear && params.clear.halfW > 0 && params.clear.halfH > 0) {
     const pad = 16.0;
-    const halo = 72.0;
+    const halo = 96.0;
     const hw = params.clear.halfW + pad;
     const hh = params.clear.halfH + pad;
-    const rad = Math.min(32.0, hw, hh);
+    const rad = Math.min(120.0, hw, hh);
     const sd = roundedBoxSdf(px, py, params.clear.cx, params.clear.cy, hw, hh, rad);
     if (sd < halo) {
-      const eps = 2.0;
-      const gx =
-        roundedBoxSdf(px + eps, py, params.clear.cx, params.clear.cy, hw, hh, rad) -
-        roundedBoxSdf(px - eps, py, params.clear.cx, params.clear.cy, hw, hh, rad);
-      const gy =
-        roundedBoxSdf(px, py + eps, params.clear.cx, params.clear.cy, hw, hh, rad) -
-        roundedBoxSdf(px, py - eps, params.clear.cx, params.clear.cy, hw, hh, rad);
+      // Push along the normal of an ellipse, not of the box: it has no corners for arrows to pile up on.
+      const gx = (px - params.clear.cx) / (hw * hw);
+      const gy = (py - params.clear.cy) / (hh * hh);
       const gLen = Math.hypot(gx, gy);
-      const nxOut = gLen > 0.001 ? gx / gLen : 0;
-      const nyOut = gLen > 0.001 ? gy / gLen : 1;
+      const nxOut = gLen > 0.00001 ? gx / gLen : 0;
+      const nyOut = gLen > 0.00001 ? gy / gLen : 1;
 
       const tPush = 1.0 - smoothstep(-32.0, halo, sd);
       const pushDist = tPush * tPush * 44.0;
@@ -803,17 +799,14 @@ ArrowPose evalArrow(float timeVal, float dtBurst) {
 
   if (u_clear.z > 0.0 && u_clear.w > 0.0) {
     float pad = 16.0;
-    float halo = 72.0;
+    float halo = 96.0;
     vec2 hBox = u_clear.zw + pad;
-    float rad = min(32.0, min(hBox.x, hBox.y));
+    float rad = min(120.0, min(hBox.x, hBox.y));
     float sd = roundedBoxSdf(p, u_clear.xy, hBox, rad);
     if (sd < halo) {
-      float eps = 2.0;
-      float gx = roundedBoxSdf(p + vec2(eps, 0.0), u_clear.xy, hBox, rad) - roundedBoxSdf(p - vec2(eps, 0.0), u_clear.xy, hBox, rad);
-      float gy = roundedBoxSdf(p + vec2(0.0, eps), u_clear.xy, hBox, rad) - roundedBoxSdf(p - vec2(0.0, eps), u_clear.xy, hBox, rad);
-      vec2 grad = vec2(gx, gy);
+      vec2 grad = (p - u_clear.xy) / (hBox * hBox);
       float gLen = length(grad);
-      vec2 nOut = gLen > 0.001 ? grad / gLen : vec2(0.0, 1.0);
+      vec2 nOut = gLen > 0.00001 ? grad / gLen : vec2(0.0, 1.0);
 
       float tPush = 1.0 - smoothstep(-32.0, halo, sd);
       p += nOut * (tPush * tPush * 44.0);

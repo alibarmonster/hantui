@@ -44,7 +44,7 @@ export function Default() {
         clear={headlineRef}
         gather={gathered ? 1 : 0.14}
         seed={1}
-        className="flex min-h-[34rem] flex-col justify-between rounded-xl bg-white text-neutral-950 sm:min-h-[39rem] dark:bg-[#111524] dark:text-neutral-50"
+        className="flex min-h-[34rem] flex-col justify-between rounded-xl bg-white text-neutral-950 sm:min-h-[45rem] dark:bg-[#111524] dark:text-neutral-50"
       >
         <header className="relative z-10 flex flex-wrap items-center justify-between gap-3 px-5 pt-5 sm:px-8 sm:pt-7">
           <PlaceholderLogo brand={quorvex} className="text-base text-neutral-950 dark:text-white" />
@@ -110,7 +110,7 @@ export function AnswerStream() {
         seed={3}
         className="flex min-h-[38rem] flex-col justify-between rounded-2xl bg-[#1c42d4] text-white shadow-sm sm:min-h-[41rem]"
       >
-        <header className="relative z-10 flex flex-wrap items-center justify-between gap-3 px-5 pt-5 sm:px-8 sm:pt-7">
+        <header className="relative z-10 flex flex-wrap items-center gap-x-10 gap-y-3 px-5 pt-5 sm:px-8 sm:pt-7">
           <PlaceholderLogo brand={quorvex} className="text-base text-white" />
           <nav aria-label="Quorvex product links" className="hidden items-center gap-6 text-sm text-white/85 md:flex">
             <span>Inbox</span>
@@ -118,9 +118,6 @@ export function AnswerStream() {
             <span>Reports</span>
             <span>Plans</span>
           </nav>
-          <span className="rounded-full border border-white/25 bg-white/10 px-3 py-1 font-mono text-[11px] text-white/95">
-            Sample data
-          </span>
         </header>
 
         <div className="relative z-10 grid flex-1 grid-cols-1 items-end gap-8 px-5 pt-8 pb-6 sm:px-8 sm:pb-8 lg:grid-cols-[1.05fr_0.95fr] lg:items-stretch">

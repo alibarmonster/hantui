@@ -276,6 +276,42 @@ interface FlockAnimState {
   burstUniform: Float32Array;
 }
 
+/** Ends every running click scatter. */
+function clearBursts(anim: FlockAnimState): void {
+  for (const burst of anim.bursts) {
+    burst.age = BURST_DURATION + 1;
+    burst.strength = 0;
+  }
+}
+
+/** Eases the pointer and gather amount, ages click scatters and packs them for the shader. */
+function advanceFlock(anim: FlockAnimState, dt: number, gather: number, still: boolean, reduced: boolean): void {
+  if (still) {
+    anim.gatherCurrent = gather;
+    if (reduced) {
+      anim.pointerActive = 0;
+      clearBursts(anim);
+    }
+  } else {
+    const pointerEase = 1 - Math.exp(-dt * 11);
+    anim.pointerX += (anim.pointerTargetX - anim.pointerX) * pointerEase;
+    anim.pointerY += (anim.pointerTargetY - anim.pointerY) * pointerEase;
+    anim.pointerActive += (anim.pointerTargetActive - anim.pointerActive) * (1 - Math.exp(-dt * 8));
+    anim.gatherCurrent += (gather - anim.gatherCurrent) * (1 - Math.exp(-dt * 7));
+
+    for (const burst of anim.bursts) {
+      if (burst.strength > 0 && burst.age < BURST_DURATION) {
+        burst.age += dt;
+        if (burst.age >= BURST_DURATION) burst.strength = 0;
+      }
+    }
+  }
+
+  anim.bursts.forEach((burst, i) => {
+    anim.burstUniform.set([burst.x, burst.y, burst.age, burst.strength], i * 4);
+  });
+}
+
 /**
  * Holds the WebGL2 points context. Only mounted while `ArrowFlockField` is near the viewport
  * so scrolling away frees the GPU context cleanly.
@@ -329,10 +365,7 @@ function FlockLayer({
       const anim = animRef.current;
       anim.pointerTargetActive = 0;
       anim.pointerActive = 0;
-      for (const b of anim.bursts) {
-        b.age = BURST_DURATION + 1;
-        b.strength = 0;
-      }
+      clearBursts(anim);
       return;
     }
 
@@ -419,43 +452,7 @@ function FlockLayer({
   const sampleUniforms = (ctx: PointsFrameContext): Record<string, PointsUniformValue> => {
     const anim = animRef.current;
     const reduced = reducedMotionQuery?.matches ?? false;
-    const still = ctx.dt <= 0 || paused || reduced;
-
-    if (still) {
-      anim.gatherCurrent = gather;
-      if (reduced) {
-        anim.pointerActive = 0;
-        for (const b of anim.bursts) {
-          b.age = BURST_DURATION + 1;
-          b.strength = 0;
-        }
-      }
-    } else {
-      const pEase = 1 - Math.exp(-ctx.dt * 11);
-      anim.pointerX += (anim.pointerTargetX - anim.pointerX) * pEase;
-      anim.pointerY += (anim.pointerTargetY - anim.pointerY) * pEase;
-      anim.pointerActive += (anim.pointerTargetActive - anim.pointerActive) * (1 - Math.exp(-ctx.dt * 8));
-
-      const gEase = 1 - Math.exp(-ctx.dt * 7);
-      anim.gatherCurrent += (gather - anim.gatherCurrent) * gEase;
-
-      for (const b of anim.bursts) {
-        if (b.strength > 0 && b.age < BURST_DURATION) {
-          b.age += ctx.dt;
-          if (b.age >= BURST_DURATION) b.strength = 0;
-        }
-      }
-    }
-
-    const burstBuf = anim.burstUniform;
-    for (let i = 0; i < MAX_BURSTS; i++) {
-      const b = anim.bursts[i];
-      const o = i * 4;
-      burstBuf[o] = b.x;
-      burstBuf[o + 1] = b.y;
-      burstBuf[o + 2] = still && reduced ? BURST_DURATION + 1 : b.age;
-      burstBuf[o + 3] = still && reduced ? 0 : b.strength;
-    }
+    advanceFlock(anim, ctx.dt, gather, ctx.dt <= 0 || paused || reduced, reduced);
 
     const cssW = Math.max(1, ctx.width / Math.max(ctx.dpr, 0.5));
     const cssH = Math.max(1, ctx.height / Math.max(ctx.dpr, 0.5));
@@ -471,7 +468,7 @@ function FlockLayer({
       u_pointerActive: interactive && !reduced ? anim.pointerActive : 0,
       u_clear: clearVec,
       u_target: targetVec,
-      u_bursts: burstBuf,
+      u_bursts: anim.burstUniform,
     };
   };
 
