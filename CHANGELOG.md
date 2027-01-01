@@ -4,6 +4,12 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ## [Unreleased]
 
+Work toward 0.6.0: 1 new component, all in existing categories. No breaking changes.
+
+### Added
+
+- **Text Animations**: Sentence Chip Headline (#323), a large serif sentence with typed color chips that show details, open menus and recompute amounts while the words slide to fit; it also comes as rows and inline text, and can cycle through stories.
+
 ## [0.5.0] - 2026-12-27
 
 48 new components (#244–291), all in existing categories, and three new website templates. No breaking changes.

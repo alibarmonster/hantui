@@ -15,6 +15,19 @@ export interface Release {
  */
 export const releases: Release[] = [
   {
+    version: "0.6.0",
+    title: "Ink, dots and small stories",
+    summary: "New components for existing categories.",
+    changes: [
+      {
+        type: "Added",
+        items: [
+          "Sentence Chip Headline: a sentence you can change, with color blocks that resize on a spring as the words flow along.",
+        ],
+      },
+    ],
+  },
+  {
     version: "0.5.0",
     date: "2026-12-27",
     title: "Pockets, posters and small creatures",

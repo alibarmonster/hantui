@@ -294,4 +294,5 @@ export const demoLoaders: Record<string, () => Promise<Record<string, unknown>>>
   "plug-connect": () => import("@/components/ui/plug-connect/demo"),
   "exploded-layers": () => import("@/components/ui/exploded-layers/demo"),
   "engraved-hero": () => import("@/components/ui/engraved-hero/demo"),
+  "sentence-chip-headline": () => import("@/components/ui/sentence-chip-headline/demo"),
 };
