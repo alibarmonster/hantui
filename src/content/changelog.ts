@@ -22,6 +22,7 @@ export const releases: Release[] = [
       {
         type: "Added",
         items: [
+          "Swatch Drawer Board: color cards that open into tints, with a hopping little resident.",
           "Pixel Trail Swipe: swipe to confirm with a trail of bright pixels that turns into a black stamp.",
           "Dot Pictograms: twelve dotted pictures that move, show live text and time, and turn into each other.",
           "Dollar Split Pricing: see a fee as ten strips and try it with your own number.",

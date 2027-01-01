@@ -297,4 +297,5 @@ export const docsLoaders: Record<string, () => Promise<{ docs: ComponentDocs }>>
   "dollar-split-pricing": () => import("@/components/ui/dollar-split-pricing/docs"),
   "dot-pictograms": () => import("@/components/ui/dot-pictograms/docs"),
   "pixel-trail-swipe": () => import("@/components/ui/pixel-trail-swipe/docs"),
+  "swatch-drawer-board": () => import("@/components/ui/swatch-drawer-board/docs"),
 };

@@ -149,6 +149,8 @@ const LIB_FILES: Record<string, string> = {
   "@/lib/dot-pictograms/icons": "src/lib/dot-pictograms/icons.ts",
   "@/lib/dot-pictograms/render": "src/lib/dot-pictograms/render.ts",
   "@/lib/pixel-trail/trail": "src/lib/pixel-trail/trail.ts",
+  "@/lib/swatch-drawer/controller": "src/lib/swatch-drawer/controller.ts",
+  "@/lib/swatch-drawer/resident": "src/lib/swatch-drawer/resident.ts",
 };
 
 const UTILS_PACKAGES = ["clsx", "tailwind-merge"];
