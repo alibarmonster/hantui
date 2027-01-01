@@ -16,6 +16,7 @@ export interface Release {
 export const releases: Release[] = [
   {
     version: "0.5.0",
+    date: "2026-12-27",
     title: "Pockets, posters and small creatures",
     summary:
       "48 components for existing categories. Among them are pocket cards with eyes, halftone flowers, paper creatures that swap parts, twelve shader posters, line-drawn plugs and circuit boards that move, a crayon garden to sign in from, engraved heroes that draw themselves, a stacked landing page and a kit of app sidebars.",

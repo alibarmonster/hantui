@@ -4,7 +4,9 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ## [Unreleased]
 
-Work toward 0.5.0: 48 new components (#244–291), all in existing categories, and three new website templates. No breaking changes.
+## [0.5.0] - 2026-12-27
+
+48 new components (#244–291), all in existing categories, and three new website templates. No breaking changes.
 
 ### Added
 
@@ -245,7 +247,8 @@ Work toward 0.5.0: 48 new components (#244–291), all in existing categories, a
 - SEO metadata, a sitemap, `robots.txt` and generated Open Graph images for the site and every component.
 - An experimental WebGL2 playground at `/lab`.
 
-[Unreleased]: https://github.com/alibarmonster/hantui/compare/v0.4.0...HEAD
+[Unreleased]: https://github.com/alibarmonster/hantui/compare/v0.5.0...HEAD
+[0.5.0]: https://github.com/alibarmonster/hantui/compare/v0.4.0...v0.5.0
 [0.4.0]: https://github.com/alibarmonster/hantui/compare/v0.3.0...v0.4.0
 [0.3.0]: https://github.com/alibarmonster/hantui/compare/v0.2.0...v0.3.0
 [0.2.0]: https://github.com/alibarmonster/hantui/compare/v0.1.0...v0.2.0
