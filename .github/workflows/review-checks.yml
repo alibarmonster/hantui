@@ -1,0 +1,33 @@
+# Temporary: the five checks on every push to the 0.6.0 branch. Removed before merging.
+name: Review checks
+
+on:
+  push:
+    branches: [feat/v0.6.0-components]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: review-checks-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  checks:
+    name: Check ${{ matrix.task }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        task: [lint, typecheck, check, "lab:verify", build]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: 1.4.4
+      - run: bun install --frozen-lockfile
+      - run: bun run ${{ matrix.task }}
