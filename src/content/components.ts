@@ -129,6 +129,7 @@ const V020 = "0.2.0";
 const V030 = "0.3.0";
 const V040 = "0.4.0";
 const V050 = "0.5.0";
+const V060 = "0.6.0";
 
 const rows: Record<CategoryId, Row[]> = {
   buttons: [
