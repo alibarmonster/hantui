@@ -138,6 +138,16 @@ const LIB_FILES: Record<string, string> = {
   "@/lib/glyph/ascii-life": "src/lib/glyph/ascii-life.ts",
   "@/lib/pixel-art/icons": "src/lib/pixel-art/icons.ts",
   "@/lib/pixel-art/pixel-art": "src/lib/pixel-art/pixel-art.tsx",
+  "@/lib/dot-grid": "src/lib/dot-grid/index.ts",
+  "@/lib/dot-grid/model": "src/lib/dot-grid/model.ts",
+  "@/lib/dot-grid/paint": "src/lib/dot-grid/paint.ts",
+  "@/lib/dot-grid/sources": "src/lib/dot-grid/sources.ts",
+  "@/lib/dot-grid/text": "src/lib/dot-grid/text.ts",
+  "@/lib/dot-pictograms/art": "src/lib/dot-pictograms/art.ts",
+  "@/lib/dot-pictograms/objects": "src/lib/dot-pictograms/objects.ts",
+  "@/lib/dot-pictograms/hound": "src/lib/dot-pictograms/hound.ts",
+  "@/lib/dot-pictograms/icons": "src/lib/dot-pictograms/icons.ts",
+  "@/lib/dot-pictograms/render": "src/lib/dot-pictograms/render.ts",
 };
 
 const UTILS_PACKAGES = ["clsx", "tailwind-merge"];
