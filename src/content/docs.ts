@@ -296,4 +296,5 @@ export const docsLoaders: Record<string, () => Promise<{ docs: ComponentDocs }>>
   "sentence-chip-headline": () => import("@/components/ui/sentence-chip-headline/docs"),
   "dollar-split-pricing": () => import("@/components/ui/dollar-split-pricing/docs"),
   "dot-pictograms": () => import("@/components/ui/dot-pictograms/docs"),
+  "pixel-trail-swipe": () => import("@/components/ui/pixel-trail-swipe/docs"),
 };

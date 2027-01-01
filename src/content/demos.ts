@@ -297,4 +297,5 @@ export const demoLoaders: Record<string, () => Promise<Record<string, unknown>>>
   "sentence-chip-headline": () => import("@/components/ui/sentence-chip-headline/demo"),
   "dollar-split-pricing": () => import("@/components/ui/dollar-split-pricing/demo"),
   "dot-pictograms": () => import("@/components/ui/dot-pictograms/demo"),
+  "pixel-trail-swipe": () => import("@/components/ui/pixel-trail-swipe/demo"),
 };

@@ -145,6 +145,7 @@ const rows: Record<CategoryId, Row[]> = {
     ["action-swap-button", "Action Swap Button", "Label and icon swap with blur and a vertical slide.", "ready"],
     ["invite-code-reveal", "Invite Code Reveal", "A ready pill that morphs into a labeled invite code with a copy button.", "ready", V040],
     ["plug-connect", "Plug Connect", "A connect button drawn as two line-art connectors you plug together by dragging or with one press.", "ready", V050],
+    ["pixel-trail-swipe", "Pixel Trail Swipe", "A swipe button that drags a field of bright pixels behind its handle and stamps it black.", "ready", V060],
   ],
   inputs: [
     ["money-input", "Money Input", "Currency prefix, live separators and rolling digits (IDR/USD).", "ready"],

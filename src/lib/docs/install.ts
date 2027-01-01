@@ -148,6 +148,7 @@ const LIB_FILES: Record<string, string> = {
   "@/lib/dot-pictograms/hound": "src/lib/dot-pictograms/hound.ts",
   "@/lib/dot-pictograms/icons": "src/lib/dot-pictograms/icons.ts",
   "@/lib/dot-pictograms/render": "src/lib/dot-pictograms/render.ts",
+  "@/lib/pixel-trail/trail": "src/lib/pixel-trail/trail.ts",
 };
 
 const UTILS_PACKAGES = ["clsx", "tailwind-merge"];
