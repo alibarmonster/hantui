@@ -22,6 +22,7 @@ export const releases: Release[] = [
       {
         type: "Added",
         items: [
+          "Dollar Split Pricing: see a fee as ten strips and try it with your own number.",
           "Sentence Chip Headline: a sentence you can change, with color blocks that resize on a spring as the words flow along.",
         ],
       },

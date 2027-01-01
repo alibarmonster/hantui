@@ -360,6 +360,7 @@ const rows: Record<CategoryId, Row[]> = {
     ["guideline-board", "Guideline Board", "A brand guide on one board that builds itself, holds, clears and starts again.", "ready", V050],
     ["garden-sign-in", "Garden Sign-in", "A full-screen sign-in with one button, set in eight playable crayon gardens.", "ready", V050],
     ["engraved-hero", "Engraved Hero", "A white hero whose fine ink engraving draws itself in, with one blue part that keeps pulsing.", "ready", V050],
+    ["dollar-split-pricing", "Dollar Split Pricing", "A fee shown as ten color strips, with your own number split between them.", "ready", V060],
   ],
   shaders: [
     ["cloud-shader", "Cloud Shader", "Soft procedural clouds drifting across a sky gradient.", "ready", V020],

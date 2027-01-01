@@ -4,10 +4,11 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ## [Unreleased]
 
-Work toward 0.6.0: 1 new component, all in existing categories. No breaking changes.
+Work toward 0.6.0: 2 new components, all in existing categories. No breaking changes.
 
 ### Added
 
+- **Marketing Sections & Logo Clouds**: Dollar Split Pricing (#324), upright strips that show what the customer keeps and what you take, split one strip for odd percentages, turn over at fee tiers and recompute from a typed or dragged amount in any currency.
 - **Text Animations**: Sentence Chip Headline (#323), a large serif sentence with typed color chips that show details, open menus and recompute amounts while the words slide to fit; it also comes as rows and inline text, and can cycle through stories.
 
 ## [0.5.0] - 2026-12-27

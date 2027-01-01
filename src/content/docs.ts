@@ -294,4 +294,5 @@ export const docsLoaders: Record<string, () => Promise<{ docs: ComponentDocs }>>
   "exploded-layers": () => import("@/components/ui/exploded-layers/docs"),
   "engraved-hero": () => import("@/components/ui/engraved-hero/docs"),
   "sentence-chip-headline": () => import("@/components/ui/sentence-chip-headline/docs"),
+  "dollar-split-pricing": () => import("@/components/ui/dollar-split-pricing/docs"),
 };
