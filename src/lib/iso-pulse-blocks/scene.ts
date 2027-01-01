@@ -278,7 +278,7 @@ export function resolveStepsPalette(colors?: IsoPulseColors): ResolvedStepsPalet
   const floor: SolidColor = colors?.floor
     ? tones(colors.floor, { contrast: 0.62 })
     : {
-        top: "color-mix(in oklch, var(--card, #fafaf9) 97%, white)",
+        top: "color-mix(in oklab, var(--card, #fafaf9) 93%, white)",
         left: "color-mix(in oklch, var(--card, #fafaf9) 94%, black)",
         right: "color-mix(in oklch, var(--card, #fafaf9) 89%, black)",
       };
@@ -286,9 +286,9 @@ export function resolveStepsPalette(colors?: IsoPulseColors): ResolvedStepsPalet
   const muted: SolidColor = colors?.muted
     ? tones(colors.muted, { contrast: 0.72 })
     : {
-        top: "color-mix(in oklch, var(--surface-2, #e7e5e4) 96%, white)",
-        left: "color-mix(in oklch, var(--surface-2, #e7e5e4) 95%, black)",
-        right: "color-mix(in oklch, var(--surface-2, #e7e5e4) 87%, black)",
+        top: "color-mix(in oklab, color-mix(in oklab, var(--muted-foreground, #6b635d) 22%, var(--background, #fafaf9)) 82%, white)",
+        left: "color-mix(in oklab, color-mix(in oklab, var(--muted-foreground, #6b635d) 22%, var(--background, #fafaf9)) 97%, white)",
+        right: "color-mix(in oklab, color-mix(in oklab, var(--muted-foreground, #6b635d) 22%, var(--background, #fafaf9)) 90%, black)",
       };
 
   const floorEdge =
@@ -333,7 +333,7 @@ export function computeStepTargetHeights(
   },
 ): number[] {
   const { items, heroOrder, accentIndex } = scene;
-  const targets = items.map((item) => {
+  const targets = items.map((item): number => {
     if (item.tone === "floor") return H_FLOOR;
     if (item.tone === "accent") return opts.approve && !opts.approved ? H_ACCENT_WAIT : H_ACCENT_HIGH;
     return H_MUTED_HIGH;

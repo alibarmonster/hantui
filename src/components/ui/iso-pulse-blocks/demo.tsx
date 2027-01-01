@@ -1,7 +1,6 @@
 "use client";
 
 import { useState } from "react";
-import { ArrowRight, RotateCcw } from "lucide-react";
 import {
   DEFAULT_HUB_SOURCES,
   IsoPulseBlocks,
@@ -27,16 +26,6 @@ export function Default() {
           <p className="max-w-sm text-sm leading-relaxed text-muted-foreground">
             Every reply is prepared in your house style. Nothing leaves the queue until you give the final nod.
           </p>
-          <div className="mt-1 flex flex-wrap items-center gap-2.5">
-            <button
-              type="button"
-              onClick={() => setApproved((prev) => !prev)}
-              className="inline-flex min-h-11 items-center gap-2 rounded-lg bg-foreground px-4 py-2 text-sm font-medium text-background transition-opacity hover:opacity-90 focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
-            >
-              {approved ? "Reset approval" : "Approve release"}
-              {approved ? <RotateCcw className="size-4" aria-hidden="true" /> : <ArrowRight className="size-4" aria-hidden="true" />}
-            </button>
-          </div>
         </div>
         <IsoPulseBlocks
           scene="steps"
