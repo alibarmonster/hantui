@@ -4,10 +4,11 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ## [Unreleased]
 
-Work toward 0.6.0: 5 new components, all in existing categories. No breaking changes.
+Work toward 0.6.0: 6 new components, all in existing categories. No breaking changes.
 
 ### Added
 
+- **Orbits, Beams & Illustrations**: Iso Pulse Blocks (#319), isometric feature art with state: blocks that rise one after another, a colored one that waits for approval and lowers its neighbors when it gets it, and a wire cube whose floor icons send light up its edges.
 - **Numbers & Data Display**: Swatch Drawer Board (#303), a board of color cards that open like drawers to show tints, with click-to-copy Hex, RGB and CMYK. A faceted resident somersaults to the open card, changing color and shape in mid-air, and sleeps behind the last card.
 - **Buttons & Actions**: Pixel Trail Swipe (#306), a swipe-to-confirm button whose handle pulls a wave, patch or streak pixel trail behind it. It stamps black from the middle, flows while a promise is pending and shuffles away on reset.
 - **Orbits, Beams & Illustrations**: Dot Pictograms (#295), twelve illustrations in round dots (padlock, safe, stamp, alarm clock, a pointing hound and more) at 16×16, 40×32 and 120×60, with live text and time; changing the picture makes the dots travel to the next one.

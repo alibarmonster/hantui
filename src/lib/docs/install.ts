@@ -151,6 +151,8 @@ const LIB_FILES: Record<string, string> = {
   "@/lib/pixel-trail/trail": "src/lib/pixel-trail/trail.ts",
   "@/lib/swatch-drawer/controller": "src/lib/swatch-drawer/controller.ts",
   "@/lib/swatch-drawer/resident": "src/lib/swatch-drawer/resident.ts",
+  "@/lib/iso-solid": "src/lib/iso-solid.ts",
+  "@/lib/iso-pulse-blocks/scene": "src/lib/iso-pulse-blocks/scene.ts",
 };
 
 const UTILS_PACKAGES = ["clsx", "tailwind-merge"];

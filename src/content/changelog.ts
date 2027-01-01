@@ -22,6 +22,7 @@ export const releases: Release[] = [
       {
         type: "Added",
         items: [
+          "Iso Pulse Blocks: isometric blocks that rise in turn and wait for your yes, and a wire cube fed by the tools around it.",
           "Swatch Drawer Board: color cards that open into tints, with a hopping little resident.",
           "Pixel Trail Swipe: swipe to confirm with a trail of bright pixels that turns into a black stamp.",
           "Dot Pictograms: twelve dotted pictures that move, show live text and time, and turn into each other.",

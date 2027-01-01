@@ -405,6 +405,7 @@ const rows: Record<CategoryId, Row[]> = {
     ["cutout-boil-icons", "Cutout Boil Icons", "Paper-cut icons with ragged edges that tremble at eight frames a second, each one telling a tiny looping story.", "ready", V050],
     ["exploded-layers", "Exploded Layers", "A line-drawn product that comes apart as you scroll so every layer can be named and inspected.", "ready", V050],
     ["dot-pictograms", "Dot Pictograms", "Twelve round-dot pictures that act out what they mean and turn into one another.", "ready", V060],
+    ["iso-pulse-blocks", "Iso Pulse Blocks", "Isometric blocks that rise in turn, wait for your approval or receive pulses from the tools around them.", "ready", V060],
   ],
   galleries: [
     ["sleeve-rail", "Sleeve Rail", "A fanned rail of album sleeves; the focused record slides out and spins.", "ready", V030],
