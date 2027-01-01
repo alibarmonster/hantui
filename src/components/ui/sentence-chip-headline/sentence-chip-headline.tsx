@@ -241,6 +241,26 @@ type ChipViewProps = ComponentProps<"button"> & {
   order: number;
 };
 
+/** A number laid out like RollingDigits, every digit as wide as a zero, so the block matches the reels above it. */
+function DigitCells({ text }: { text: string }) {
+  return (
+    <span className="inline-block whitespace-nowrap">
+      {Array.from(text).map((char, i) => (
+        <span key={i} className="relative inline-block">
+          {/\d/.test(char) ? (
+            <>
+              <span className="invisible">0</span>
+              <span className="absolute inset-x-0 top-0 text-center">{char}</span>
+            </>
+          ) : (
+            char
+          )}
+        </span>
+      ))}
+    </span>
+  );
+}
+
 /**
  * One chip. The same text is laid out three times in one grid cell, so a long chip wraps the same way
  * in each: the block (with `box-decoration-break: clone`), the plain ink word that shows before the
@@ -327,7 +347,7 @@ function ChipView({ chip, value, text, swatch, interactive, showIcon, locale, or
           >
             <span className="invisible">
               {icon}
-              {text}
+              {number ? <DigitCells text={text} /> : text}
             </span>
             {/* A zero-width anchor, so the square stays with the last line of a wrapped chip. */}
             <span className="relative inline-block w-0">
@@ -357,7 +377,7 @@ function ChipView({ chip, value, text, swatch, interactive, showIcon, locale, or
         )}
       >
         {icon}
-        {text}
+        {number ? <DigitCells text={text} /> : text}
       </span>
 
       <span
