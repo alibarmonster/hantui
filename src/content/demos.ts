@@ -300,4 +300,5 @@ export const demoLoaders: Record<string, () => Promise<Record<string, unknown>>>
   "pixel-trail-swipe": () => import("@/components/ui/pixel-trail-swipe/demo"),
   "swatch-drawer-board": () => import("@/components/ui/swatch-drawer-board/demo"),
   "iso-pulse-blocks": () => import("@/components/ui/iso-pulse-blocks/demo"),
+  "dither-mode-plate": () => import("@/components/ui/dither-mode-plate/demo"),
 };

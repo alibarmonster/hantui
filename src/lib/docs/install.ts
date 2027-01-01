@@ -153,6 +153,7 @@ const LIB_FILES: Record<string, string> = {
   "@/lib/swatch-drawer/resident": "src/lib/swatch-drawer/resident.ts",
   "@/lib/iso-solid": "src/lib/iso-solid.ts",
   "@/lib/iso-pulse-blocks/scene": "src/lib/iso-pulse-blocks/scene.ts",
+  "@/lib/render-modes": "src/lib/render-modes.ts",
 };
 
 const UTILS_PACKAGES = ["clsx", "tailwind-merge"];

@@ -299,4 +299,5 @@ export const docsLoaders: Record<string, () => Promise<{ docs: ComponentDocs }>>
   "pixel-trail-swipe": () => import("@/components/ui/pixel-trail-swipe/docs"),
   "swatch-drawer-board": () => import("@/components/ui/swatch-drawer-board/docs"),
   "iso-pulse-blocks": () => import("@/components/ui/iso-pulse-blocks/docs"),
+  "dither-mode-plate": () => import("@/components/ui/dither-mode-plate/docs"),
 };

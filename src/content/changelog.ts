@@ -22,6 +22,7 @@ export const releases: Release[] = [
       {
         type: "Added",
         items: [
+          "Dither Mode Plate: one drawing, many presses, behind a color plate you can copy from.",
           "Iso Pulse Blocks: isometric blocks that rise in turn and wait for your yes, and a wire cube fed by the tools around it.",
           "Swatch Drawer Board: color cards that open into tints, with a hopping little resident.",
           "Pixel Trail Swipe: swipe to confirm with a trail of bright pixels that turns into a black stamp.",
