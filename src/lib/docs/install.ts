@@ -170,6 +170,8 @@ const LIB_FILES: Record<string, string> = {
   "@/lib/critters/water": "src/lib/critters/water.ts",
   "@/lib/critters/more": "src/lib/critters/more.ts",
   "@/lib/critters/player": "src/lib/critters/player.ts",
+  "@/lib/prism-dots/engine": "src/lib/prism-dots/engine.ts",
+  "@/lib/prism-dots/shapes": "src/lib/prism-dots/shapes.ts",
 };
 
 const UTILS_PACKAGES = ["clsx", "tailwind-merge"];

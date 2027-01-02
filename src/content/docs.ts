@@ -309,4 +309,5 @@ export const docsLoaders: Record<string, () => Promise<{ docs: ComponentDocs }>>
   "dot-space-loaders": () => import("@/components/ui/dot-space-loaders/docs"),
   "dot-critter-loaders": () => import("@/components/ui/dot-critter-loaders/docs"),
   "dot-capacity-plans": () => import("@/components/ui/dot-capacity-plans/docs"),
+  "prism-dot-cards": () => import("@/components/ui/prism-dot-cards/docs"),
 };

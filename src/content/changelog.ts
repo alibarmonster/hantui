@@ -22,6 +22,7 @@ export const releases: Release[] = [
       {
         type: "Added",
         items: [
+          "Prism Dot Cards: grey dotted drawings that break into color where you point.",
           "Dot Capacity Plans: every plan shows its limit as dots, and one slider picks the plan for you.",
           "Dot Critter Loaders: twelve dotted animals act out your tasks and finish them when your promise does.",
           "Dot Space Loaders: six dotted space scenes fill with your progress and play an ending at 100%.",
