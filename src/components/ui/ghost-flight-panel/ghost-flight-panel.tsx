@@ -154,9 +154,9 @@ function FormulaSvgContent({ layout, color }: { layout: FormulaLayout; color: st
       ))}
       {pieces.bar ? (
         <line
-          x1={`${round2(pieces.bar.x1)}em`}
+          data-from={round2(pieces.bar.x1)}
+          data-to={round2(pieces.bar.x2)}
           y1={0}
-          x2={`${round2(pieces.bar.x2)}em`}
           y2={0}
           strokeWidth="1.2"
           style={{ stroke: color }}
@@ -412,6 +412,10 @@ export function GhostFlightPanel({
         }
         g.setAttribute("transform", `translate(${round2(item.x)} ${round2(item.y)})`);
         g.style.fontSize = `${item.fontSize}px`;
+        // Lines don't follow a changed font size on their own, so the fraction bar is set in px.
+        const bar = g.querySelector<SVGLineElement>("line[data-from]");
+        bar?.setAttribute("x1", String(round2(Number(bar.dataset.from) * item.fontSize)));
+        bar?.setAttribute("x2", String(round2(Number(bar.dataset.to) * item.fontSize)));
         g.style.opacity = String(round2(item.svgOpacity));
 
         const key = `${slot}@${item.fontSize}@${item.layout.plain}`;
