@@ -335,7 +335,7 @@ export function renderCrossStitchFieldBuffer(
       const centerX = (cx + 0.5) * cellPx;
       const centerY = (cy + 0.5) * cellPx;
       const lx = (fragX - centerX) / cellPx;
-      const ly = (fragY - centerY) / cellPx;
+      let ly = (fragY - centerY) / cellPx;
 
       let r = gr;
       let g = gg;

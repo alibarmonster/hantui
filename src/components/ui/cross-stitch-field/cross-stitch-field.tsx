@@ -470,7 +470,7 @@ function GridSurface({
       parseColor: (css) => cssColorToRgb(css, host),
     });
     let paletteCss = toDotGridColors(resolvedPalette);
-    let cellCss = CROSS_STITCH_CONSTANTS.defaultCell;
+    let cellCss: number = CROSS_STITCH_CONSTANTS.defaultCell;
     let offsetX = 0;
     let offsetY = 0;
 
