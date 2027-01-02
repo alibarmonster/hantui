@@ -542,17 +542,17 @@ function drawStagBeetle(): string {
       <stop offset="0.84" stop-color="#141414"/>
       <stop offset="1" stop-color="#5a5a5a"/>
     </linearGradient>
-    <linearGradient id="s-mandible-l" x1="0" y1="0" x2="1" y2="0.8">
-      <stop offset="0" stop-color="#ffffff"/>
-      <stop offset="0.32" stop-color="#c6c6c6"/>
-      <stop offset="0.68" stop-color="#424242"/>
-      <stop offset="1" stop-color="#141414"/>
+    <linearGradient id="s-mandible-l" x1="0" y1="0.1" x2="1" y2="0.85">
+      <stop offset="0" stop-color="#f6f6f6"/>
+      <stop offset="0.45" stop-color="#bcbcbc"/>
+      <stop offset="0.82" stop-color="#767676"/>
+      <stop offset="1" stop-color="#4e4e4e"/>
     </linearGradient>
-    <linearGradient id="s-mandible-r" x1="1" y1="0" x2="0" y2="0.85">
-      <stop offset="0" stop-color="#f4f4f4"/>
-      <stop offset="0.36" stop-color="#aeaeae"/>
-      <stop offset="0.72" stop-color="#3c3c3c"/>
-      <stop offset="1" stop-color="#141414"/>
+    <linearGradient id="s-mandible-r" x1="1" y1="0.1" x2="0" y2="0.85">
+      <stop offset="0" stop-color="#ebebeb"/>
+      <stop offset="0.45" stop-color="#aeaeae"/>
+      <stop offset="0.82" stop-color="#6c6c6c"/>
+      <stop offset="1" stop-color="#464646"/>
     </linearGradient>
     <linearGradient id="s-elytra-l" x1="0" y1="0.1" x2="1" y2="0.6">
       <stop offset="0" stop-color="#f4f4f4"/>
@@ -635,31 +635,95 @@ function drawStagBeetle(): string {
   };
   beetle.push(drawAntenna(-1), drawAntenna(1));
 
-  // Symmetrically gleaming curved antler mandibles with crisp outer rim lights & bright serrated teeth!
+  // Sculpted heavy tapering stag-beetle antler mandibles where every tooth grows seamlessly out of the main horn.
   const drawMandible = (side: -1 | 1) => {
     const x = (dx: number) => 365 + side * dx;
     const gradId = side === -1 ? "s-mandible-l" : "s-mandible-r";
-    const teeth: string[] = [];
-    const toothCoords: [number, number, number][] = [
-      [84, 344, 28],
-      [98, 286, 36],
-      [94, 230, 26],
-      [76, 182, 24],
-      [54, 144, 30],
-    ];
-    for (const [dx, y, len] of toothCoords) {
-      teeth.push(`
-        <path d="M ${f(x(dx))} ${f(y - 11)} L ${f(x(dx - len))} ${f(y + 2)} L ${f(x(dx + 4))} ${f(y + 14)} Z" fill="#d0d0d0" stroke="#0a0a0a" stroke-width="2.2"/>
-        <line x1="${f(x(dx - 2))}" y1="${f(y - 7)}" x2="${f(x(dx - len + 1))}" y2="${f(y + 1)}" stroke="#ffffff" stroke-width="3"/>
-      `);
-    }
+    const clipId = side === -1 ? "s-mand-clip-l" : "s-mand-clip-r";
+
+    // Unified heavy chitinous mandible contour: stout flared base tapering along a sweeping arch,
+    // with generously filleted integral teeth (bifurcated apical fork, upper denticle, major curved
+    // median antler tine, and basal molar) flowing organically out of the inner wall.
+    const bodyPath = [
+      `M ${f(x(26))} 432`,
+      // Heavy muscular base emerging solidly from the head socket
+      `C ${f(x(134))} 420, ${f(x(204))} 348, ${f(x(200))} 246`,
+      // Sweeping outer antler arch tapering gracefully to the forked apex
+      `C ${f(x(196))} 154, ${f(x(140))} 82, ${f(x(46))} 52`,
+      // Upper apical fork tine
+      `C ${f(x(34))} 48, ${f(x(30))} 56, ${f(x(44))} 66`,
+      `C ${f(x(78))} 86, ${f(x(104))} 98, ${f(x(112))} 108`,
+      // Smooth concave fillet into sub-apical inner fork tine
+      `C ${f(x(90))} 110, ${f(x(66))} 116, ${f(x(46))} 128`,
+      `C ${f(x(66))} 136, ${f(x(96))} 138, ${f(x(126))} 144`,
+      // Concave bay into small upper serration denticle
+      `C ${f(x(136))} 158, ${f(x(140))} 172, ${f(x(138))} 182`,
+      `C ${f(x(126))} 184, ${f(x(116))} 188, ${f(x(108))} 194`,
+      `C ${f(x(120))} 200, ${f(x(132))} 204, ${f(x(136))} 214`,
+      // Broad muscular root fillet into the signature major curved median antler tooth
+      `C ${f(x(132))} 226, ${f(x(118))} 236, ${f(x(98))} 242`,
+      `C ${f(x(78))} 246, ${f(x(60))} 246, ${f(x(48))} 242`,
+      `C ${f(x(64))} 262, ${f(x(92))} 274, ${f(x(126))} 282`,
+      // Thick lower shaft with small basal molar & smooth condyle fillet
+      `C ${f(x(122))} 298, ${f(x(114))} 314, ${f(x(104))} 326`,
+      `C ${f(x(92))} 330, ${f(x(84))} 334, ${f(x(78))} 340`,
+      `C ${f(x(90))} 346, ${f(x(98))} 350, ${f(x(96))} 358`,
+      `C ${f(x(84))} 374, ${f(x(64))} 386, ${f(x(40))} 392`,
+      `C ${f(x(38))} 406, ${f(x(32))} 418, ${f(x(20))} 424`,
+      "Z",
+    ].join(" ");
+
+    defs.push(`<clipPath id="${clipId}"><path d="${bodyPath}"/></clipPath>`);
+
+    // Continuous sculpted dorsal specular crest flowing unbroken along the main shaft AND forking
+    // organically into the apical tines and major median tooth so every tooth visibly grows from the horn!
+    const mainRidgePath = [
+      `M ${f(x(62))} 416`,
+      `C ${f(x(138))} 392, ${f(x(186))} 328, ${f(x(184))} 246`,
+      `C ${f(x(180))} 166, ${f(x(134))} 98, ${f(x(46))} 58`,
+      `C ${f(x(116))} 98, ${f(x(162))} 162, ${f(x(160))} 246`,
+      `C ${f(x(156))} 320, ${f(x(108))} 374, ${f(x(42))} 398`,
+      "Z",
+    ].join(" ");
+
+    // Soft outer rim shadow giving cylindrical 3D curvature along the far outer flank (never severing inner teeth!)
+    const outerRimShadow = [
+      `M ${f(x(102))} 432`,
+      `C ${f(x(162))} 404, ${f(x(204))} 338, ${f(x(200))} 246`,
+      `C ${f(x(196))} 162, ${f(x(148))} 96, ${f(x(70))} 58`,
+      `C ${f(x(136))} 98, ${f(x(186))} 166, ${f(x(188))} 246`,
+      `C ${f(x(190))} 332, ${f(x(146))} 392, ${f(x(78))} 422`,
+      "Z",
+    ].join(" ");
+
+    const hiOpacity = side === -1 ? 0.94 : 0.84;
+
     return `
-      <path d="M ${f(x(46))} 420 C ${f(x(124))} 386, ${f(x(174))} 314, ${f(x(170))} 228 C ${f(x(166))} 152, ${f(x(114))} 94, ${f(x(26))} 72 L ${f(x(46))} 104 C ${f(x(96))} 122, ${f(x(122))} 172, ${f(x(118))} 232 C ${f(x(114))} 294, ${f(x(86))} 344, ${f(x(28))} 382 Z" fill="url(#${gradId})" stroke="#080808" stroke-width="3.6"/>
-      <path d="M ${f(x(72))} 110 L ${f(x(14))} 120 L ${f(x(54))} 136 Z" fill="#ffffff" stroke="#080808" stroke-width="2.2"/>
-      <path d="M ${f(x(26))} 72 L ${f(x(54))} 96 L ${f(x(38))} 106 Z" fill="#ffffff" opacity="0.92"/>
-      ${teeth.join("")}
-      <path d="M ${f(x(64))} 402 C ${f(x(132))} 368, ${f(x(158))} 302, ${f(x(154))} 228 C ${f(x(150))} 158, ${f(x(106))} 108, ${f(x(38))} 82" stroke="#ffffff" stroke-width="${side === -1 ? 7.2 : 6}" fill="none" stroke-linecap="round"/>
-      <path d="M ${f(x(52))} 384 C ${f(x(100))} 348, ${f(x(132))} 290, ${f(x(130))} 228 C ${f(x(128))} 174, ${f(x(98))} 130, ${f(x(52))} 106" stroke="#101010" stroke-width="6.5" fill="none" stroke-linecap="round" opacity="0.88"/>
+      <!-- Muscular mandibular condyle socket anchoring deeply into the head -->
+      <path d="M ${f(x(18))} 438 C ${f(x(72))} 424, ${f(x(120))} 404, ${f(x(142))} 374 L ${f(x(108))} 434 Z" fill="#181818"/>
+      <!-- Main unified heavy tapering antler mandible with integral curved inner teeth -->
+      <path d="${bodyPath}" fill="url(#${gradId})" stroke="#060606" stroke-width="3.6" stroke-linejoin="round"/>
+      <g clip-path="url(#${clipId})">
+        <!-- Cylindrical dark bevel along outer rim only (keeps tooth roots completely solid & connected!) -->
+        <path d="${outerRimShadow}" fill="#1a1a1a" opacity="0.62"/>
+        <!-- Gentle recessed shadow pockets ONLY inside the concave bays between teeth, never crossing a root -->
+        <path d="M ${f(x(146))} 144 C ${f(x(150))} 162, ${f(x(150))} 180, ${f(x(144))} 196 C ${f(x(134))} 186, ${f(x(134))} 160, ${f(x(130))} 144 Z" fill="#222222" opacity="0.58"/>
+        <path d="M ${f(x(142))} 282 C ${f(x(134))} 304, ${f(x(122))} 324, ${f(x(106))} 340 C ${f(x(100))} 324, ${f(x(112))} 300, ${f(x(122))} 280 Z" fill="#222222" opacity="0.56"/>
+        <!-- Sculpted underside bevel shadow hugging only the lower face of each integral tooth -->
+        <path d="M ${f(x(144))} 266 C ${f(x(110))} 268, ${f(x(78))} 262, ${f(x(50))} 246 L ${f(x(66))} 272 L ${f(x(134))} 288 Z" fill="#1e1e1e" opacity="0.72"/>
+        <path d="M ${f(x(134))} 132 C ${f(x(102))} 134, ${f(x(72))} 134, ${f(x(48))} 128 L ${f(x(68))} 142 L ${f(x(130))} 148 Z" fill="#1e1e1e" opacity="0.68"/>
+        <!-- Gleaming dorsal ridge & integral tooth branches composited as one unified layer (zero overlap seams!) -->
+        <g opacity="${hiOpacity}">
+          <path d="${mainRidgePath}" fill="#ffffff"/>
+          <path d="M ${f(x(166))} 218 C ${f(x(138))} 232, ${f(x(96))} 248, ${f(x(50))} 243 C ${f(x(84))} 258, ${f(x(126))} 264, ${f(x(164))} 258 Z" fill="#ffffff"/>
+          <path d="M ${f(x(148))} 104 C ${f(x(112))} 112, ${f(x(76))} 118, ${f(x(48))} 128 C ${f(x(80))} 128, ${f(x(114))} 126, ${f(x(148))} 128 Z" fill="#ffffff"/>
+          <path d="M ${f(x(158))} 176 C ${f(x(136))} 184, ${f(x(120))} 188, ${f(x(110))} 194 C ${f(x(124))} 198, ${f(x(138))} 198, ${f(x(156))} 198 Z" fill="#f0f0f0"/>
+          <path d="M ${f(x(128))} 320 C ${f(x(108))} 328, ${f(x(90))} 334, ${f(x(80))} 340 C ${f(x(94))} 344, ${f(x(108))} 344, ${f(x(122))} 342 Z" fill="#eaeaea"/>
+        </g>
+        <!-- Fine sculptural chitin groove near the muscular jaw base -->
+        <path d="M ${f(x(66))} 414 C ${f(x(96))} 398, ${f(x(124))} 374, ${f(x(144))} 344" stroke="#2c2c2c" stroke-width="3" fill="none" stroke-linecap="round" opacity="0.55"/>
+      </g>
+      <path d="${bodyPath}" fill="none" stroke="#060606" stroke-width="3.2" stroke-linejoin="round"/>
     `;
   };
   beetle.push(drawMandible(-1), drawMandible(1));
@@ -980,220 +1044,397 @@ function drawSeaSerpent(): string {
 }
 
 /* ========================================================================== */
-/*  5. MOTH (960 x 540) — High-contrast symmetric Swallowtail Silk Moth       */
+/*  5. MOTH (960 x 540) — Noble Saturniid Night Moth (original dorsal plate)  */
 /* ========================================================================== */
 
 function drawMoth(): string {
   const W = 960;
   const H = 540;
-  const cx = W / 2; // 480 (x = 0.50)
-  const rnd = createRandom("creature-moth-v3");
+  const cx = W / 2; // 480
+  const rnd = createRandom("creature-moth-v7");
   const defs: string[] = [];
 
+  // Noble saturniid forewing: gracefully arched costa, slightly falcate rounded apex, gently scalloped outer termen.
+  const fwPath = [
+    "M 454 150",
+    "C 366 86, 226 42, 92 34",
+    "C 52 32, 30 48, 34 78",
+    "C 38 102, 50 122, 56 144",
+    "C 62 164, 58 184, 72 204",
+    "C 84 222, 86 244, 106 264",
+    "C 126 284, 146 300, 182 310",
+    "C 232 324, 308 322, 376 302",
+    "C 416 290, 444 268, 456 244",
+    "Z",
+  ].join(" ");
+
+  // Broad full rounded hindwing nestled organically under the forewing with soft scalloped trailing lobes.
+  const hwPath = [
+    "M 454 242",
+    "C 356 244, 212 264, 142 308",
+    "C 110 328, 102 362, 118 396",
+    "C 132 426, 158 438, 178 458",
+    "C 198 476, 226 482, 252 496",
+    "C 278 510, 308 504, 336 512",
+    "C 364 518, 392 496, 412 464",
+    "C 434 428, 448 386, 458 332",
+    "Z",
+  ].join(" ");
+
   defs.push(`
-    <radialGradient id="m-fw-grad" cx="0.68" cy="0.46" r="0.82">
-      <stop offset="0" stop-color="#ffffff"/>
-      <stop offset="0.34" stop-color="#bcbcbc"/>
-      <stop offset="0.68" stop-color="#4e4e4e"/>
-      <stop offset="1" stop-color="#141414"/>
-    </radialGradient>
-    <radialGradient id="m-hw-grad" cx="0.74" cy="0.34" r="0.8">
+    <radialGradient id="m-fw-grad" cx="0.52" cy="0.46" r="0.88">
       <stop offset="0" stop-color="#f2f2f2"/>
-      <stop offset="0.38" stop-color="#a2a2a2"/>
-      <stop offset="0.76" stop-color="#424242"/>
-      <stop offset="1" stop-color="#121212"/>
+      <stop offset="0.34" stop-color="#d4d4d4"/>
+      <stop offset="0.68" stop-color="#8c8c8c"/>
+      <stop offset="1" stop-color="#2c2c2c"/>
     </radialGradient>
-    <radialGradient id="m-ocellus-glow" cx="0.5" cy="0.5" r="0.5">
-      <stop offset="0" stop-color="#030303"/>
-      <stop offset="0.34" stop-color="#060606"/>
-      <stop offset="0.4" stop-color="#ffffff"/>
-      <stop offset="0.64" stop-color="#dcdcdc"/>
-      <stop offset="0.74" stop-color="#0e0e0e"/>
-      <stop offset="0.88" stop-color="#f2f2f2"/>
-      <stop offset="1" stop-color="#121212"/>
+    <radialGradient id="m-hw-grad" cx="0.56" cy="0.38" r="0.84">
+      <stop offset="0" stop-color="#eaeaea"/>
+      <stop offset="0.38" stop-color="#c4c4c4"/>
+      <stop offset="0.72" stop-color="#787878"/>
+      <stop offset="1" stop-color="#262626"/>
     </radialGradient>
-    <linearGradient id="m-body-grad" x1="0" y1="0" x2="1" y2="0">
-      <stop offset="0" stop-color="#1c1c1c"/>
-      <stop offset="0.28" stop-color="#c4c4c4"/>
-      <stop offset="0.5" stop-color="#ffffff"/>
-      <stop offset="0.72" stop-color="#c4c4c4"/>
-      <stop offset="1" stop-color="#1c1c1c"/>
+    <radialGradient id="m-aura" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0" stop-color="#888888" stop-opacity="0.62"/>
+      <stop offset="0.5" stop-color="#585858" stop-opacity="0.42"/>
+      <stop offset="0.74" stop-color="#3a3a3a" stop-opacity="0.26"/>
+      <stop offset="0.89" stop-color="#222222" stop-opacity="0.14"/>
+      <stop offset="1" stop-color="#000000" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="m-thorax" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#0e0e0e"/>
+      <stop offset="0.22" stop-color="#a8a8a8"/>
+      <stop offset="0.42" stop-color="#202020"/>
+      <stop offset="0.5" stop-color="#0c0c0c"/>
+      <stop offset="0.58" stop-color="#202020"/>
+      <stop offset="0.78" stop-color="#a8a8a8"/>
+      <stop offset="1" stop-color="#0e0e0e"/>
     </linearGradient>
-    <filter id="m-powder" x="-15%" y="-15%" width="130%" height="130%">
-      <feGaussianBlur stdDeviation="5"/>
+    <radialGradient id="m-pupil-matte" cx="0.46" cy="0.46" r="0.54">
+      <stop offset="0" stop-color="#1d1d1d"/>
+      <stop offset="0.62" stop-color="#0b0b0b"/>
+      <stop offset="1" stop-color="#040404"/>
+    </radialGradient>
+    <filter id="m-soft-xl" x="-28%" y="-28%" width="156%" height="156%">
+      <feGaussianBlur stdDeviation="18"/>
     </filter>
-    <filter id="m-fringe" x="-12%" y="-12%" width="124%" height="124%">
-      <feGaussianBlur stdDeviation="2.4"/>
+    <filter id="m-soft-lg" x="-22%" y="-22%" width="144%" height="144%">
+      <feGaussianBlur stdDeviation="10"/>
     </filter>
-    <clipPath id="m-fw-clip">
-      <path d="M 454 152 C 360 88, 210 42, 74 38 C 42 37, 32 64, 54 108 C 78 156, 108 214, 146 274 C 176 318, 256 324, 348 308 C 402 298, 444 274, 456 244 Z"/>
-    </clipPath>
-    <clipPath id="m-hw-clip">
-      <path d="M 454 248 C 362 246, 232 262, 164 308 C 126 334, 132 396, 184 436 C 230 470, 274 478, 304 512 C 320 530, 346 524, 348 492 C 350 456, 368 432, 412 414 C 442 402, 458 370, 460 326 Z"/>
-    </clipPath>
+    <filter id="m-powder" x="-16%" y="-16%" width="132%" height="132%">
+      <feGaussianBlur stdDeviation="4.4"/>
+    </filter>
+    <filter id="m-feather" x="-12%" y="-12%" width="124%" height="124%">
+      <feGaussianBlur stdDeviation="2.1"/>
+    </filter>
+    <clipPath id="m-fw-clip"><path d="${fwPath}"/></clipPath>
+    <clipPath id="m-hw-clip"><path d="${hwPath}"/></clipPath>
   `);
+
+  // Noble saturniid concentric ocellus: graceful near-circular rings with finely powdered feathery edges
+  // and a pure velvety matte charcoal pupil (ZERO highlight dots, ZERO cartoon wobble!).
+  const drawNaturalOcellus = (ox: number, oy: number, rx: number, ry: number, rotDeg: number, seedTag: string): string => {
+    const oRnd = createRandom(seedTag);
+    const pieces: string[] = [];
+    const featheredRing = (rX: number, rY: number, jitter: number, pts = 56): string => {
+      const coords: [number, number][] = [];
+      for (let i = 0; i < pts; i++) {
+        const a = (i / pts) * Math.PI * 2;
+        const n =
+          1 +
+          (oRnd.next() - 0.5) * jitter +
+          Math.sin(a * 4 + 0.4) * (jitter * 0.22) +
+          Math.cos(a * 7 - 0.5) * (jitter * 0.16);
+        coords.push([ox + Math.cos(a) * rX * n, oy + Math.sin(a) * rY * n]);
+      }
+      let d = `M ${f(coords[0][0])} ${f(coords[0][1])}`;
+      for (let i = 0; i < pts; i++) {
+        const p1 = coords[i];
+        const p2 = coords[(i + 1) % pts];
+        const mx = (p1[0] + p2[0]) * 0.5;
+        const my = (p1[1] + p2[1]) * 0.5;
+        d += ` Q ${f(p1[0])} ${f(p1[1])} ${f(mx)} ${f(my)}`;
+      }
+      return `${d} Z`;
+    };
+
+    // Broad luminous powdery outer halo separating the eye spot decisively from surrounding wing bands
+    pieces.push(`<path d="${featheredRing(rx * 1.24, ry * 1.24, 0.05)}" fill="#ffffff" opacity="0.72" filter="url(#m-soft-lg)"/>`);
+    // Bold deep-velvet outer charcoal ring with soft feathery edge
+    pieces.push(`<path d="${featheredRing(rx * 1.02, ry * 1.02, 0.06)}" fill="#040404" opacity="0.96" filter="url(#m-powder)"/>`);
+    pieces.push(`<path d="${featheredRing(rx * 0.97, ry * 0.97, 0.07)}" fill="#060606" opacity="0.98" filter="url(#m-feather)"/>`);
+    // Broad luminous powdery-white middle concentric band
+    pieces.push(`<path d="${featheredRing(rx * 0.78, ry * 0.78, 0.06)}" fill="#fafafa" opacity="0.98" filter="url(#m-feather)"/>`);
+    // Crisp dark velvety inner charcoal ring
+    pieces.push(`<path d="${featheredRing(rx * 0.55, ry * 0.55, 0.06)}" fill="#070707" opacity="0.98" filter="url(#m-feather)"/>`);
+    // Soft powdery silver-cream inner crescent ring (wider on upper-left arc like natural saturniid scales)
+    pieces.push(`<path d="${featheredRing(rx * 0.41, ry * 0.41, 0.07)}" fill="#e6e6e6" opacity="0.94" filter="url(#m-feather)"/>`);
+    // Deep matte velvety charcoal core (ZERO white highlight dot!)
+    pieces.push(`<path d="${featheredRing(rx * 0.28, ry * 0.28, 0.06)}" fill="url(#m-pupil-matte)" opacity="0.99" filter="url(#m-feather)"/>`);
+
+    // Fine powdery feathered scale dusting around every ring perimeter for silky moth-scale softness
+    const dustGroup: string[] = [];
+    const dustRings: [number, boolean][] = [
+      [1.0, true],
+      [0.8, false],
+      [0.57, true],
+      [0.42, false],
+      [0.29, true],
+    ];
+    for (const [rBase, isDark] of dustRings) {
+      const nDots = Math.round(44 + rBase * 32);
+      for (let i = 0; i < nDots; i++) {
+        const a = (i / nDots) * Math.PI * 2 + (oRnd.next() - 0.5) * 0.1;
+        const rad = rBase + (oRnd.next() - 0.5) * 0.065;
+        const px = ox + Math.cos(a) * rx * rad;
+        const py = oy + Math.sin(a) * ry * rad;
+        const deg = (a * 180) / Math.PI + (oRnd.next() - 0.5) * 16;
+        const tone = isDark ? 0.03 + oRnd.next() * 0.16 : 0.82 + oRnd.next() * 0.18;
+        dustGroup.push(
+          `<ellipse cx="${f(px)}" cy="${f(py)}" rx="${f(3.0 + oRnd.next() * 2.6)}" ry="${f(1.2 + oRnd.next() * 0.9)}" fill="${gray(tone)}" opacity="${f(0.45 + oRnd.next() * 0.35)}" transform="rotate(${f(deg)} ${f(px)} ${f(py)})"/>`,
+        );
+      }
+    }
+    pieces.push(`<g filter="url(#m-feather)">${dustGroup.join("")}</g>`);
+    return `<g transform="rotate(${f(rotDeg)} ${f(ox)} ${f(oy)})">${pieces.join("")}</g>`;
+  };
 
   const half: string[] = [];
 
-  // 1. Lush Broad Feathered Pectinate Antenna.
-  const antBarbs: string[] = [];
-  const a0: [number, number] = [466, 102];
-  const a1: [number, number] = [434, 50];
-  const a2: [number, number] = [376, 18];
-  const a3: [number, number] = [312, 22];
-  for (let i = 1; i <= 32; i++) {
-    const t = i / 33;
+  // 1. Broad Feathery Bipectinate Antenna — emerges cleanly from left side of head, sweeping outward with ZERO centerline crossing!
+  const antLayers: string[] = [];
+  const a0: [number, number] = [466, 114];
+  const a1: [number, number] = [434, 72];
+  const a2: [number, number] = [382, 42];
+  const a3: [number, number] = [322, 34];
+  antLayers.push(`
+    <path d="M 464 118 C 424 104, 362 72, 318 36 C 358 18, 420 28, 466 100 Z" fill="#828282" opacity="0.62" filter="url(#m-soft-lg)"/>
+    <path d="M 464 112 C 424 94, 368 64, 326 36 C 362 24, 420 36, 464 98 Z" fill="#f4f4f4" opacity="0.88" filter="url(#m-powder)"/>
+  `);
+  for (let i = 2; i <= 42; i++) {
+    const t = i / 43;
     const pt = cubicPoint(a0, a1, a2, a3, t);
     const nx = -pt.ty;
     const ny = pt.tx;
-    const barbLen = 40 * Math.sin(t * Math.PI * 0.94 + 0.06);
-    const lit = clamp(0.72 + Math.sin(t * Math.PI) * 0.28, 0.54, 1.0);
-    antBarbs.push(`<line x1="${f(pt.x)}" y1="${f(pt.y)}" x2="${f(pt.x + nx * barbLen * 1.1 - pt.tx * 7)}" y2="${f(pt.y + ny * barbLen * 1.1 - pt.ty * 7)}" stroke="${gray(lit)}" stroke-width="2.1" stroke-linecap="round"/>`);
-    antBarbs.push(`<line x1="${f(pt.x)}" y1="${f(pt.y)}" x2="${f(pt.x - nx * barbLen * 0.85 - pt.tx * 6)}" y2="${f(pt.y - ny * barbLen * 0.85 - pt.ty * 6)}" stroke="${gray(lit * 0.74)}" stroke-width="1.6" stroke-linecap="round"/>`);
+    const env = Math.sin(Math.pow(t, 0.7) * Math.PI * 0.94 + 0.05);
+    const outerLen = 44 * env;
+    const innerLen = Math.min(32 * env, Math.max(4, 474 - pt.x));
+    const lit = clamp(0.8 + env * 0.18 + (rnd.next() - 0.5) * 0.06, 0.58, 0.99);
+    const ox = Math.min(474, pt.x + nx * outerLen - pt.tx * 10);
+    const oy = pt.y + ny * outerLen - pt.ty * 10;
+    const ix = Math.min(475, pt.x - nx * innerLen - pt.tx * 7);
+    const iy = pt.y - ny * innerLen - pt.ty * 7;
+    antLayers.push(
+      `<path d="M ${f(pt.x)} ${f(pt.y)} Q ${f((pt.x + ox) * 0.5)} ${f((pt.y + oy) * 0.5 - 2)} ${f(ox)} ${f(oy)}" stroke="${gray(lit)}" stroke-width="2.1" fill="none" opacity="0.88" stroke-linecap="round"/>`,
+      `<path d="M ${f(pt.x)} ${f(pt.y)} Q ${f((pt.x + ix) * 0.5)} ${f((pt.y + iy) * 0.5 + 2)} ${f(ix)} ${f(iy)}" stroke="${gray(lit * 0.86)}" stroke-width="1.7" fill="none" opacity="0.8" stroke-linecap="round"/>`,
+    );
   }
-  half.push(`
-    <path d="M 464 102 C 420 68, 360 36, 312 22 C 362 4, 424 24, 468 92 Z" fill="#525252" opacity="0.58" filter="url(#m-fringe)"/>
-    ${antBarbs.join("")}
-    <path d="M ${f(a0[0])} ${f(a0[1])} C ${f(a1[0])} ${f(a1[1])}, ${f(a2[0])} ${f(a2[1])}, ${f(a3[0])} ${f(a3[1])}" stroke="#ffffff" stroke-width="3.6" fill="none" stroke-linecap="round"/>
-  `);
+  antLayers.push(
+    `<path d="M ${f(a0[0])} ${f(a0[1])} C ${f(a1[0])} ${f(a1[1])}, ${f(a2[0])} ${f(a2[1])}, ${f(a3[0])} ${f(a3[1])}" stroke="#101010" stroke-width="4.2" fill="none" stroke-linecap="round" opacity="0.88"/>`,
+    `<path d="M ${f(a0[0])} ${f(a0[1])} C ${f(a1[0])} ${f(a1[1])}, ${f(a2[0])} ${f(a2[1])}, ${f(a3[0])} ${f(a3[1])}" stroke="#f6f6f6" stroke-width="1.8" fill="none" stroke-linecap="round" opacity="0.9"/>`,
+  );
+  half.push(`<g>${antLayers.join("")}</g>`);
 
-  // 2. Hindwing (left) with high-contrast dark velvet bands + bright powdery panels + bold eyespot at (298, 346) = (0.310, 0.641).
-  const hwPath =
-    "M 454 248 C 362 246, 232 262, 164 308 C 126 334, 132 396, 184 436 C 230 470, 274 478, 304 512 C 320 530, 346 524, 348 492 C 350 456, 368 432, 412 414 C 442 402, 458 370, 460 326 Z";
+  // 2. Hindwing (left): rich high-contrast velvety bands, bright median & scalloped submarginal ribbons, feathery ocellus at (296, 358).
   const hwDecor: string[] = [];
   hwDecor.push(`
-    <!-- Deep velvety inner shadow band -->
-    <path d="M 452 256 C 344 268, 212 300, 154 368 C 184 432, 256 468, 344 470 C 390 436, 434 400, 458 346 Z" fill="#0b0b0b" opacity="0.86" filter="url(#m-powder)"/>
-    <!-- Luminous pale powdery mid-wing arch -->
-    <path d="M 436 286 C 348 298, 252 330, 194 380 C 222 422, 280 442, 340 434 C 384 408, 422 380, 448 336 Z" fill="#f0f0f0" opacity="0.88" filter="url(#m-powder)"/>
-    <!-- Scalloped lace submarginal border -->
-    <path d="M 148 340 Q 170 362 158 386 Q 186 398 184 422 Q 218 428 228 450 Q 262 452 280 478 Q 308 476 322 508" stroke="#ffffff" stroke-width="7.5" fill="none" stroke-linecap="round"/>
-    <path d="M 164 332 Q 184 352 174 378 Q 202 390 202 412 Q 234 418 244 438 Q 276 438 292 464" stroke="#080808" stroke-width="8.5" fill="none" stroke-linecap="round"/>
-  `);
-  const hwTargets: [number, number][] = [
-    [154, 326], [148, 368], [174, 412], [216, 448], [268, 470], [322, 510], [358, 444], [408, 408],
-  ];
-  for (const [tx, ty] of hwTargets) {
-    hwDecor.push(`
-      <path d="M 446 286 Q ${f((446 + tx) * 0.52)} ${f((286 + ty) * 0.48)} ${f(tx)} ${f(ty)}" stroke="#090909" stroke-width="4.4" fill="none" opacity="0.9"/>
-      <path d="M 446 286 Q ${f((446 + tx) * 0.52)} ${f((286 + ty) * 0.48)} ${f(tx)} ${f(ty)}" stroke="#ececec" stroke-width="1.6" fill="none" opacity="0.78"/>
-    `);
-  }
-  for (let i = 0; i < 110; i++) {
-    const sx = 156 + rnd.next() * 290;
-    const sy = 262 + rnd.next() * 224;
-    const lit = 0.24 + rnd.next() * 0.72;
-    hwDecor.push(`<ellipse cx="${f(sx)}" cy="${f(sy)}" rx="5.5" ry="2.2" fill="${gray(lit)}" opacity="0.44" transform="rotate(-24 ${f(sx)} ${f(sy)})"/>`);
-  }
-  // Bold high-contrast Hindwing Eyespot at (298, 346) = (0.310, 0.641) — pops unmistakably even at coarse blocks!
-  const hx = 298;
-  const hy = 346;
-  hwDecor.push(`
-    <circle cx="${hx}" cy="${hy}" r="66" fill="#050505" opacity="0.88" filter="url(#m-powder)"/>
-    <circle cx="${hx}" cy="${hy}" r="59" fill="#080808"/>
-    <circle cx="${hx}" cy="${hy}" r="51" fill="#ffffff"/>
-    <circle cx="${hx}" cy="${hy}" r="36" fill="#101010"/>
-    <circle cx="${hx}" cy="${hy}" r="27" fill="#f4f4f4"/>
-    <circle cx="${hx}" cy="${hy}" r="18" fill="#030303"/>
-    <path d="M ${hx - 11} ${hy - 7} A 13 13 0 0 1 ${hx + 9} ${hy - 9}" stroke="#ffffff" stroke-width="5.2" fill="none" stroke-linecap="round"/>
-    <circle cx="${hx + 6}" cy="${hy + 7}" r="3.6" fill="#e8e8e8"/>
-  `);
-  half.push(`
-    <!-- Soft hazy feathered aura matching the delicate dot fade-out into darkness -->
-    <path d="${hwPath}" fill="#7c7c7c" opacity="0.52" filter="url(#m-powder)"/>
-    <path d="${hwPath}" fill="url(#m-hw-grad)"/>
-    <g clip-path="url(#m-hw-clip)">${hwDecor.join("")}</g>
+    <!-- Deep velvety dark shadow along inner abdominal margin -->
+    <path d="M 458 242 C 398 246, 340 264, 310 302 C 340 356, 388 396, 452 374 Z" fill="#060606" opacity="0.84" filter="url(#m-soft-lg)"/>
+    <!-- Luminous silvery-white median wing panel -->
+    <path d="M 422 272 C 330 280, 206 306, 152 368 C 188 430, 274 468, 366 456 C 408 428, 438 376, 448 318 Z" fill="#fafafa" opacity="0.92" filter="url(#m-soft-lg)"/>
+    <!-- Inner wavy dark charcoal marbling ribbon curving cleanly around the ocellus -->
+    <path d="M 156 312 Q 186 334 176 364 Q 208 380 208 408 Q 242 420 258 442 Q 294 444 324 462 Q 360 450 394 426" stroke="#0d0d0d" stroke-width="20" fill="none" stroke-linecap="round" opacity="0.82" filter="url(#m-powder)"/>
+    <!-- Bold deep-black undulating wavy post-median band -->
+    <path d="M 134 330 Q 162 350 152 380 Q 184 394 184 420 Q 218 434 232 456 Q 268 458 294 478 Q 330 470 362 484 Q 396 460 422 420" stroke="#040404" stroke-width="28" fill="none" stroke-linecap="round" opacity="0.96" filter="url(#m-powder)"/>
+    <!-- Bright luminous scalloped submarginal lace ribbon (prints as lush bright periwinkle border!) -->
+    <path d="M 120 348 Q 148 368 140 396 Q 172 410 174 436 Q 210 448 226 470 Q 264 472 290 492 Q 326 486 358 498 Q 392 476 416 438" stroke="#ffffff" stroke-width="24" fill="none" stroke-linecap="round" opacity="0.98" filter="url(#m-feather)"/>
+    <!-- Deep velvety dark outer scalloped trim -->
+    <path d="M 110 368 Q 134 392 132 418 Q 164 438 178 460 Q 214 474 242 494 Q 280 502 318 510 Q 356 518 394 478" stroke="#080808" stroke-width="14" fill="none" stroke-linecap="round" opacity="0.84" filter="url(#m-powder)"/>
+    <!-- Soft luminous pale scalloped outer marginal fringe -->
+    <path d="${hwPath}" fill="none" stroke="#f2f2f2" stroke-width="9" opacity="0.84" filter="url(#m-feather)"/>
   `);
 
-  // 3. Forewing (left) with luminous costal rib, velvety dark fascia & bold eyespot at (230, 157) = (0.240, 0.291).
-  const fwPath =
-    "M 454 152 C 360 88, 210 42, 74 38 C 42 37, 32 64, 54 108 C 78 156, 108 214, 146 274 C 176 318, 256 324, 348 308 C 402 298, 444 274, 456 244 Z";
-  const fwDecor: string[] = [];
-  fwDecor.push(`
-    <path d="M 454 152 C 360 92, 214 50, 70 44" stroke="#ffffff" stroke-width="16" fill="none" stroke-linecap="round"/>
-    <path d="M 452 168 C 360 110, 224 70, 92 66" stroke="#080808" stroke-width="12" fill="none" filter="url(#m-fringe)"/>
-    <!-- Deep velvety dark discal valley -->
-    <path d="M 442 182 C 352 142, 218 112, 112 146 C 120 214, 158 266, 216 296 C 298 298, 386 268, 448 232 Z" fill="#0b0b0b" opacity="0.86" filter="url(#m-powder)"/>
-    <!-- Luminous bright powdery clouds (pops dramatically in 2-tone Bayer dots!) -->
-    <path d="M 56 54 C 122 60, 176 84, 208 116 C 154 130, 102 132, 70 114 Z" fill="#ffffff" opacity="0.96" filter="url(#m-fringe)"/>
-    <path d="M 434 214 C 368 262, 294 292, 214 288 C 254 252, 328 224, 414 202 Z" fill="#f0f0f0" opacity="0.82" filter="url(#m-powder)"/>
-    <!-- Double scalloped outer lace border -->
-    <path d="M 66 98 Q 92 124 84 152 Q 112 174 108 202 Q 138 224 138 252 Q 172 276 208 296" stroke="#ffffff" stroke-width="8" fill="none" stroke-linecap="round"/>
-    <path d="M 86 92 Q 108 118 102 146 Q 128 168 126 196 Q 154 218 156 246 Q 186 266 222 284" stroke="#080808" stroke-width="8.5" fill="none" stroke-linecap="round"/>
-  `);
-  const fwTargets: [number, number][] = [
-    [66, 66], [74, 114], [94, 164], [122, 214], [156, 266], [218, 298], [298, 298], [382, 276],
+  const hwVeins: [number, number][] = [
+    [132, 326], [122, 370], [146, 418], [188, 460], [238, 490], [296, 504], [352, 508], [396, 474], [428, 422],
   ];
-  for (const [tx, ty] of fwTargets) {
-    fwDecor.push(`
-      <path d="M 444 196 C ${f(365 + (tx - 365) * 0.35)} ${f(168 + (ty - 168) * 0.25)}, ${f(240 + (tx - 240) * 0.6)} ${f(162 + (ty - 162) * 0.65)}, ${f(tx)} ${f(ty)}" stroke="#090909" stroke-width="5.2" fill="none" opacity="0.9"/>
-      <path d="M 444 196 C ${f(365 + (tx - 365) * 0.35)} ${f(168 + (ty - 168) * 0.25)}, ${f(240 + (tx - 240) * 0.6)} ${f(162 + (ty - 162) * 0.65)}, ${f(tx)} ${f(ty)}" stroke="#ececec" stroke-width="1.8" fill="none" opacity="0.82"/>
+  for (const [tx, ty] of hwVeins) {
+    const mx = 442 + (tx - 442) * 0.46 + (rnd.next() - 0.5) * 10;
+    const my = 290 + (ty - 290) * 0.42 + (rnd.next() - 0.5) * 8;
+    const endX = 442 + (tx - 442) * 0.82;
+    const endY = 290 + (ty - 290) * 0.82;
+    hwDecor.push(`
+      <path d="M 442 290 Q ${f(mx)} ${f(my)} ${f(endX)} ${f(endY)}" stroke="#0a0a0a" stroke-width="4.2" fill="none" opacity="0.62" stroke-linecap="round" filter="url(#m-feather)"/>
     `);
   }
-  for (let i = 0; i < 150; i++) {
-    const sx = 68 + rnd.next() * 370;
-    const sy = 56 + rnd.next() * 246;
-    const lit = 0.24 + rnd.next() * 0.74;
-    fwDecor.push(`<ellipse cx="${f(sx)}" cy="${f(sy)}" rx="6" ry="2.2" fill="${gray(lit)}" opacity="0.46" transform="rotate(-14 ${f(sx)} ${f(sy)})"/>`);
+
+  // Fine short velvety scale strokes aligned smoothly along the curved hindwing flow
+  for (let i = 0; i < 480; i++) {
+    const u = rnd.next();
+    const ang = 2.02 + u * 1.18 + (rnd.next() - 0.5) * 0.1;
+    const dist = 42 + Math.pow(rnd.next(), 0.78) * 296;
+    const sx = 446 + Math.cos(ang) * dist;
+    const sy = 278 + Math.sin(ang) * dist * 0.78;
+    const len = 3.8 + rnd.next() * 4.8;
+    const ex = sx + Math.cos(ang) * len;
+    const ey = sy + Math.sin(ang) * len * 0.85;
+    const tone = 0.06 + rnd.next() * 0.92;
+    hwDecor.push(
+      `<line x1="${f(sx)}" y1="${f(sy)}" x2="${f(ex)}" y2="${f(ey)}" stroke="${gray(tone)}" stroke-width="${f(0.95 + rnd.next() * 0.85)}" opacity="${f(0.18 + rnd.next() * 0.26)}" stroke-linecap="round"/>`,
+    );
   }
-  // Prominent Forewing Eyespot at (230, 157) = (0.240, 0.291)
-  const fx = 230;
-  const fy = 157;
-  fwDecor.push(`
-    <circle cx="${fx}" cy="${fy}" r="76" fill="#040404" opacity="0.9" filter="url(#m-powder)"/>
-    <circle cx="${fx}" cy="${fy}" r="66" fill="#080808"/>
-    <circle cx="${fx}" cy="${fy}" r="58" fill="#ffffff"/>
-    <circle cx="${fx}" cy="${fy}" r="43" fill="#121212"/>
-    <circle cx="${fx}" cy="${fy}" r="34" fill="#f8f8f8"/>
-    <circle cx="${fx}" cy="${fy}" r="24" fill="#030303"/>
-    ${Array.from({ length: 20 }, (_, k) => {
-      const a = (k / 20) * Math.PI * 2;
-      return `<line x1="${f(fx + Math.cos(a) * 35)}" y1="${f(fy + Math.sin(a) * 35)}" x2="${f(fx + Math.cos(a) * 44)}" y2="${f(fy + Math.sin(a) * 44)}" stroke="#323232" stroke-width="1.8" opacity="0.72"/>`;
-    }).join("")}
-    <path d="M ${fx - 15} ${fy - 9} A 18 18 0 0 1 ${fx + 11} ${fy - 11}" stroke="#ffffff" stroke-width="5.6" fill="none" stroke-linecap="round"/>
-    <circle cx="${fx + 8}" cy="${fy + 10}" r="4.4" fill="#ececec"/>
-  `);
+
+  // Natural feathery concentric hindwing ocellus at (296, 358)
+  hwDecor.push(drawNaturalOcellus(296, 358, 60, 56, -8, "moth-hw-ocellus-v7"));
+
   half.push(`
-    <path d="${fwPath}" fill="#848484" opacity="0.54" filter="url(#m-powder)"/>
+    <path d="${hwPath}" fill="#7c7c7c" opacity="0.58" filter="url(#m-soft-xl)"/>
+    <path d="${hwPath}" fill="url(#m-hw-grad)"/>
+    <g clip-path="url(#m-hw-clip)">${hwDecor.join("")}</g>
+    <!-- Soft cast shadow under the forewing trailing edge for sculptural 3D wing overlap -->
+    <path d="M 454 248 C 388 286, 304 318, 162 316 C 142 310, 144 326, 170 334 C 298 338, 392 308, 456 266 Z" fill="#040404" opacity="0.78" filter="url(#m-powder)"/>
+  `);
+
+  // 3. Forewing (left): luminous bright discal field, dramatic wavy scalloped fascia, fine scale strokes, noble ocellus at (236, 170).
+  const fwDecor: string[] = [];
+  fwDecor.push(`
+    <!-- Deep velvety dark basal root shadow -->
+    <path d="M 454 146 C 394 124, 342 122, 314 154 C 328 214, 384 258, 450 246 Z" fill="#060606" opacity="0.82" filter="url(#m-soft-lg)"/>
+    <!-- Luminous silvery-white central discal wing field for rich tonal lift -->
+    <path d="M 422 174 C 344 130, 238 92, 144 110 C 136 188, 178 266, 276 290 C 350 288, 414 254, 446 218 Z" fill="#fafafa" opacity="0.9" filter="url(#m-soft-lg)"/>
+    <!-- Gleaming costal leading ridge + deep velvety subcostal band -->
+    <path d="M 452 146 C 354 84, 214 40, 74 30" stroke="#ffffff" stroke-width="22" fill="none" stroke-linecap="round" opacity="0.95" filter="url(#m-powder)"/>
+    <path d="M 446 168 C 348 110, 212 66, 86 56" stroke="#060606" stroke-width="20" fill="none" stroke-linecap="round" opacity="0.9" filter="url(#m-powder)"/>
+    <!-- Luminous powdery apical patch -->
+    <path d="M 44 42 C 118 46, 184 70, 222 108 C 170 136, 104 136, 56 108 Z" fill="#ffffff" opacity="0.96" filter="url(#m-soft-lg)"/>
+    <!-- Inner wavy dark charcoal discal ripple -->
+    <path d="M 140 60 Q 160 96 150 130 Q 174 160 168 194 Q 196 220 202 252 Q 238 266 276 282 Q 320 278 364 288" stroke="#0c0c0c" stroke-width="18" fill="none" stroke-linecap="round" opacity="0.76" filter="url(#m-powder)"/>
+    <!-- Bold deep-black velvety wavy post-median fascia -->
+    <path d="M 106 46 Q 130 86 116 118 Q 144 148 134 184 Q 162 212 162 246 Q 198 266 220 294 Q 268 290 310 304" stroke="#040404" stroke-width="30" fill="none" stroke-linecap="round" opacity="0.96" filter="url(#m-powder)"/>
+    <!-- Bright luminous scalloped submarginal lace ribbon (gives the dramatic light wing margin!) -->
+    <path d="M 74 56 Q 98 96 86 130 Q 116 160 108 196 Q 138 224 142 258 Q 178 278 206 306" stroke="#ffffff" stroke-width="24" fill="none" stroke-linecap="round" opacity="0.98" filter="url(#m-feather)"/>
+    <!-- Deep velvety dark scalloped outer trim -->
+    <path d="M 44 72 Q 68 108 62 144 Q 90 174 86 208 Q 116 234 122 266 Q 154 288 184 312" stroke="#080808" stroke-width="14" fill="none" stroke-linecap="round" opacity="0.84" filter="url(#m-powder)"/>
+    <!-- Luminous pale scalloped outer wing fringe -->
+    <path d="${fwPath}" fill="none" stroke="#f4f4f4" stroke-width="9" opacity="0.84" filter="url(#m-feather)"/>
+  `);
+
+  const fwVeins: [number, number][] = [
+    [44, 52], [44, 98], [56, 150], [72, 202], [100, 254], [148, 298], [214, 318], [300, 314], [382, 286],
+  ];
+  for (const [tx, ty] of fwVeins) {
+    const c1x = 446 + (tx - 446) * 0.34;
+    const c1y = 192 + (ty - 192) * 0.22;
+    const c2x = 446 + (tx - 446) * 0.64;
+    const c2y = 192 + (ty - 192) * 0.58;
+    const endX = 446 + (tx - 446) * 0.8;
+    const endY = 192 + (ty - 192) * 0.8;
+    fwDecor.push(`
+      <path d="M 446 192 C ${f(c1x)} ${f(c1y)}, ${f(c2x)} ${f(c2y)}, ${f(endX)} ${f(endY)}" stroke="#0a0a0a" stroke-width="4.2" fill="none" opacity="0.62" stroke-linecap="round" filter="url(#m-feather)"/>
+    `);
+  }
+
+  // Fine short velvety scale strokes aligned along curved forewing venation (zero scratchy dashes!)
+  for (let i = 0; i < 580; i++) {
+    const ang = 2.68 + rnd.next() * 1.04;
+    const dist = 36 + Math.pow(rnd.next(), 0.76) * 402;
+    const sx = 452 + Math.cos(ang) * dist;
+    const sy = 202 + Math.sin(ang) * dist * 0.62;
+    const len = 3.8 + rnd.next() * 5.0;
+    const ex = sx + Math.cos(ang) * len;
+    const ey = sy + Math.sin(ang) * len * 0.66;
+    const tone = 0.06 + rnd.next() * 0.92;
+    fwDecor.push(
+      `<line x1="${f(sx)}" y1="${f(sy)}" x2="${f(ex)}" y2="${f(ey)}" stroke="${gray(tone)}" stroke-width="${f(0.95 + rnd.next() * 0.85)}" opacity="${f(0.18 + rnd.next() * 0.26)}" stroke-linecap="round"/>`,
+    );
+  }
+
+  // Noble feathery concentric forewing ocellus at (236, 170)
+  fwDecor.push(drawNaturalOcellus(236, 170, 68, 64, 10, "moth-fw-ocellus-v7"));
+
+  half.push(`
+    <path d="${fwPath}" fill="#888888" opacity="0.62" filter="url(#m-soft-xl)"/>
     <path d="${fwPath}" fill="url(#m-fw-grad)"/>
     <g clip-path="url(#m-fw-clip)">${fwDecor.join("")}</g>
   `);
 
-  // Central Fuzzy Thorax, Collar & Segmented Abdomen.
+  // 4. Small Dark Head, Thick Plush Furry Thorax, and Full Tapering Furry Segmented Abdomen.
   const body: string[] = [];
-  body.push(`<ellipse cx="${cx}" cy="295" rx="48" ry="158" fill="#070707" opacity="0.8" filter="url(#m-powder)"/>`);
-  for (let s = 0; s < 8; s++) {
+  body.push(`<ellipse cx="${cx}" cy="276" rx="64" ry="182" fill="#040404" opacity="0.82" filter="url(#m-soft-lg)"/>`);
+
+  // Full tapering plush furry abdomen with velvety chevron segments
+  const segCount = 9;
+  for (let s = 0; s < segCount; s++) {
+    const u = s / (segCount - 1);
     const sy = 250 + s * 25;
-    const rw = 35 - s * 3.0;
-    const tone = s % 2 === 0 ? 0.92 : 0.3;
+    const rw = 44 * Math.pow(1 - u * 0.68, 0.86);
+    const rh = 17.5 - u * 3.0;
+    const lightBand = s % 2 === 1;
     body.push(`
-      <ellipse cx="${cx}" cy="${sy}" rx="${f(rw)}" ry="15" fill="#0a0a0a"/>
-      <ellipse cx="${cx}" cy="${sy}" rx="${f(rw - 2)}" ry="12" fill="${gray(tone)}"/>
-      <path d="M ${f(cx - rw * 0.72)} ${f(sy - 3)} Q ${cx} ${f(sy + 8)} ${f(cx + rw * 0.72)} ${f(sy - 3)}" stroke="#ffffff" stroke-width="2.6" fill="none" opacity="0.86"/>
+      <ellipse cx="${cx}" cy="${f(sy)}" rx="${f(rw + 5)}" ry="${f(rh + 3)}" fill="#070707" opacity="0.92" filter="url(#m-powder)"/>
+      <ellipse cx="${cx}" cy="${f(sy)}" rx="${f(rw)}" ry="${f(rh)}" fill="${lightBand ? "#cccccc" : "#2e2e2e"}" filter="url(#m-feather)"/>
+      <path d="M ${f(cx - rw * 0.86)} ${f(sy - 3)} Q ${cx} ${f(sy + 11)} ${f(cx + rw * 0.86)} ${f(sy - 3)}" stroke="${lightBand ? "#ffffff" : "#969696"}" stroke-width="5.2" fill="none" opacity="0.92" stroke-linecap="round" filter="url(#m-feather)"/>
+      <ellipse cx="${cx}" cy="${f(sy)}" rx="${f(rw * 0.22)}" ry="${f(rh * 0.68)}" fill="#0b0b0b" opacity="0.64" filter="url(#m-feather)"/>
     `);
+    // Soft downy fur hairs sweeping smoothly along both flanks of the abdomen
+    const flankFur: string[] = [];
+    for (const side of [-1, 1] as const) {
+      for (let k = 0; k < 7; k++) {
+        const hy = sy - 8 + k * 2.6;
+        const hx0 = cx + side * (rw * 0.72);
+        const hx1 = hx0 + side * (5 + (1 - u) * 5 + rnd.next() * 3);
+        const hy1 = hy + 9 + rnd.next() * 4;
+        flankFur.push(
+          `<line x1="${f(hx0)}" y1="${f(hy)}" x2="${f(hx1)}" y2="${f(hy1)}" stroke="${gray(lightBand ? 0.76 + rnd.next() * 0.22 : 0.3 + rnd.next() * 0.28)}" stroke-width="1.9" opacity="0.65" stroke-linecap="round"/>`,
+        );
+      }
+    }
+    body.push(`<g filter="url(#m-feather)">${flankFur.join("")}</g>`);
   }
+  // Soft tapered furry tail tuft
+  body.push(`<path d="M ${cx - 14} 452 Q ${cx} 492 ${cx + 14} 452 Z" fill="#9a9a9a" opacity="0.86" filter="url(#m-powder)"/>`);
+
+  // Thick plush furry thorax overlapping the wing roots softly
   body.push(`
-    <ellipse cx="${cx}" cy="184" rx="45" ry="64" fill="url(#m-body-grad)"/>
-    <path d="M ${cx - 40} 144 Q ${cx} 122 ${cx + 40} 144 Q ${cx} 158 ${cx - 40} 144 Z" fill="#ffffff"/>
-    <path d="M ${cx - 44} 160 C ${cx - 58} 192, ${cx - 52} 234, ${cx - 26} 250 C ${cx - 18} 214, ${cx - 20} 182, ${cx - 44} 160 Z" fill="#e4e4e4" opacity="0.92"/>
-    <path d="M ${cx + 44} 160 C ${cx + 58} 192, ${cx + 52} 234, ${cx + 26} 250 C ${cx + 18} 214, ${cx + 20} 182, ${cx + 44} 160 Z" fill="#e4e4e4" opacity="0.92"/>
-    <path d="M ${cx} 150 L ${cx - 11} 228 L ${cx} 242 L ${cx + 11} 228 Z" fill="#121212"/>
-    ${Array.from({ length: 34 }, (_, i) => {
-      const side = i % 2 === 0 ? -1 : 1;
-      const y = 144 + Math.floor(i / 2) * 6.5;
-      return `<line x1="${f(cx + side * 10)}" y1="${f(y)}" x2="${f(cx + side * 38)}" y2="${f(y + 10)}" stroke="#f6f6f6" stroke-width="1.5" opacity="0.76"/>`;
-    }).join("")}
-    <ellipse cx="${cx}" cy="114" rx="26" ry="20" fill="#d8d8d8"/>
-    <circle cx="${cx - 22}" cy="112" r="10.5" fill="#0d0d0d" stroke="#f2f2f2" stroke-width="2.2"/>
-    <circle cx="${cx + 22}" cy="112" r="10.5" fill="#0d0d0d" stroke="#f2f2f2" stroke-width="2.2"/>
-    <circle cx="${cx - 24}" cy="109" r="3.4" fill="#ffffff"/>
-    <circle cx="${cx + 24}" cy="109" r="3.4" fill="#ffffff"/>
+    <ellipse cx="${cx}" cy="186" rx="58" ry="76" fill="#080808" opacity="0.94" filter="url(#m-powder)"/>
+    <ellipse cx="${cx}" cy="184" rx="52" ry="69" fill="url(#m-thorax)" filter="url(#m-powder)"/>
+    <!-- Luminous woolly silvery-white prothoracic collar & plush shoulder patagia -->
+    <path d="M ${cx - 46} 136 Q ${cx} 116 ${cx + 46} 136 Q ${cx} 156 ${cx - 46} 136 Z" fill="#f6f6f6" opacity="0.94" filter="url(#m-powder)"/>
+    <path d="M ${cx - 50} 146 C ${cx - 66} 186, ${cx - 62} 234, ${cx - 30} 254 C ${cx - 18} 214, ${cx - 22} 174, ${cx - 50} 146 Z" fill="#dcdcdc" opacity="0.92" filter="url(#m-powder)"/>
+    <path d="M ${cx + 50} 146 C ${cx + 66} 186, ${cx + 62} 234, ${cx + 30} 254 C ${cx + 18} 214, ${cx + 22} 174, ${cx + 50} 146 Z" fill="#dcdcdc" opacity="0.92" filter="url(#m-powder)"/>
+    <!-- Deep velvety dark median thoracic crest -->
+    <ellipse cx="${cx}" cy="188" rx="17" ry="50" fill="#080808" opacity="0.94" filter="url(#m-powder)"/>
+  `);
+  // Hundreds of soft short blurred fur hairs for plush velvety thorax texture (zero scratchy sticks!)
+  const thoraxFur: string[] = [];
+  for (let i = 0; i < 220; i++) {
+    const a = rnd.next() * Math.PI * 2;
+    const rad = Math.sqrt(rnd.next());
+    const fx = cx + Math.cos(a) * rad * 50;
+    const fy = 184 + Math.sin(a) * rad * 62;
+    const dirX = (fx - cx) * 0.16 + (rnd.next() - 0.5) * 2.4;
+    const dirY = 5.5 + rnd.next() * 6.5;
+    const inCenter = Math.abs(fx - cx) < 15;
+    const tone = inCenter ? 0.06 + rnd.next() * 0.18 : 0.64 + rnd.next() * 0.34;
+    thoraxFur.push(
+      `<line x1="${f(fx)}" y1="${f(fy)}" x2="${f(fx + dirX)}" y2="${f(fy + dirY)}" stroke="${gray(tone)}" stroke-width="${f(1.3 + rnd.next() * 1.1)}" opacity="${f(0.36 + rnd.next() * 0.38)}" stroke-linecap="round"/>`,
+    );
+  }
+  body.push(`<g filter="url(#m-feather)">${thoraxFur.join("")}</g>`);
+
+  // Small dark velvety head tucked cleanly between the broad feathery antennae (zero highlight dots!)
+  body.push(`
+    <ellipse cx="${cx}" cy="116" rx="19" ry="14" fill="#090909" filter="url(#m-feather)"/>
+    <ellipse cx="${cx}" cy="118" rx="13" ry="9.5" fill="#1e1e1e" filter="url(#m-feather)"/>
+    <ellipse cx="${cx - 14.5}" cy="114" rx="4.2" ry="5.2" fill="#040404"/>
+    <ellipse cx="${cx + 14.5}" cy="114" rx="4.2" ry="5.2" fill="#040404"/>
+    <path d="M ${cx - 10} 109 Q ${cx} 105 ${cx + 10} 109" stroke="#585858" stroke-width="1.8" fill="none" stroke-linecap="round" opacity="0.68"/>
   `);
 
   const leftGroup = half.join("");
   return `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}">
     <defs>${defs.join("")}</defs>
     <rect width="${W}" height="${H}" fill="#000000"/>
+    <ellipse cx="${cx}" cy="270" rx="480" ry="270" fill="url(#m-aura)"/>
     <g>${leftGroup}</g>
     <g transform="translate(${W} 0) scale(-1 1)">${leftGroup}</g>
     <g>${body.join("")}</g>
@@ -1201,207 +1442,356 @@ function drawMoth(): string {
 }
 
 /* ========================================================================== */
-/*  6. BEETLE (960 x 540) — High-contrast symmetric Flight-Posed Scarab       */
+/*  6. BEETLE (960 x 540) — Jewel Beetle (Buprestidae) in dorsal flight pose  */
 /* ========================================================================== */
 
 function drawBeetle(): string {
   const W = 960;
   const H = 540;
   const cx = W / 2; // 480
-  const rnd = createRandom("creature-beetle-v3");
+  const rnd = createRandom("creature-beetle-v7");
   const defs: string[] = [];
 
+  // Sleek acuminate metallic jewel-beetle elytron (bullet-tapered apex), held half-open in flight
+  const elPath = [
+    "M 442 204",
+    "C 390 116, 298 48, 186 30",
+    "C 154 24, 130 38, 138 66",
+    "C 166 142, 260 222, 384 248",
+    "C 424 254, 452 234, 442 204",
+    "Z",
+  ].join(" ");
+
+  // Broad sweeping membranous coleopteran hindwing (strictly NO eyespots — pure translucent pleated wing)
+  const hwPath = [
+    "M 442 224",
+    "C 334 196, 178 186, 60 222",
+    "C 26 234, 16 276, 38 320",
+    "C 72 390, 168 462, 282 480",
+    "C 354 492, 414 446, 440 380",
+    "C 454 342, 452 276, 442 224",
+    "Z",
+  ].join(" ");
+
   defs.push(`
-    <radialGradient id="b-wing" cx="0.78" cy="0.22" r="0.88">
-      <stop offset="0" stop-color="#ffffff"/>
-      <stop offset="0.32" stop-color="#bababa"/>
-      <stop offset="0.7" stop-color="#484848"/>
-      <stop offset="1" stop-color="#141414"/>
+    <radialGradient id="b-aura" cx="0.5" cy="0.52" r="0.5">
+      <stop offset="0" stop-color="#848484" stop-opacity="0.58"/>
+      <stop offset="0.52" stop-color="#525252" stop-opacity="0.38"/>
+      <stop offset="0.76" stop-color="#343434" stop-opacity="0.22"/>
+      <stop offset="0.9" stop-color="#1e1e1e" stop-opacity="0.12"/>
+      <stop offset="1" stop-color="#000000" stop-opacity="0"/>
     </radialGradient>
-    <radialGradient id="b-elytron" cx="0.36" cy="0.26" r="0.78">
-      <stop offset="0" stop-color="#ffffff"/>
-      <stop offset="0.34" stop-color="#acacac"/>
-      <stop offset="0.72" stop-color="#303030"/>
-      <stop offset="1" stop-color="#0e0e0e"/>
+    <radialGradient id="b-wing" cx="0.58" cy="0.34" r="0.88">
+      <stop offset="0" stop-color="#2c2c2c"/>
+      <stop offset="0.32" stop-color="#b8b8b8"/>
+      <stop offset="0.62" stop-color="#dcdcdc"/>
+      <stop offset="0.86" stop-color="#606060"/>
+      <stop offset="1" stop-color="#181818"/>
     </radialGradient>
-    <radialGradient id="b-pronotum" cx="0.5" cy="0.34" r="0.68">
+    <linearGradient id="b-elytron" x1="0.1" y1="0.04" x2="0.88" y2="0.96">
       <stop offset="0" stop-color="#ffffff"/>
-      <stop offset="0.4" stop-color="#bcbcbc"/>
-      <stop offset="0.78" stop-color="#3e3e3e"/>
-      <stop offset="1" stop-color="#141414"/>
-    </radialGradient>
-    <filter id="b-soft" x="-15%" y="-15%" width="130%" height="130%">
-      <feGaussianBlur stdDeviation="4.5"/>
+      <stop offset="0.24" stop-color="#929292"/>
+      <stop offset="0.48" stop-color="#141414"/>
+      <stop offset="0.72" stop-color="#e8e8e8"/>
+      <stop offset="0.9" stop-color="#262626"/>
+      <stop offset="1" stop-color="#0b0b0b"/>
+    </linearGradient>
+    <linearGradient id="b-pronotum" x1="0" y1="0.08" x2="1" y2="0.92">
+      <stop offset="0" stop-color="#141414"/>
+      <stop offset="0.18" stop-color="#b6b6b6"/>
+      <stop offset="0.34" stop-color="#ffffff"/>
+      <stop offset="0.5" stop-color="#424242"/>
+      <stop offset="0.68" stop-color="#f2f2f2"/>
+      <stop offset="0.84" stop-color="#888888"/>
+      <stop offset="1" stop-color="#121212"/>
+    </linearGradient>
+    <linearGradient id="b-abdomen" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#0c0c0c"/>
+      <stop offset="0.22" stop-color="#9c9c9c"/>
+      <stop offset="0.44" stop-color="#ffffff"/>
+      <stop offset="0.56" stop-color="#f4f4f4"/>
+      <stop offset="0.78" stop-color="#969696"/>
+      <stop offset="1" stop-color="#0c0c0c"/>
+    </linearGradient>
+    <filter id="b-soft-xl" x="-28%" y="-28%" width="156%" height="156%">
+      <feGaussianBlur stdDeviation="16"/>
     </filter>
-    <clipPath id="b-hw-clip">
-      <path d="M 442 232 C 338 202, 174 190, 62 234 C 36 244, 34 288, 60 336 C 98 406, 180 472, 290 484 C 358 492, 416 452, 438 386 C 452 346, 452 282, 442 232 Z"/>
-    </clipPath>
-    <clipPath id="b-el-clip">
-      <path d="M 438 228 C 392 142, 304 72, 206 68 C 168 66, 158 108, 182 158 C 214 222, 292 272, 396 278 C 424 280, 442 258, 438 228 Z"/>
-    </clipPath>
+    <filter id="b-soft-lg" x="-20%" y="-20%" width="140%" height="140%">
+      <feGaussianBlur stdDeviation="10"/>
+    </filter>
+    <filter id="b-soft" x="-15%" y="-15%" width="130%" height="130%">
+      <feGaussianBlur stdDeviation="4.2"/>
+    </filter>
+    <filter id="b-crisp-soft" x="-10%" y="-10%" width="120%" height="120%">
+      <feGaussianBlur stdDeviation="1.6"/>
+    </filter>
+    <clipPath id="b-hw-clip"><path d="${hwPath}"/></clipPath>
+    <clipPath id="b-el-clip"><path d="${elPath}"/></clipPath>
   `);
+
+  // Helper: tapered anatomical vein (thick chitinous root tapering organically to a fine delicate tip!)
+  const drawTaperedVein = (
+    p0: [number, number],
+    p1: [number, number],
+    p2: [number, number],
+    p3: [number, number],
+    wStart: number,
+    wEnd: number,
+    steps = 20,
+  ): string => {
+    const leftPts: string[] = [];
+    const rightPts: string[] = [];
+    for (let s = 0; s <= steps; s++) {
+      const t = s / steps;
+      const pt = cubicPoint(p0, p1, p2, p3, t);
+      const nx = -pt.ty;
+      const ny = pt.tx;
+      const hw = (wStart + (wEnd - wStart) * Math.pow(t, 0.72)) * 0.5;
+      leftPts.push(`${s === 0 ? "M" : "L"} ${f(pt.x + nx * hw)} ${f(pt.y + ny * hw)}`);
+      rightPts.unshift(`L ${f(pt.x - nx * hw)} ${f(pt.y - ny * hw)}`);
+    }
+    const centerD = `M ${f(p0[0])} ${f(p0[1])} C ${f(p1[0])} ${f(p1[1])}, ${f(p2[0])} ${f(p2[1])}, ${f(p3[0])} ${f(p3[1])}`;
+    return `
+      <path d="${leftPts.join(" ")} ${rightPts.join(" ")} Z" fill="#070707" opacity="0.9"/>
+      <path d="${centerD}" stroke="#dcdcdc" stroke-width="${f(Math.max(0.8, wStart * 0.22))}" fill="none" stroke-linecap="round" opacity="0.48"/>
+    `;
+  };
 
   const half: string[] = [];
 
-  const drawAnatLeg = (
+  // 1. Believable sculpted metallic jewel-beetle legs (tapered femora, slender tibiae, delicate tarsi — zero cartoon circle joints!)
+  const drawJewelLeg = (
     hip: [number, number],
     knee: [number, number],
     ankle: [number, number],
     tip: [number, number],
-    w: number,
+    femurW: number,
   ) => {
-    const spines: string[] = [];
-    for (let i = 1; i <= 3; i++) {
-      const t = i / 4;
-      const sx = knee[0] + (ankle[0] - knee[0]) * t;
-      const sy = knee[1] + (ankle[1] - knee[1]) * t;
-      spines.push(`<line x1="${f(sx)}" y1="${f(sy)}" x2="${f(sx - 9)}" y2="${f(sy - 5)}" stroke="#ececec" stroke-width="2.8" stroke-linecap="round"/>`);
-    }
+    const fmx = (hip[0] + knee[0]) * 0.5 - 5;
+    const fmy = (hip[1] + knee[1]) * 0.5 - 7;
+    const tmx = (knee[0] + ankle[0]) * 0.5 - 4;
+    const tmy = (knee[1] + ankle[1]) * 0.5 + 3;
     return `
-      <path d="M ${f(hip[0])} ${f(hip[1])} Q ${f((hip[0] + knee[0]) * 0.5 - 8)} ${f((hip[1] + knee[1]) * 0.5 - 10)} ${f(knee[0])} ${f(knee[1])}" stroke="#080808" stroke-width="${f(w + 7)}" fill="none" stroke-linecap="round"/>
-      <path d="M ${f(hip[0])} ${f(hip[1])} Q ${f((hip[0] + knee[0]) * 0.5 - 8)} ${f((hip[1] + knee[1]) * 0.5 - 10)} ${f(knee[0])} ${f(knee[1])}" stroke="#8c8c8c" stroke-width="${f(w)}" fill="none" stroke-linecap="round"/>
-      <path d="M ${f(hip[0])} ${f(hip[1] - 2)} Q ${f((hip[0] + knee[0]) * 0.5 - 8)} ${f((hip[1] + knee[1]) * 0.5 - 12)} ${f(knee[0])} ${f(knee[1] - 2)}" stroke="#ffffff" stroke-width="${f(w * 0.36)}" fill="none" stroke-linecap="round"/>
-      ${spines.join("")}
-      <path d="M ${f(knee[0])} ${f(knee[1])} Q ${f((knee[0] + ankle[0]) * 0.5 - 6)} ${f((knee[1] + ankle[1]) * 0.5)} ${f(ankle[0])} ${f(ankle[1])}" stroke="#080808" stroke-width="${f(w * 0.8 + 4)}" fill="none" stroke-linecap="round"/>
-      <path d="M ${f(knee[0])} ${f(knee[1])} Q ${f((knee[0] + ankle[0]) * 0.5 - 6)} ${f((knee[1] + ankle[1]) * 0.5)} ${f(ankle[0])} ${f(ankle[1])}" stroke="#c8c8c8" stroke-width="${f(w * 0.65)}" fill="none" stroke-linecap="round"/>
-      <path d="M ${f(ankle[0])} ${f(ankle[1])} L ${f(tip[0])} ${f(tip[1])}" stroke="#e2e2e2" stroke-width="${f(w * 0.42)}" stroke-dasharray="9 3" stroke-linecap="round"/>
-      <circle cx="${f(knee[0])}" cy="${f(knee[1])}" r="${f(w * 0.55)}" fill="#181818" stroke="#f0f0f0" stroke-width="1.8"/>
+      <path d="M ${f(hip[0])} ${f(hip[1])} Q ${f(fmx)} ${f(fmy)} ${f(knee[0])} ${f(knee[1])}" stroke="#060606" stroke-width="${f(femurW + 4.5)}" fill="none" stroke-linecap="round"/>
+      <path d="M ${f(hip[0])} ${f(hip[1])} Q ${f(fmx)} ${f(fmy)} ${f(knee[0])} ${f(knee[1])}" stroke="#8e8e8e" stroke-width="${f(femurW)}" fill="none" stroke-linecap="round"/>
+      <path d="M ${f(hip[0])} ${f(hip[1] - 1.5)} Q ${f(fmx)} ${f(fmy - 1.5)} ${f(knee[0])} ${f(knee[1] - 1.5)}" stroke="#f8f8f8" stroke-width="${f(femurW * 0.34)}" fill="none" stroke-linecap="round"/>
+      <path d="M ${f(knee[0])} ${f(knee[1])} Q ${f(tmx)} ${f(tmy)} ${f(ankle[0])} ${f(ankle[1])}" stroke="#060606" stroke-width="${f(femurW * 0.62 + 3.5)}" fill="none" stroke-linecap="round"/>
+      <path d="M ${f(knee[0])} ${f(knee[1])} Q ${f(tmx)} ${f(tmy)} ${f(ankle[0])} ${f(ankle[1])}" stroke="#d0d0d0" stroke-width="${f(femurW * 0.48)}" fill="none" stroke-linecap="round"/>
+      <path d="M ${f(ankle[0])} ${f(ankle[1])} L ${f(tip[0])} ${f(tip[1])}" stroke="#080808" stroke-width="${f(femurW * 0.44 + 2)}" stroke-linecap="round"/>
+      <path d="M ${f(ankle[0])} ${f(ankle[1])} L ${f(tip[0])} ${f(tip[1])}" stroke="#ececec" stroke-width="${f(femurW * 0.32)}" stroke-dasharray="6 2.5" stroke-linecap="round"/>
     `;
   };
   half.push(
-    drawAnatLeg([440, 148], [362, 92], [302, 46], [260, 32], 12),
-    drawAnatLeg([434, 248], [358, 286], [286, 356], [248, 404], 11),
-    drawAnatLeg([438, 356], [386, 438], [354, 496], [326, 522], 13),
+    drawJewelLeg([444, 146], [374, 96], [322, 52], [292, 34], 10.5),
+    drawJewelLeg([438, 250], [362, 286], [298, 352], [266, 392], 10),
+    drawJewelLeg([442, 344], [394, 424], [364, 488], [342, 514], 12),
   );
 
-  // 2. High-Contrast Membranous Hindwing (gleaming bright translucent wing cells vs deep smoky dark fold troughs + bold costal pterostigma!).
-  const hwPath =
-    "M 442 232 C 338 202, 174 190, 62 234 C 36 244, 34 288, 60 336 C 98 406, 180 472, 290 484 C 358 492, 416 452, 438 386 C 452 346, 452 282, 442 232 Z";
+  // 2. Translucent Pleated Membranous Hindwing (tapered anatomical venation, luminous crystalline cells, NO eyespots)
   const hwDecor: string[] = [];
   hwDecor.push(`
-    <!-- Deep smoky fold-shadow basin across center of hindwing -->
-    <path d="M 436 240 C 334 224, 206 246, 122 324 C 166 382, 244 402, 340 386 C 400 370, 436 318, 436 240 Z" fill="#0c0c0c" opacity="0.82" filter="url(#b-soft)"/>
-    <!-- Luminous gleaming translucent outer-apical and trailing wing-cells (pops vividly in 2-tone Bayer!) -->
-    <path d="M 284 224 C 194 222, 110 246, 60 294 C 86 350, 152 372, 228 344 C 272 322, 290 274, 284 224 Z" fill="#ffffff" opacity="0.88" filter="url(#b-soft)"/>
-    <path d="M 366 368 C 286 408, 204 428, 140 416 C 198 470, 286 490, 368 456 C 404 434, 412 396, 366 368 Z" fill="#f4f4f4" opacity="0.82" filter="url(#b-soft)"/>
-    <!-- Thick armored costal leading spar -->
-    <path d="M 442 234 C 344 206, 216 198, 104 222" stroke="#ffffff" stroke-width="13" fill="none" stroke-linecap="round"/>
-    <path d="M 442 244 C 344 218, 216 210, 108 234" stroke="#0b0b0b" stroke-width="7" fill="none"/>
-    <!-- Subtle smoked marginal wing trim framing the bright trailing cells -->
-    <path d="M 60 336 C 98 406, 180 472, 290 484 C 358 492, 416 452, 438 386" stroke="#161616" stroke-width="14" fill="none" opacity="0.78"/>
-    <path d="M 60 336 C 98 406, 180 472, 290 484 C 358 492, 416 452, 438 386" stroke="#e8e8e8" stroke-width="3.2" fill="none" opacity="0.88"/>
+    <!-- Deep smoky medial fold-shadow trough -->
+    <path d="M 442 232 C 344 222, 224 248, 134 324 C 182 380, 264 396, 356 374 C 408 356, 442 302, 442 232 Z" fill="#0c0c0c" opacity="0.78" filter="url(#b-soft-xl)"/>
+    <!-- Luminous crystalline iridescent apical & anal membrane fields -->
+    <path d="M 284 214 C 192 208, 100 236, 46 286 C 72 346, 144 370, 224 338 C 270 314, 290 266, 284 214 Z" fill="#ffffff" opacity="0.9" filter="url(#b-soft-xl)"/>
+    <path d="M 368 366 C 290 408, 200 426, 128 410 C 184 466, 280 486, 366 452 C 402 428, 414 388, 368 366 Z" fill="#f4f4f4" opacity="0.88" filter="url(#b-soft-xl)"/>
+    <path d="M 402 234 C 340 226, 276 240, 230 272 C 266 304, 328 310, 392 284 Z" fill="#e6e6e6" opacity="0.78" filter="url(#b-soft-lg)"/>
+    <!-- Tapered dark smoky radial fold wedge along the leading hinge (organic wing fold, NOT a rectangular bar!) -->
+    <path d="M 254 202 C 218 202, 184 208, 152 222 C 182 232, 214 230, 244 218 Z" fill="#101010" opacity="0.84" filter="url(#b-soft)"/>
+    <!-- Soft smoky apical pleated rim fading cleanly into outer membrane edge -->
+    <path d="M 38 320 C 72 390, 168 462, 282 480 C 354 492, 414 446, 440 380" stroke="#0d0d0d" stroke-width="18" fill="none" opacity="0.74" filter="url(#b-soft-lg)"/>
+    <path d="${hwPath}" fill="none" stroke="#ececec" stroke-width="4.5" opacity="0.62" filter="url(#b-crisp-soft)"/>
   `);
-  for (let i = 0; i < 28; i++) {
-    const u = i / 27;
-    const ang = 1.98 + u * 1.56;
-    const sx = 326 + Math.cos(ang) * 98;
-    const sy = 278 + Math.sin(ang) * 78;
-    const ex = 326 + Math.cos(ang) * 285;
-    const ey = 278 + Math.sin(ang) * 228;
-    hwDecor.push(`<line x1="${f(sx)}" y1="${f(sy)}" x2="${f(ex)}" y2="${f(ey)}" stroke="${i % 2 === 0 ? "#f4f4f4" : "#121212"}" stroke-width="1.4" opacity="0.52"/>`);
-  }
-  const organicVeins = [
-    "M 438 240 C 350 218, 254 222, 182 281 C 134 268, 86 266, 48 286",
-    "M 438 250 C 352 252, 262 272, 182 281 C 136 306, 98 338, 76 376",
-    "M 182 281 C 154 334, 140 382, 134 428",
-    "M 436 268 C 362 292, 294 336, 248 398 C 228 428, 214 454, 204 476",
-    "M 436 292 C 388 334, 348 386, 326 446 C 318 464, 314 478, 312 490",
-    "M 434 320 C 406 368, 386 416, 378 464",
-    "M 318 320 C 266 322, 218 310, 182 281",
-    "M 278 364 C 228 378, 178 388, 138 396",
-    "M 358 398 C 314 418, 272 426, 232 426",
+
+  // Subtle curved organic translucent membrane pleats
+  const membranePleats = [
+    "M 206 236 C 164 252, 114 274, 66 306",
+    "M 218 262 C 182 294, 144 330, 102 372",
+    "M 264 300 C 228 334, 194 372, 162 418",
+    "M 326 330 C 296 368, 268 408, 244 452",
+    "M 378 352 C 358 390, 342 426, 330 462",
   ];
-  for (const d of organicVeins) {
-    hwDecor.push(`
-      <path d="${d}" stroke="#070707" stroke-width="6" fill="none" stroke-linecap="round"/>
-      <path d="${d}" stroke="#f2f2f2" stroke-width="2.2" fill="none" stroke-linecap="round"/>
-    `);
+  for (const d of membranePleats) {
+    hwDecor.push(`<path d="${d}" stroke="#f2f2f2" stroke-width="2.4" fill="none" opacity="0.34" filter="url(#b-crisp-soft)"/>`);
   }
-  // Bold high-contrast costal pterostigma wing-node at (182, 281) = (0.190, 0.520) — clear ring even in coarse blocks!
-  const px = 182;
-  const py = 281;
-  hwDecor.push(`
-    <ellipse cx="${px}" cy="${py}" rx="54" ry="42" fill="#050505" opacity="0.86" filter="url(#b-soft)" transform="rotate(-18 ${px} ${py})"/>
-    <ellipse cx="${px}" cy="${py}" rx="48" ry="38" fill="#070707" transform="rotate(-18 ${px} ${py})"/>
-    <ellipse cx="${px}" cy="${py}" rx="39" ry="30" fill="#ffffff" transform="rotate(-18 ${px} ${py})"/>
-    <ellipse cx="${px}" cy="${py}" rx="24" ry="18" fill="#080808" transform="rotate(-18 ${px} ${py})"/>
-    <ellipse cx="${px - 5}" cy="${py - 4}" rx="9" ry="5.5" fill="#ffffff" transform="rotate(-18 ${px - 5} ${py - 4})"/>
-  `);
+
+  // Tapered anatomical branching coleopteran veins (thick chitinous root -> crisp delicate branches visible at cell 4!)
+  hwDecor.push(
+    // Leading costal-subcostal main spar
+    drawTaperedVein([444, 228], [344, 200], [220, 194], [86, 222], 10.5, 3.0),
+    // Radial vein -> apical fork
+    drawTaperedVein([440, 234], [354, 214], [262, 214], [186, 228], 8.2, 3.8),
+    drawTaperedVein([186, 228], [134, 236], [84, 248], [38, 272], 3.8, 1.8),
+    // Apical fan veins branching from hinge (216, 222) and fork (186, 228)
+    drawTaperedVein([216, 222], [170, 252], [122, 280], [56, 322], 4.4, 2.0),
+    drawTaperedVein([186, 228], [162, 266], [138, 316], [112, 382], 4.0, 1.8),
+    // Medial vein through central folding node (210, 314)
+    drawTaperedVein([440, 248], [352, 250], [270, 270], [210, 314], 7.6, 3.6),
+    drawTaperedVein([210, 314], [180, 344], [160, 386], [150, 434], 3.6, 1.8),
+    // Radiomedial & oblique folding braces
+    drawTaperedVein([216, 222], [214, 254], [212, 284], [210, 314], 4.2, 3.0),
+    drawTaperedVein([294, 258], [262, 282], [234, 300], [210, 314], 3.8, 2.8),
+    // Cubital & anal veins
+    drawTaperedVein([438, 268], [366, 296], [302, 340], [212, 470], 6.6, 2.0),
+    drawTaperedVein([438, 292], [392, 336], [352, 388], [312, 480], 5.6, 1.8),
+    drawTaperedVein([436, 324], [410, 368], [388, 414], [376, 456], 4.8, 1.8),
+    // Clean crossvein struts connecting exact junctions
+    drawTaperedVein([346, 286], [304, 304], [258, 314], [210, 314], 3.4, 2.4),
+    drawTaperedVein([292, 352], [254, 368], [214, 376], [174, 380], 3.2, 2.2),
+    drawTaperedVein([358, 396], [322, 410], [286, 416], [248, 414], 3.0, 2.0),
+  );
+
   half.push(`
-    <path d="${hwPath}" fill="#787878" opacity="0.46" filter="url(#b-soft)"/>
+    <path d="${hwPath}" fill="#7c7c7c" opacity="0.56" filter="url(#b-soft-xl)"/>
     <path d="${hwPath}" fill="url(#b-wing)"/>
     <g clip-path="url(#b-hw-clip)">${hwDecor.join("")}</g>
   `);
 
-  // 3. Sculpted Open Glossy Elytron with strong lacquer contrast.
-  const elPath =
-    "M 438 228 C 392 142, 304 72, 206 68 C 168 66, 158 108, 182 158 C 214 222, 292 272, 396 278 C 424 280, 442 258, 438 228 Z";
+  // Crisp cast shadow underneath the half-open elytron separating hard shell from membranous hindwing
+  half.push(`
+    <path d="M 442 218 C 390 156, 304 100, 188 86 C 180 128, 252 228, 386 264 C 424 270, 452 248, 442 218 Z" fill="#040404" opacity="0.88" filter="url(#b-soft)"/>
+  `);
+
+  // 3. Sleek Half-Open Metallic Jewel-Beetle Elytron (acuminate apex, 11 engraved striae, gleaming metallic luster)
   const elDecor: string[] = [];
-  for (let i = 0; i < 6; i++) {
-    const off = i * 21;
-    elDecor.push(`
-      <path d="M ${f(432 - off * 0.24)} ${f(226 + off * 0.56)} C ${f(350 - off * 0.34)} ${f(162 + off * 0.66)}, ${f(262 - off * 0.3)} ${f(108 + off * 0.66)}, ${f(178 + off * 0.2)} ${f(90 + off * 0.7)}" stroke="#080808" stroke-width="5.8" fill="none"/>
-      <path d="M ${f(432 - off * 0.24)} ${f(224 + off * 0.56)} C ${f(350 - off * 0.34)} ${f(160 + off * 0.66)}, ${f(262 - off * 0.3)} ${f(106 + off * 0.66)}, ${f(178 + off * 0.2)} ${f(88 + off * 0.7)}" stroke="${gray(0.94 - i * 0.08)}" stroke-width="2.4" fill="none"/>
-    `);
-  }
   elDecor.push(`
-    <path d="M 382 178 C 334 134, 272 98, 212 96 C 234 132, 276 168, 338 198 Z" fill="#e6e6e6" opacity="0.58" filter="url(#b-soft)"/>
-    <ellipse cx="238" cy="134" rx="25" ry="14" fill="#080808" stroke="#f6f6f6" stroke-width="2.6" transform="rotate(28 238 134)"/>
-    <ellipse cx="304" cy="164" rx="19" ry="11" fill="#0a0a0a" stroke="#ffffff" stroke-width="2.4" transform="rotate(26 304 164)"/>
-    <ellipse cx="354" cy="208" rx="26" ry="14" fill="#080808" stroke="#ededed" stroke-width="2.4" transform="rotate(24 354 208)"/>
-    <path d="M 428 220 C 378 144, 302 84, 208 78" stroke="#ffffff" stroke-width="6.5" fill="none" stroke-linecap="round"/>
+    <path d="M 432 210 C 374 132, 288 68, 182 42 C 204 86, 268 158, 372 210 Z" fill="#ffffff" opacity="0.92" filter="url(#b-soft)"/>
+    <path d="M 406 236 C 322 204, 236 144, 162 76 C 186 132, 270 208, 386 244 Z" fill="#070707" opacity="0.9" filter="url(#b-soft)"/>
+    <path d="M 384 236 C 300 216, 224 162, 166 96 C 188 142, 262 206, 374 240 Z" fill="#eaeaea" opacity="0.68" filter="url(#b-crisp-soft)"/>
   `);
-  for (let i = 0; i < 48; i++) {
-    const x = 188 + rnd.next() * 234;
-    const y = 86 + rnd.next() * 176;
-    elDecor.push(`<circle cx="${f(x)}" cy="${f(y)}" r="1.5" fill="#0c0c0c" opacity="0.5"/>`);
+  for (let i = 0; i < 11; i++) {
+    const u = i / 10;
+    const x0 = 434 - u * 44;
+    const y0 = 204 + u * 36;
+    const cx1 = 348 - u * 46;
+    const cy1 = 128 + u * 62;
+    const cx2 = 254 - u * 34;
+    const cy2 = 64 + u * 56;
+    const x1 = 146 - u * 8;
+    const y1 = 34 + u * 40;
+    const lit = clamp(0.98 - Math.abs(u - 0.3) * 0.85, 0.4, 0.99);
+    elDecor.push(`
+      <path d="M ${f(x0)} ${f(y0)} C ${f(cx1)} ${f(cy1)}, ${f(cx2)} ${f(cy2)}, ${f(x1)} ${f(y1)}" stroke="#060606" stroke-width="3.0" fill="none" opacity="0.88"/>
+      <path d="M ${f(x0)} ${f(y0 - 1.4)} C ${f(cx1)} ${f(cy1 - 1.4)}, ${f(cx2)} ${f(cy2 - 1.4)}, ${f(x1)} ${f(y1 - 1.4)}" stroke="${gray(lit)}" stroke-width="1.5" fill="none" opacity="0.84"/>
+    `);
+  }
+  for (let i = 0; i < 90; i++) {
+    const t = rnd.next();
+    const s = rnd.next();
+    const px = 158 + t * 264;
+    const py = 48 + t * 150 + (s - 0.5) * 72;
+    elDecor.push(`<circle cx="${f(px)}" cy="${f(py)}" r="${f(0.8 + rnd.next() * 1.0)}" fill="#0a0a0a" opacity="0.42"/>`);
+  }
+  elDecor.push(`<path d="M 436 202 C 386 120, 296 52, 184 34" stroke="#ffffff" stroke-width="5.8" fill="none" stroke-linecap="round" opacity="0.96"/>`);
+
+  half.push(`
+    <path d="${elPath}" fill="url(#b-elytron)" stroke="#050505" stroke-width="3.4"/>
+    <g clip-path="url(#b-el-clip)">${elDecor.join("")}</g>
+    <path d="${elPath}" fill="none" stroke="#ececec" stroke-width="2" opacity="0.8"/>
+  `);
+
+  // 4. Slender Serrated Filiform Antennae
+  const a0: [number, number] = [458, 110];
+  const a1: [number, number] = [434, 82];
+  const a2: [number, number] = [404, 60];
+  const a3: [number, number] = [368, 46];
+  const antSegs: string[] = [];
+  for (let i = 1; i <= 11; i++) {
+    const t = i / 12;
+    const pt = cubicPoint(a0, a1, a2, a3, t);
+    const nx = -pt.ty;
+    const ny = pt.tx;
+    antSegs.push(
+      `<line x1="${f(pt.x)}" y1="${f(pt.y)}" x2="${f(pt.x + nx * 6.5 - pt.tx * 2)}" y2="${f(pt.y + ny * 6.5 - pt.ty * 2)}" stroke="#ececec" stroke-width="2" stroke-linecap="round"/>`,
+    );
   }
   half.push(`
-    <path d="${elPath}" fill="url(#b-elytron)" stroke="#060606" stroke-width="4"/>
-    <g clip-path="url(#b-el-clip)">${elDecor.join("")}</g>
-    <path d="${elPath}" fill="none" stroke="#f0f0f0" stroke-width="2.4"/>
+    <path d="M ${f(a0[0])} ${f(a0[1])} C ${f(a1[0])} ${f(a1[1])}, ${f(a2[0])} ${f(a2[1])}, ${f(a3[0])} ${f(a3[1])}" stroke="#0b0b0b" stroke-width="5.6" fill="none" stroke-linecap="round"/>
+    <path d="M ${f(a0[0])} ${f(a0[1])} C ${f(a1[0])} ${f(a1[1])}, ${f(a2[0])} ${f(a2[1])}, ${f(a3[0])} ${f(a3[1])}" stroke="#f4f4f4" stroke-width="2.4" fill="none" stroke-linecap="round"/>
+    ${antSegs.join("")}
   `);
 
-  half.push(`
-    <path d="M 454 96 C 430 80, 412 64, 394 46" stroke="#f0f0f0" stroke-width="3.8" fill="none" stroke-linecap="round"/>
-    <path d="M 402 54 L 384 46 M 398 48 L 380 38 M 394 42 L 378 28" stroke="#ffffff" stroke-width="3" stroke-linecap="round"/>
-  `);
-
-  // Central Armored Body.
+  // 5. Central Metallic Jewel-Beetle Body (Overlapping Glossy Tergites, Scutellum, Domed Metallic Pronotum, Recessed Head).
   const body: string[] = [];
-  for (let s = 0; s < 7; s++) {
-    const sy = 282 + s * 28;
-    const rw = 54 - s * 5.2;
-    const tone = s % 2 === 0 ? 0.84 : 0.3;
-    body.push(`
-      <path d="M ${f(cx - rw)} ${f(sy - 10)} Q ${cx} ${f(sy - 18)} ${f(cx + rw)} ${f(sy - 10)} L ${f(cx + rw * 0.92)} ${f(sy + 12)} Q ${cx} ${f(sy + 18)} ${f(cx - rw * 0.92)} ${f(sy + 12)} Z" fill="${gray(tone)}" stroke="#080808" stroke-width="3"/>
-      <path d="M ${f(cx - rw * 0.78)} ${f(sy - 6)} Q ${cx} ${f(sy - 12)} ${f(cx + rw * 0.78)} ${f(sy - 6)}" stroke="#ffffff" stroke-width="2.8" fill="none" opacity="0.9"/>
-      <circle cx="${f(cx - rw * 0.68)}" cy="${f(sy + 2)}" r="3.4" fill="#0b0b0b" stroke="#e4e4e4" stroke-width="1.3"/>
-      <circle cx="${f(cx + rw * 0.68)}" cy="${f(sy + 2)}" r="3.4" fill="#0b0b0b" stroke="#e4e4e4" stroke-width="1.3"/>
+  body.push(`<ellipse cx="${cx}" cy="284" rx="58" ry="188" fill="#040404" opacity="0.82" filter="url(#b-soft-lg)"/>`);
+
+  // Smoothly curved, overlapping arched metallic abdominal tergites tapering gracefully to a jewel-beetle pygidium
+  const abContour = `M ${cx - 48} 248 C ${cx - 52} 330, ${cx - 38} 420, ${cx} 496 C ${cx + 38} 420, ${cx + 52} 330, ${cx + 48} 248 Z`;
+  defs.push(`<clipPath id="b-ab-clip"><path d="${abContour}"/></clipPath>`);
+  const abTergites: string[] = [];
+  abTergites.push(`<path d="${abContour}" fill="url(#b-abdomen)"/>`);
+  const segs = 8;
+  for (let s = 0; s < segs; s++) {
+    const u = s / (segs - 1);
+    const sy = 258 + s * 28.5;
+    const rw = 52 * Math.pow(1 - u * 0.68, 0.85);
+    const arch = 9 - u * 3;
+    // Overlapping dark inter-segment fold + crisp luminous posterior tergite lip
+    abTergites.push(`
+      <path d="M ${f(cx - rw)} ${f(sy + 8)} Q ${cx} ${f(sy + 8 + arch)} ${f(cx + rw)} ${f(sy + 8)}" stroke="#090909" stroke-width="4.4" fill="none" opacity="0.88"/>
+      <path d="M ${f(cx - rw * 0.9)} ${f(sy + 4)} Q ${cx} ${f(sy + 4 + arch)} ${f(cx + rw * 0.9)} ${f(sy + 4)}" stroke="#ffffff" stroke-width="2.6" fill="none" opacity="0.86"/>
+      <path d="M ${f(cx - rw * 0.86)} ${f(sy - 5)} Q ${cx} ${f(sy - 5 + arch)} ${f(cx + rw * 0.86)} ${f(sy - 5)}" stroke="#242424" stroke-width="3.2" fill="none" opacity="0.34"/>
     `);
+  }
+  // Subtle lateral pleural specular rims flanking the tapered abdomen
+  abTergites.push(`
+    <path d="M ${cx - 44} 254 C ${cx - 46} 330, ${cx - 33} 414, ${cx - 4} 486" stroke="#e4e4e4" stroke-width="3.4" fill="none" opacity="0.72" filter="url(#b-crisp-soft)"/>
+    <path d="M ${cx + 44} 254 C ${cx + 46} 330, ${cx + 33} 414, ${cx + 4} 486" stroke="#e4e4e4" stroke-width="3.4" fill="none" opacity="0.72" filter="url(#b-crisp-soft)"/>
+  `);
+  body.push(`
+    <g clip-path="url(#b-ab-clip)">${abTergites.join("")}</g>
+    <path d="${abContour}" fill="none" stroke="#060606" stroke-width="3.2"/>
+  `);
+
+  // Metallic triangular scutellum nestled at the base of the elytra
+  body.push(`
+    <path d="M ${cx - 28} 222 L ${cx + 28} 222 L ${cx} 262 Z" fill="#0d0d0d" stroke="#050505" stroke-width="2.2"/>
+    <path d="M ${cx - 21} 225 L ${cx + 21} 225 L ${cx} 255 Z" fill="url(#b-abdomen)"/>
+    <path d="M ${cx - 17} 226 L ${cx + 17} 226" stroke="#f6f6f6" stroke-width="1.8" opacity="0.86"/>
+  `);
+
+  // Sculpted domed metallic jewel-beetle pronotum (smooth iridescent dome, subtle median impression, delicate lateral punctation)
+  const pronotumPath = `M ${cx - 46} 122 C ${cx - 18} 115, ${cx + 18} 115, ${cx + 46} 122 C ${cx + 64} 142, ${cx + 74} 174, ${cx + 68} 206 C ${cx + 54} 224, ${cx + 28} 230, ${cx} 230 C ${cx - 28} 230, ${cx - 54} 224, ${cx - 68} 206 C ${cx - 74} 174, ${cx - 64} 142, ${cx - 46} 122 Z`;
+  defs.push(`<clipPath id="b-pron-clip"><path d="${pronotumPath}"/></clipPath>`);
+  const pronotumPits: string[] = [];
+  for (let i = 0; i < 64; i++) {
+    const side = i % 2 === 0 ? -1 : 1;
+    const dist = 22 + rnd.next() * 44;
+    const px = cx + side * dist;
+    const py = 128 + rnd.next() * 88;
+    pronotumPits.push(`<circle cx="${f(px)}" cy="${f(py)}" r="1.1" fill="#0c0c0c" opacity="0.42"/>`);
   }
   body.push(`
-    <path d="M ${cx - 42} 236 L ${cx + 42} 236 L ${cx} 294 Z" fill="#141414" stroke="#f6f6f6" stroke-width="3"/>
-    <path d="M ${cx - 24} 244 L ${cx + 24} 244 L ${cx} 278 Z" fill="#c6c6c6"/>
-    <path d="M ${cx - 66} 122 C ${cx - 26} 104, ${cx + 26} 104, ${cx + 66} 122 L ${cx + 78} 196 C ${cx + 72} 234, ${cx + 42} 246, ${cx} 246 C ${cx - 42} 246, ${cx - 72} 234, ${cx - 78} 196 Z" fill="url(#b-pronotum)" stroke="#080808" stroke-width="4"/>
-    <path d="M ${cx - 46} 124 C ${cx - 64} 162, ${cx - 64} 204, ${cx - 44} 232 C ${cx - 32} 202, ${cx - 32} 160, ${cx - 34} 120 Z" fill="#121212"/>
-    <path d="M ${cx + 46} 124 C ${cx + 64} 162, ${cx + 64} 204, ${cx + 44} 232 C ${cx + 32} 202, ${cx + 32} 160, ${cx + 34} 120 Z" fill="#121212"/>
-    <path d="M ${cx - 12} 118 C ${cx - 16} 166, ${cx - 14} 206, ${cx} 240 C ${cx + 14} 206, ${cx + 16} 166, ${cx + 12} 118 Z" fill="#141414"/>
-    <path d="M ${cx - 2.5} 118 L ${cx} 238 L ${cx + 2.5} 118 Z" fill="#ffffff"/>
-    <path d="M ${cx - 68} 194 C ${cx - 66} 152, ${cx - 58} 130, ${cx - 48} 122" stroke="#ffffff" stroke-width="4" fill="none" stroke-linecap="round"/>
-    <path d="M ${cx + 68} 194 C ${cx + 66} 152, ${cx + 58} 130, ${cx + 48} 122" stroke="#ffffff" stroke-width="4" fill="none" stroke-linecap="round"/>
-    <path d="M ${cx - 36} 88 L ${cx + 36} 88 L ${cx + 44} 124 L ${cx - 44} 124 Z" fill="#888888" stroke="#080808" stroke-width="3"/>
-    <circle cx="${cx - 36}" cy="102" r="11" fill="#0c0c0c" stroke="#f6f6f6" stroke-width="2.2"/>
-    <circle cx="${cx + 36}" cy="102" r="11" fill="#0c0c0c" stroke="#f6f6f6" stroke-width="2.2"/>
-    <path d="M ${cx - 13} 96 C ${cx - 14} 72, ${cx - 16} 56, ${cx - 36} 30 L ${cx - 18} 28 C ${cx - 8} 44, ${cx - 4} 48, ${cx} 48 C ${cx + 4} 48, ${cx + 8} 44, ${cx + 18} 28 L ${cx + 36} 30 C ${cx + 16} 56, ${cx + 14} 72, ${cx + 13} 96 Z" fill="#e2e2e2" stroke="#080808" stroke-width="3" stroke-linejoin="round"/>
-    <path d="M ${cx - 26} 32 Q ${cx} 58 ${cx + 26} 32" stroke="#ffffff" stroke-width="3.8" fill="none" stroke-linecap="round"/>
-    <line x1="${cx}" y1="54" x2="${cx}" y2="94" stroke="#ffffff" stroke-width="3.4"/>
+    <path d="${pronotumPath}" fill="url(#b-pronotum)" stroke="#050505" stroke-width="3.6"/>
+    <g clip-path="url(#b-pron-clip)">
+      <!-- Curved specular metallic dome bands -->
+      <path d="M ${cx - 42} 124 C ${cx - 62} 154, ${cx - 60} 196, ${cx - 38} 222 C ${cx - 20} 192, ${cx - 20} 152, ${cx - 26} 120 Z" fill="#ffffff" opacity="0.72" filter="url(#b-soft)"/>
+      <path d="M ${cx + 42} 124 C ${cx + 62} 154, ${cx + 60} 196, ${cx + 38} 222 C ${cx + 20} 192, ${cx + 20} 152, ${cx + 26} 120 Z" fill="#f6f6f6" opacity="0.68" filter="url(#b-soft)"/>
+      <!-- Subtle sculpted median longitudinal depression (NOT a harsh splitting bar!) -->
+      <path d="M ${cx - 5} 120 C ${cx - 7} 162, ${cx - 6} 200, ${cx} 226 C ${cx + 6} 200, ${cx + 7} 162, ${cx + 5} 120 Z" fill="#181818" opacity="0.48" filter="url(#b-soft)"/>
+      <line x1="${cx}" y1="120" x2="${cx}" y2="226" stroke="#f0f0f0" stroke-width="1.2" opacity="0.52"/>
+      <!-- Soft posterior metallic rim shadow -->
+      <path d="M ${cx - 64} 208 Q ${cx} 234 ${cx + 64} 208" stroke="#0c0c0c" stroke-width="10" fill="none" opacity="0.45" filter="url(#b-soft)"/>
+      ${pronotumPits.join("")}
+    </g>
+    <path d="${pronotumPath}" fill="none" stroke="#e8e8e8" stroke-width="1.8" opacity="0.74"/>
+  `);
+
+  // Compact streamlined metallic head recessed smoothly into anterior pronotum margin
+  body.push(`
+    <path d="M ${cx - 29} 124 C ${cx - 31} 105, ${cx - 21} 92, ${cx} 90 C ${cx + 21} 92, ${cx + 31} 105, ${cx + 29} 124 Z" fill="#323232" stroke="#060606" stroke-width="2.8"/>
+    <path d="M ${cx - 17} 98 C ${cx - 8} 92, ${cx + 8} 92, ${cx + 17} 98 C ${cx + 13} 112, ${cx - 13} 112, ${cx - 17} 98 Z" fill="#dcdcdc" opacity="0.84" filter="url(#b-crisp-soft)"/>
+    <ellipse cx="${cx - 26}" cy="110" rx="5.2" ry="9.2" fill="#0b0b0b" stroke="#767676" stroke-width="1.2" transform="rotate(-12 ${cx - 26} 110)"/>
+    <ellipse cx="${cx + 26}" cy="110" rx="5.2" ry="9.2" fill="#0b0b0b" stroke="#767676" stroke-width="1.2" transform="rotate(12 ${cx + 26} 110)"/>
+    <path d="M ${cx - 9} 92 C ${cx - 11} 83, ${cx - 6} 79, ${cx - 2.5} 82 L ${cx - 4.5} 92 Z" fill="#a8a8a8" stroke="#080808" stroke-width="1.6"/>
+    <path d="M ${cx + 9} 92 C ${cx + 11} 83, ${cx + 6} 79, ${cx + 2.5} 82 L ${cx + 4.5} 92 Z" fill="#a8a8a8" stroke="#080808" stroke-width="1.6"/>
   `);
 
   const leftGroup = half.join("");
   return `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}">
     <defs>${defs.join("")}</defs>
     <rect width="${W}" height="${H}" fill="#000000"/>
+    <ellipse cx="${cx}" cy="268" rx="480" ry="270" fill="url(#b-aura)"/>
     <g>${leftGroup}</g>
     <g transform="translate(${W} 0) scale(-1 1)">${leftGroup}</g>
     <g>${body.join("")}</g>
