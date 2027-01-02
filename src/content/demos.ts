@@ -329,4 +329,5 @@ export const demoLoaders: Record<string, () => Promise<Record<string, unknown>>>
   "grain-meadow-hero": () => import("@/components/ui/grain-meadow-hero/demo"),
   "ghost-flight-panel": () => import("@/components/ui/ghost-flight-panel/demo"),
   "mosaic-bloom-hero": () => import("@/components/ui/mosaic-bloom-hero/demo"),
+  "scanline-harbor-hero": () => import("@/components/ui/scanline-harbor-hero/demo"),
 };

@@ -189,6 +189,8 @@ const LIB_FILES: Record<string, string> = {
   "@/lib/ghost-flight/scene": "src/lib/ghost-flight/scene.ts",
   "@/lib/mosaic-bloom/flower": "src/lib/mosaic-bloom/flower.ts",
   "@/lib/mosaic-bloom/engine": "src/lib/mosaic-bloom/engine.ts",
+  "@/lib/scanline-harbor/scene": "src/lib/scanline-harbor/scene.ts",
+  "@/lib/scanline-harbor/engine": "src/lib/scanline-harbor/engine.ts",
 };
 
 const UTILS_PACKAGES = ["clsx", "tailwind-merge"];

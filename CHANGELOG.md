@@ -4,10 +4,11 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ## [Unreleased]
 
-Work toward 0.6.0: 35 new components, all in existing categories. No breaking changes.
+Work toward 0.6.0: 36 new components, all in existing categories. No breaking changes.
 
 ### Added
 
+- **Marketing Sections & Logo Clouds**: Scanline Harbor Hero (#313), a harbor in one ink where a crane carries the highlighted box between river, quay, stack and road. A box search slides the view to its stack, and the tiled water border ripples under the pointer.
 - **Marketing Sections & Logo Clouds**: Mosaic Bloom Hero (#312), a hero where a six-petaled or bell-shaped flower grows from five kinds of marks as answers come in. Pointing at a petal or theme lifts it and moves a line to a card with that theme's share and quote. BloomLetter turns letters of the headline into small flowers.
 - **Studio Pieces & Glyph Art**: Ghost Flight Panel (#326), a dove flying over dusk ridges that leaves a white dotted copy of each wing beat, a curve through its wing tips and small formulas that write themselves and fall apart into dots. The pointer steers the bird, and a ghost can be hovered for its details or clicked to go back to that moment.
 - **Marketing Sections & Logo Clouds**: Grain Meadow Hero (#310), a hero in a painted, grainy landscape whose layers rise into place, with a drifting cloud and wind in the field. TumbleTiles drop three little pictures into the headline that can be thrown about and come back, and a window for your product stands in the field. Six scenes, and three times of day.
