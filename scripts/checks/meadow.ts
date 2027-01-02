@@ -72,7 +72,7 @@ export function run(): void {
   assert.ok(meadow.times, "meadow scene must define times");
   const skySrcs = new Set<string>();
   for (const time of EXPECTED_TIMES) {
-    const timeLayers = meadow.times?.[time];
+    const timeLayers: ReturnType<typeof getMeadowLayers> | undefined = meadow.times?.[time];
     assert.ok(timeLayers, `meadow.times.${time} must be defined`);
     assertLayerSet(timeLayers, `scene:meadow:${time}`);
     skySrcs.add(timeLayers[0].src);

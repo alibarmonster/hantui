@@ -620,7 +620,7 @@ function HeroNavBar({ nav, trailingAction }: { nav: GrainMeadowNav; trailingActi
               <a
                 href={item.href}
                 className={cn(
-                  "inline-flex min-h-11 items-center rounded-lg px-3.5 text-sm font-medium text-white/95 transition-colors hover:bg-white/12 hover:text-white [text-shadow:0_1px_8px_rgba(7,44,78,0.22)]",
+                  "inline-flex min-h-11 items-center rounded-lg px-3.5 text-sm font-medium text-white/95 transition-colors hover:bg-white/12 hover:text-white [text-shadow:0_1px_3px_rgba(7,44,78,0.4),0_1px_14px_rgba(7,44,78,0.55)]",
                   SKY_FOCUS,
                 )}
               >
@@ -1009,7 +1009,7 @@ export function GrainMeadowHero({
             : "pt-[clamp(4.5rem,14cqw,7.25rem)] pb-[clamp(2.5rem,7cqw,3.75rem)]",
         )}
       >
-        <h1 className="max-w-[16ch] text-[clamp(2rem,5.2cqw,3.75rem)] font-bold leading-[1.08] tracking-[-0.03em] text-white [text-shadow:0_2px_16px_rgba(7,46,84,0.22)]">
+        <h1 className="max-w-[16ch] text-[clamp(2rem,5.2cqw,3.75rem)] font-bold leading-[1.08] tracking-[-0.03em] text-white [text-shadow:0_1px_3px_rgba(7,46,84,0.35),0_2px_22px_rgba(7,46,84,0.5)]">
           {headlineContent}
         </h1>
 
