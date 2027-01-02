@@ -10,9 +10,8 @@ import { kinetic } from "@/lib/motion";
  * onion-skin frames show where something just was. The copies replay the lead's recent positions
  * 40ms and 90ms late, so they only show while it moves; once it settles they converge and fade.
  *
- * Capped to three places on the site (the landing headline, the reel title, the 404). Only for short
- * text or a single card; the copies inherit their tint (terracotta, then the text color), so keep the
- * children's own text color unset. Off under reduced motion.
+ * Used once, on the 404 (the landing headline has its own, see GhostWord). Only for short text or a
+ * single card; the copies inherit the afterimage pink, so keep the children's own text color unset. Off under reduced motion.
  */
 export function Afterimage({
   children,
@@ -69,7 +68,7 @@ export function Afterimage({
     <div className={cn("relative", className)}>
       {/* Always rendered, so server and client markup match; reduced motion hides them with CSS. */}
       {ghosts.map((g, i) => (
-        <motion.div key={i} aria-hidden="true" className={cn("pointer-events-none absolute inset-0 select-none motion-reduce:hidden", i === 0 ? "text-primary" : "text-foreground")} style={{ x: g.x, y: g.y, opacity: g.o }}>
+        <motion.div key={i} aria-hidden="true" className={cn("pointer-events-none absolute inset-0 text-ghost select-none motion-reduce:hidden")} style={{ x: g.x, y: g.y, opacity: g.o }}>
           {children}
         </motion.div>
       ))}

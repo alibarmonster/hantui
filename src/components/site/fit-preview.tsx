@@ -1,0 +1,136 @@
+"use client";
+
+import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from "react";
+import type { CategoryId } from "@/content/components";
+import { cn } from "@/lib/utils";
+import { DemoRenderer } from "./demo-renderer";
+
+/**
+ * How each category sits in a preview tile. `width` is the width the demo is laid out at before it is
+ * scaled to the tile: small for a button, so it reads; wide for a hero, so it looks like a page.
+ * `cover` fills the tile edge to edge, otherwise the whole demo fits inside it with some air.
+ * `plate` is the ground behind it (--plate-1 to --plate-6).
+ */
+const FIT: Record<CategoryId, { width: number; cover?: boolean; plate: number }> = {
+  buttons: { width: 300, plate: 1 },
+  inputs: { width: 400, plate: 4 },
+  toggles: { width: 360, plate: 5 },
+  overlays: { width: 420, plate: 6 },
+  navigation: { width: 520, plate: 1 },
+  navbars: { width: 960, cover: true, plate: 4 },
+  text: { width: 520, plate: 3 },
+  data: { width: 480, plate: 4 },
+  cards: { width: 520, plate: 2 },
+  media: { width: 640, plate: 3 },
+  ai: { width: 480, plate: 5 },
+  "web3-wallet": { width: 440, plate: 1 },
+  "web3-defi": { width: 480, plate: 1 },
+  marketing: { width: 1040, cover: true, plate: 6 },
+  shaders: { width: 680, cover: true, plate: 4 },
+  orbits: { width: 540, plate: 5 },
+  galleries: { width: 900, cover: true, plate: 3 },
+  surfaces: { width: 480, plate: 2 },
+  markets: { width: 480, plate: 3 },
+  billing: { width: 500, plate: 6 },
+  "html-canvas": { width: 680, plate: 5 },
+  studio: { width: 900, cover: true, plate: 2 },
+};
+
+/** Components whose demo is a different size from the rest of their category. */
+const OVERRIDES: Record<string, { width?: number; cover?: boolean; plate?: number }> = {};
+
+/** The narrowest a wide demo is laid out on a phone, where its own breakpoints give the phone layout. */
+const PHONE_WIDTH = 400;
+/** Air around a demo that fits inside its tile, in px. */
+const PAD = 20;
+
+const useIsoLayoutEffect = typeof window === "undefined" ? useEffect : useLayoutEffect;
+
+/**
+ * A live demo, laid out at its own size and scaled to fill the box it's given. It mounts when it comes
+ * near the viewport and unmounts when it leaves: a page of these never holds more WebGL contexts
+ * than the browser allows, and nothing off screen keeps animating.
+ */
+export function FitPreview({
+  slug,
+  variant,
+  category,
+  className,
+  eager = false,
+}: {
+  slug: string;
+  variant: string;
+  category: CategoryId;
+  className?: string;
+  /** Mount straight away (a preview that is always on screen, like the palette's). */
+  eager?: boolean;
+}) {
+  const box = useRef<HTMLDivElement>(null);
+  const content = useRef<HTMLDivElement>(null);
+  const [near, setNear] = useState(eager);
+  const [layout, setLayout] = useState<{ width: number; scale: number; top: number; left: number } | null>(null);
+  const spec = { ...FIT[category], ...OVERRIDES[slug] };
+  const { width: wanted, cover = false, plate } = spec;
+
+  useEffect(() => {
+    const el = box.current;
+    if (!el || eager) return;
+    const observer = new IntersectionObserver(([entry]) => setNear(entry.isIntersecting), { rootMargin: "160px 0px" });
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, [eager]);
+
+  useIsoLayoutEffect(() => {
+    const outer = box.current;
+    const inner = content.current;
+    if (!near || !outer || !inner) return;
+    const measure = () => {
+      const w = outer.clientWidth;
+      const h = outer.clientHeight;
+      if (!w || !h) return;
+      const width = window.innerWidth < 640 ? Math.min(wanted, PHONE_WIDTH) : wanted;
+      const natural = inner.offsetHeight;
+      let scale: number;
+      if (cover) {
+        // Edge to edge; a short demo may grow a little to reach the top and bottom.
+        scale = Math.max(w / width, natural > 40 ? Math.min(h / natural, (w / width) * 1.4) : 0);
+      } else {
+        scale = Math.min((w - PAD * 2) / width, natural > 40 ? (h - PAD * 2) / natural : Infinity);
+        // A very tall demo is cropped at the bottom instead of shrinking until it can't be read.
+        scale = Math.max(scale, ((w - PAD * 2) / width) * 0.62);
+      }
+      const tall = natural * scale > h - (cover ? 0 : PAD);
+      const next = { width, scale, left: (w - width * scale) / 2, top: tall ? (cover ? 0 : PAD) : (h - natural * scale) / 2 };
+      setLayout((prev) =>
+        prev && prev.width === next.width && Math.abs(prev.scale - next.scale) < 0.004 && Math.abs(prev.top - next.top) < 1 && Math.abs(prev.left - next.left) < 1 ? prev : next,
+      );
+    };
+    measure();
+    const observer = new ResizeObserver(measure);
+    observer.observe(outer);
+    observer.observe(inner);
+    return () => observer.disconnect();
+  }, [near, wanted, cover]);
+
+  return (
+    <div
+      ref={box}
+      data-preview-card=""
+      className={cn("relative isolate overflow-hidden bg-(--plate) [contain:strict]", className)}
+      style={{ "--plate": `var(--plate-${plate})` } as CSSProperties}
+    >
+      {near ? (
+        <div
+          ref={content}
+          className={cn("absolute top-0 left-0 flex origin-top-left items-center justify-center", layout ? "preview-in" : "opacity-0")}
+          style={{
+            width: layout?.width ?? wanted,
+            transform: layout ? `translate(${layout.left}px, ${layout.top}px) scale(${layout.scale})` : undefined,
+          }}
+        >
+          <DemoRenderer slug={slug} name={variant} />
+        </div>
+      ) : null}
+    </div>
+  );
+}

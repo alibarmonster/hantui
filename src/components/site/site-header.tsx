@@ -41,7 +41,7 @@ function useIsMac() {
   );
 }
 
-/** Used many times a day, so it doesn't animate: color changes only, and a terracotta underline marks the current page. */
+/** Used many times a day, so it doesn't animate: color changes only, and the current page is filled. */
 function HeaderLinks() {
   const pathname = usePathname();
   return (
@@ -54,12 +54,11 @@ function HeaderLinks() {
             href={link.href}
             aria-current={active ? "page" : undefined}
             className={cn(
-              "focus-ring touch-target relative inline-flex h-10 items-center rounded-md px-3 text-[15px] transition-colors duration-150",
-              active ? "font-semibold text-foreground" : "text-text-secondary hover:text-foreground",
+              "focus-ring touch-target relative inline-flex h-9 items-center rounded-full px-3.5 text-[15px] font-medium transition-colors duration-150",
+              active ? "bg-surface-2 text-foreground" : "text-text-secondary hover:text-foreground",
             )}
           >
             {link.label}
-            {active ? <span aria-hidden="true" className="absolute inset-x-3 -bottom-[13px] h-0.5 rounded-full bg-primary" /> : null}
           </Link>
         );
       })}
@@ -88,7 +87,14 @@ export function SiteHeader() {
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
       const shortcut = event.key.toLowerCase() === "k" && (event.metaKey || event.ctrlKey);
-      if (shortcut || (event.key === "/" && !isEditable(event.target))) {
+      const slash = event.key === "/" && !isEditable(event.target);
+      // On the components page "/" goes to the search field that's already there.
+      const pageSearch = slash ? document.querySelector<HTMLInputElement>("[data-page-search]") : null;
+      if (pageSearch && !searchOpen) {
+        event.preventDefault();
+        pageSearch.focus();
+        pageSearch.select();
+      } else if (shortcut || slash) {
         event.preventDefault();
         if (!searchOpen) lastFocus.current = document.activeElement as HTMLElement | null;
         setLoaded((l) => (l.search ? l : { ...l, search: true }));
@@ -103,8 +109,8 @@ export function SiteHeader() {
   }, [searchOpen]);
 
   return (
-    // Glass header: the only place with a backdrop blur. Its border appears once the page scrolls (see .site-header).
-    <header className="site-header sticky top-0 z-40 bg-background/75 backdrop-blur-md">
+    // Solid, so nothing shows through the navigation. Its border appears once the page scrolls (see .site-header).
+    <header className="site-header sticky top-0 z-40 bg-background">
       <div className="mx-auto flex h-16 max-w-[1440px] items-center gap-2 px-4 sm:px-6">
         <button
           ref={menuButton}
@@ -124,7 +130,7 @@ export function SiteHeader() {
         <Link href="/" className="focus-ring touch-target mr-1 inline-flex h-10 shrink-0 items-center rounded-md" aria-label={`${siteConfig.name} home`}>
           <Logo />
         </Link>
-        <Link href="/changelog" className="focus-ring touch-target mr-4 hidden h-10 shrink-0 items-center rounded-sm px-1 font-mono text-[12px] text-muted-foreground tabular-nums transition-colors hover:text-foreground min-[400px]:inline-flex">
+        <Link href="/changelog" className="focus-ring touch-target mr-4 hidden h-10 shrink-0 items-center rounded-sm px-1 text-[13px] text-muted-foreground tabular-nums transition-colors hover:text-foreground min-[400px]:inline-flex">
           v{siteConfig.version}
           <span className="sr-only"> changelog</span>
         </Link>
@@ -139,10 +145,10 @@ export function SiteHeader() {
             onFocus={preloadSearch}
             aria-haspopup="dialog"
             aria-keyshortcuts={isMac ? "Meta+K" : "Control+K"}
-            className="focus-ring touch-target group inline-flex size-10 cursor-pointer items-center justify-center gap-2 rounded-md text-muted-foreground transition-colors hover:bg-surface-2 hover:text-foreground sm:w-60 sm:justify-start sm:border sm:border-input sm:bg-surface sm:pr-2 sm:pl-3 sm:hover:bg-surface"
+            className="focus-ring touch-target group inline-flex size-10 cursor-pointer items-center justify-center gap-2 rounded-full text-muted-foreground transition-colors hover:bg-surface-2 hover:text-foreground sm:w-56 sm:justify-start sm:bg-surface-2 sm:pr-2.5 sm:pl-3.5"
           >
             <Search className="size-4 shrink-0" aria-hidden="true" />
-            <span className="sr-only flex-1 text-left text-[13px] sm:not-sr-only">Search components…</span>
+            <span className="sr-only flex-1 text-left text-[14px] sm:not-sr-only">Quick search</span>
             <span className="hidden items-center gap-0.5 sm:flex" aria-hidden="true">
               <Kbd>{isMac ? "⌘" : "Ctrl"}</Kbd>
               <Kbd>K</Kbd>
@@ -154,7 +160,7 @@ export function SiteHeader() {
               target="_blank"
               rel="noreferrer"
               aria-label="GitHub repository"
-              className="focus-ring touch-target inline-flex size-10 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-surface-2 hover:text-foreground"
+              className="focus-ring touch-target inline-flex size-10 items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-surface-2 hover:text-foreground"
             >
               <GitHubIcon className="size-[18px]" />
             </a>

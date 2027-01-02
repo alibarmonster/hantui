@@ -2,29 +2,29 @@ import { cn } from "@/lib/utils";
 import { siteConfig } from "@/config/site";
 
 /**
- * A serif lowercase "h" in a 24-unit box: a stem with a wedge serif, an arch and a right leg, both
- * with foot serifs. Shared by the mark, the favicon (src/app/icon.svg) and the OG images.
+ * A grotesque lowercase "h" in a 24-unit box: a stem, an arch and a right leg. Shared by the mark,
+ * the favicon (src/app/icon.svg) and the OG images.
  */
-export const H_PATH =
-  "M4.6 5 L8.8 3.8 V18.4 H10.2 V19.6 H4.8 V18.4 H6.2 V5.7 L4.6 6 Z M8.8 11.2 C9.9 9.3 11.5 8.4 13.1 8.4 C15.1 8.4 16.1 9.8 16.1 12 V18.4 H17.4 V19.6 H12.1 V18.4 H13.5 V12.5 C13.5 11.1 12.9 10.4 11.8 10.4 C10.7 10.4 9.6 11.3 8.8 12.6 Z";
+export const H_PATH = "M8.4 3.6 H11.7 V10 C12.6 8.7 14 7.95 15.7 7.95 C18.7 7.95 20.4 9.9 20.4 13.1 V20.2 H17.1 V13.7 C17.1 11.8 16.2 10.75 14.6 10.75 C12.8 10.75 11.7 12.05 11.7 14.1 V20.2 H8.4 Z";
+/** How far the afterimage sits behind the letter. */
+export const GHOST_OFFSET = -4.2;
 
-/** The mark: the "h" with one afterimage, offset 6% to the left in faint terracotta. */
+/** The mark: the "h" in front of its pink afterimage. */
 export function LogoMark({ className }: { className?: string }) {
   return (
-    <svg viewBox="0 0 24 24" aria-hidden="true" className={cn("size-7 text-foreground", className)}>
-      <rect width="24" height="24" rx="6" fill="var(--background)" />
-      <path d={H_PATH} transform="translate(-1.44 0)" fill="var(--primary)" fillOpacity="0.3" />
+    <svg viewBox="2.6 2 19.4 19.8" aria-hidden="true" className={cn("h-7 w-auto", className)}>
+      <path d={H_PATH} transform={`translate(${GHOST_OFFSET} 0)`} fill="var(--ghost)" />
       <path d={H_PATH} fill="currentColor" />
     </svg>
   );
 }
 
-/** Mark and wordmark: "hantui" in the display serif. */
+/** Mark and wordmark. Takes its color from the text around it. */
 export function Logo({ className }: { className?: string }) {
   return (
-    <span className={cn("inline-flex items-center gap-1.5", className)}>
+    <span className={cn("inline-flex items-center gap-2 text-foreground", className)}>
       <LogoMark />
-      <span className="font-display text-[21px] leading-none font-bold tracking-[-0.02em] text-foreground">{siteConfig.name}</span>
+      <span className="text-[20px] leading-none font-semibold tracking-[-0.03em]">{siteConfig.name}</span>
     </span>
   );
 }

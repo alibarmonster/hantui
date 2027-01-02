@@ -69,7 +69,7 @@ function ReleaseEntry({ release }: { release: Release }) {
     // One column, a release per stop on the timeline rule.
     <section aria-labelledby={id} className="relative border-l border-border pb-4 pl-6 sm:pl-8">
       <span aria-hidden="true" className={`absolute top-[2.85rem] -left-[5px] size-[9px] rounded-full ${isCurrent ? "bg-primary" : "bg-border"}`} />
-      <SectionHeading id={id} className="mt-10 mb-1 flex items-center gap-3 font-display text-[28px] leading-[1.2] font-bold tracking-[-0.01em]">
+      <SectionHeading id={id} className="mt-10 mb-1 flex items-center gap-3 text-[26px] leading-[1.2] font-semibold tracking-[-0.025em] tabular-nums">
         v{release.version}
         {isCurrent ? <NewBadge /> : null}
       </SectionHeading>

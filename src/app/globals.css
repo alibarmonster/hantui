@@ -7,8 +7,10 @@
  * Design tokens.
  *
  * Token names follow the shadcn/ui convention, so every component installed from the registry
- * picks up the host project's theme; only the values are hantui's. Palette: warm stone neutrals,
- * terracotta for actions and current state (one filled primary per view), amber only for New.
+ * picks up the host project's theme; only the values are hantui's. The palette is an afterimage:
+ * stare at the green and your eye answers with pink. Green acts in the light theme, its pink
+ * afterimage acts in the dark one, and everything between them is a neutral with a little green in
+ * it, so the previews stay the loudest thing on the page. DESIGN.md has the reasoning.
  * Every text pair is measured at 4.5:1 or better and control borders at 3:1.
  *
  * data-theme on <html> picks the theme: an inline script in <head> sets it before the first paint
@@ -20,33 +22,33 @@
 [data-theme="light"] {
   --radius: 8px;
 
-  --background: #fafaf9;
-  --foreground: #1c1917;
-  --surface: #f5f5f4;
-  --surface-2: #e7e5e4;
+  --background: #fcfdfc;
+  --foreground: #0c1712;
+  --surface: #f2f5f3;
+  --surface-2: #e5ebe7;
 
-  --card: #fafaf9;
-  --card-foreground: #1c1917;
-  --popover: #fafaf9;
-  --popover-foreground: #1c1917;
+  --card: #ffffff;
+  --card-foreground: #0c1712;
+  --popover: #ffffff;
+  --popover-foreground: #0c1712;
 
-  --primary: #c2410c;
-  --primary-foreground: #fafaf9;
-  --primary-hover: #9a3412;
-  --link: #c2410c;
-  --secondary: #f5f5f4;
-  --secondary-foreground: #1c1917;
-  --muted: #f5f5f4;
-  --muted-foreground: #6b635d;
-  --text-secondary: #57534e;
-  --accent: #e7e5e4;
-  --accent-foreground: #1c1917;
+  --primary: #00593f;
+  --primary-foreground: #ffffff;
+  --primary-hover: #00452f;
+  --link: #00593f;
+  --secondary: #f2f5f3;
+  --secondary-foreground: #0c1712;
+  --muted: #f2f5f3;
+  --muted-foreground: #5a6860;
+  --text-secondary: #45534b;
+  --accent: #e5ebe7;
+  --accent-foreground: #0c1712;
 
-  /* Amber marks New only (badge, latest changelog entry), always with its label. */
-  --highlight: #f59e0b;
-  --highlight-foreground: #1c1917;
-  --highlight-text: #b45309;
-  --selected: #fbefe9;
+  /* The afterimage pink marks New (badge, latest changelog entry), always with its label. */
+  --highlight: #ffb0d9;
+  --highlight-foreground: #3b0a26;
+  --highlight-text: #a3165f;
+  --selected: #e1f0e8;
 
   --destructive: #dc2626;
   --destructive-text: #b91c1c;
@@ -64,48 +66,62 @@
   --chart-6: #865803;
 
   /* --border is decorative (dividers, card edges); controls use --input, which clears 3:1. */
-  --border: #d6d3d1;
-  --input: #8a827c;
-  --ring: #c2410c;
+  --border: #d7dfda;
+  --input: #7b8981;
+  --ring: #00714f;
 
-  --dot: #d6d3d1;
-  --code: #efedeb;
+  --dot: #d7dfda;
+  --code: #f2f5f3;
 
   --duration-press: 120ms;
   --duration-popover: 180ms;
   --duration-modal: 240ms;
+
+  /* The field: the one saturated ground, used for whole regions (hero, search band, footer). */
+  --field: #00593f;
+  --field-foreground: #ffffff;
+  --field-muted: #b9dccd;
+  --ghost: #ffb0d9;
+
+  /* Plates: the flat ground behind a preview, one of six per category. */
+  --plate-1: #e3f0e8;
+  --plate-2: #fbe6f0;
+  --plate-3: #f6efd6;
+  --plate-4: #e1ecf6;
+  --plate-5: #ebe8f6;
+  --plate-6: #f7e8df;
 
   color-scheme: light;
 }
 
 :root[data-theme="dark"],
 [data-theme="dark"] {
-  --background: #161412;
-  --foreground: #f5f5f4;
-  --surface: #1e1b18;
-  --surface-2: #2a2623;
+  --background: #0a1210;
+  --foreground: #eef5f0;
+  --surface: #111c18;
+  --surface-2: #1b2924;
 
-  --card: #1e1b18;
-  --card-foreground: #f5f5f4;
-  --popover: #1e1b18;
-  --popover-foreground: #f5f5f4;
+  --card: #111c18;
+  --card-foreground: #eef5f0;
+  --popover: #111c18;
+  --popover-foreground: #eef5f0;
 
-  --primary: #c2410c;
-  --primary-foreground: #fafaf9;
-  --primary-hover: #b83c0a;
-  --link: #fb923c;
-  --secondary: #2a2623;
-  --secondary-foreground: #f5f5f4;
-  --muted: #1e1b18;
-  --muted-foreground: #9a928b;
-  --text-secondary: #a8a29e;
-  --accent: #2a2623;
-  --accent-foreground: #f5f5f4;
+  --primary: #ffb0d9;
+  --primary-foreground: #2a0719;
+  --primary-hover: #ffc8e5;
+  --link: #ffb0d9;
+  --secondary: #1b2924;
+  --secondary-foreground: #eef5f0;
+  --muted: #111c18;
+  --muted-foreground: #8c9d94;
+  --text-secondary: #aabab1;
+  --accent: #1b2924;
+  --accent-foreground: #eef5f0;
 
-  --highlight: #fbbf24;
-  --highlight-foreground: #1c1917;
-  --highlight-text: #fbbf24;
-  --selected: #2b1c15;
+  --highlight: #ffb0d9;
+  --highlight-foreground: #2a0719;
+  --highlight-text: #ffb0d9;
+  --selected: #2b1723;
 
   --destructive: #dc2626;
   --destructive-text: #f87171;
@@ -121,12 +137,24 @@
   --chart-5: #6a9e34;
   --chart-6: #8a5b09;
 
-  --border: #3a3532;
-  --input: #7a726c;
-  --ring: #f97316;
+  --border: #263630;
+  --input: #667a70;
+  --ring: #ffb0d9;
 
-  --dot: #3a3532;
-  --code: #1e1b18;
+  --dot: #263630;
+  --code: #111c18;
+
+  --field: #07251a;
+  --field-foreground: #eef5f0;
+  --field-muted: #9db8ab;
+  --ghost: #ffb0d9;
+
+  --plate-1: #12221b;
+  --plate-2: #24161f;
+  --plate-3: #221e12;
+  --plate-4: #13202b;
+  --plate-5: #1c1a2a;
+  --plate-6: #251a14;
 
   color-scheme: dark;
 }
@@ -175,12 +203,17 @@
   --color-input: var(--input);
   --color-ring: var(--ring);
   --color-code: var(--code);
+  --color-field: var(--field);
+  --color-field-foreground: var(--field-foreground);
+  --color-field-muted: var(--field-muted);
+  --color-ghost: var(--ghost);
 
-  /* Source Sans 3 for UI and body, Playfair Display for display type, Fira Code for code and figures. */
-  --font-sans: var(--font-source-sans), ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  /* Host Grotesk for the whole site, Geist Mono for code and figures. Playfair Display stays loaded
+     for the components that ask for a serif (--font-display, --font-serif), not for the site. */
+  --font-sans: var(--font-host-grotesk), ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
   --font-display: var(--font-playfair), ui-serif, Georgia, "Times New Roman", serif;
   --font-serif: var(--font-playfair), ui-serif, Georgia, "Times New Roman", serif;
-  --font-mono: var(--font-fira-code), ui-monospace, "SFMono-Regular", Menlo, monospace;
+  --font-mono: var(--font-geist-mono), ui-monospace, "SFMono-Regular", Menlo, monospace;
 
   /* Radius scale: 4 / 8 / 12 / 16 / full. Nested corners stay concentric (outer = inner + padding). */
   --radius-sm: calc(var(--radius) - 4px);
@@ -188,14 +221,14 @@
   --radius-lg: calc(var(--radius) + 4px);
   --radius-xl: calc(var(--radius) + 8px);
 
-  /* Flat by default; shadows only where something lifts. Warm-tinted (stone-900). */
-  --shadow-xs: 0 1px 2px rgb(28 25 23 / 0.04);
-  --shadow-sm: 0 1px 2px rgb(28 25 23 / 0.04), 0 2px 6px rgb(28 25 23 / 0.05);
-  --shadow-md: 0 4px 16px rgb(28 25 23 / 0.06);
-  --shadow-lg: 0 8px 24px rgb(28 25 23 / 0.1);
-  --shadow-xl: 0 24px 48px rgb(28 25 23 / 0.12);
+  /* Flat by default; shadows only where something lifts. Tinted with the ink. */
+  --shadow-xs: 0 1px 2px rgb(12 23 18 / 0.04);
+  --shadow-sm: 0 1px 2px rgb(12 23 18 / 0.04), 0 2px 6px rgb(12 23 18 / 0.05);
+  --shadow-md: 0 4px 16px rgb(12 23 18 / 0.06);
+  --shadow-lg: 0 8px 24px rgb(12 23 18 / 0.1);
+  --shadow-xl: 0 24px 48px rgb(12 23 18 / 0.12);
   /* The only glow on the site: primary button hover. */
-  --shadow-glow: 0 4px 12px rgb(194 65 12 / 0.25);
+  --shadow-glow: 0 4px 12px rgb(0 89 63 / 0.22);
 
   /* Motion curves (mirrors src/lib/motion.ts) */
   --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
@@ -333,45 +366,53 @@
   }
 }
 
-@keyframes hero-fade-in {
+/* The afterimage: a word and the copies your eye keeps. The copies trail to the left and lean away
+   from the pointer (--lean, set by the hero), each a little later than the one before it. */
+.ghost-word {
+  position: relative;
+  display: inline-block;
+  color: var(--ghost);
+}
+.ghost-word > [data-ghost] {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  user-select: none;
+  opacity: var(--o);
+  transform: translateX(calc(var(--step) * (1 + var(--lean, 0)) * -0.085em));
+  transition: transform calc(260ms + var(--step) * 140ms) var(--ease-out);
+  animation: ghost-part 900ms var(--ease-out) backwards;
+}
+.ghost-word > [data-ghost]::before {
+  content: attr(data-ghost);
+}
+@keyframes ghost-part {
+  from {
+    transform: translateX(0);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ghost-word > [data-ghost] {
+    animation: none;
+    transition: none;
+  }
+}
+
+/* A preview tile fades in when its demo is ready. */
+.preview-in {
+  animation: preview-in 320ms var(--ease-out);
+}
+@keyframes preview-in {
   from {
     opacity: 0;
   }
 }
 
-/* Landing hero: letters rise inside their word's clip on an eased stagger, then the support copy.
-   Once per visit: a tiny inline script marks <html data-hero-seen> on later visits. Under reduced
-   motion only the fade remains. */
-@keyframes hero-letter-rise {
-  from {
-    transform: translateY(0.62em);
-  }
-}
-@keyframes rise-in {
-  from {
-    opacity: 0;
-    transform: translateY(8px);
-  }
-}
-.hero-letter {
-  animation: hero-letter-rise 0.6s var(--ease-out) backwards;
-  animation-delay: var(--d, 0ms);
-}
-.rise-in {
-  animation: rise-in 0.45s var(--ease-out) backwards;
-  animation-delay: var(--delay, 0ms);
-}
-[data-hero-seen] .hero-letter,
-[data-hero-seen] .rise-in {
-  animation: none;
-}
-@media (prefers-reduced-motion: reduce) {
-  .hero-letter {
-    animation: none;
-  }
-  .rise-in {
-    animation-name: hero-fade-in;
-  }
+/* The part of a name that matched the search. */
+mark {
+  border-radius: 3px;
+  background-color: color-mix(in oklab, var(--ghost) 70%, transparent);
+  color: inherit;
 }
 
 /* Shiki output: let the container own background and spacing */

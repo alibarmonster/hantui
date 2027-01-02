@@ -1,7 +1,8 @@
 import Link from "next/link";
 import { siteConfig } from "@/config/site";
+import { readyComponents } from "@/content/components";
+import { GhostWord } from "./ghost-word";
 import { GitHubIcon } from "./icons";
-import { Logo } from "./logo";
 
 const links = [
   { href: "/components", label: "Components" },
@@ -10,36 +11,37 @@ const links = [
   { href: "/changelog", label: "Changelog" },
 ];
 
-/** One row on desktop, stacked on mobile: the wordmark and one line, the links that exist, the version. */
+const linkClass =
+  "touch-target inline-flex h-10 items-center gap-1.5 rounded-sm text-[16px] text-field-foreground underline-offset-4 outline-none hover:underline focus-visible:shadow-[0_0_0_2px_var(--field),0_0_0_4px_var(--ghost)]";
+
+/** The page closes on the green it opened with: the links that exist, then the name at full size. */
 export function SiteFooter() {
   return (
-    <footer className="border-t border-border">
-      <div className="mx-auto flex max-w-[1440px] flex-col gap-6 px-4 py-10 sm:px-6 md:flex-row md:items-center md:justify-between">
-        <div className="flex flex-col gap-1.5 md:flex-row md:items-center md:gap-4">
-          <Link href="/" className="focus-ring touch-target inline-flex h-10 w-fit items-center rounded-md" aria-label={`${siteConfig.name} home`}>
-            <Logo />
-          </Link>
-          <p className="text-[14px] text-text-secondary">Built by alibar. MIT licensed.</p>
+    <footer className="overflow-hidden bg-field text-field-foreground">
+      <div className="mx-auto max-w-[1440px] px-4 pt-14 pb-6 sm:px-6 md:pt-20">
+        <div className="flex flex-col gap-10 md:flex-row md:items-start md:justify-between">
+          <p className="max-w-[24ch] text-[clamp(1.5rem,2.6vw,2rem)] leading-[1.15] font-semibold tracking-[-0.025em] text-balance">
+            {readyComponents.length} components, yours to copy, change and ship.
+          </p>
+          <nav aria-label="Footer" className="grid grid-cols-2 gap-x-12 gap-y-1 sm:grid-cols-3">
+            {links.map((link) => (
+              <Link key={link.href} href={link.href} className={linkClass}>
+                {link.label}
+              </Link>
+            ))}
+            <a href={siteConfig.github} target="_blank" rel="noreferrer" className={linkClass}>
+              <GitHubIcon className="size-4" />
+              GitHub
+            </a>
+          </nav>
         </div>
-        <nav aria-label="Footer" className="flex flex-wrap items-center gap-x-1 gap-y-1">
-          {links.map((link) => (
-            <Link key={link.href} href={link.href} className="focus-ring touch-target inline-flex h-10 items-center rounded-md px-2.5 text-[14px] text-text-secondary transition-colors duration-150 hover:text-foreground">
-              {link.label}
-            </Link>
-          ))}
-          <a
-            href={siteConfig.github}
-            target="_blank"
-            rel="noreferrer"
-            className="focus-ring touch-target inline-flex h-10 items-center gap-1.5 rounded-md px-2.5 text-[14px] text-text-secondary transition-colors duration-150 hover:text-foreground"
-          >
-            <GitHubIcon className="size-4" />
-            GitHub
-          </a>
-          <Link href="/changelog" className="focus-ring touch-target ml-1 inline-flex h-10 items-center rounded-sm px-1 font-mono text-[12px] text-muted-foreground tabular-nums hover:text-foreground">
-            v{siteConfig.version}
-          </Link>
-        </nav>
+        <p aria-hidden="true" className="mt-10 pl-[0.2em] text-[clamp(6rem,27vw,26rem)] leading-[0.82] font-semibold tracking-[-0.055em] select-none md:mt-14">
+          <GhostWord>{siteConfig.name}</GhostWord>
+        </p>
+        <p className="mt-8 flex flex-wrap justify-between gap-x-6 gap-y-1 text-[14px] text-field-muted">
+          <span>Built by alibar. MIT licensed.</span>
+          <span className="tabular-nums">v{siteConfig.version}</span>
+        </p>
       </div>
     </footer>
   );

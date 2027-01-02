@@ -6,6 +6,7 @@ import { LayoutGrid, Search } from "lucide-react";
 import { usePathname } from "next/navigation";
 import { categories, components } from "@/content/components";
 import { docsPages } from "@/content/docs-nav";
+import { searchComponents } from "@/lib/search";
 import { cn } from "@/lib/utils";
 
 function NavLink({
@@ -21,7 +22,7 @@ function NavLink({
   children: React.ReactNode;
   badge?: React.ReactNode;
 }) {
-  // Used many times a day, so nothing slides: the current page gets the selected fill and a terracotta bar.
+  // Used many times a day, so nothing slides: the current page gets the selected fill.
   return (
     <Link
       href={href}
@@ -32,17 +33,16 @@ function NavLink({
         active ? "bg-selected font-semibold text-foreground" : "text-text-secondary hover:bg-surface-2 hover:text-foreground",
       )}
     >
-      {active ? <span aria-hidden="true" className="absolute inset-y-1 left-0 w-[3px] rounded-full bg-primary" /> : null}
       <span className="relative truncate">{children}</span>
       {badge}
     </Link>
   );
 }
 
-/** Amber marks "new" only: a 4px badge with dark text and the word, never just the color. */
+/** The afterimage pink marks "new": always with the word, never just the color. */
 export function NewBadge({ className }: { className?: string }) {
   return (
-    <span className={cn("relative inline-flex h-[18px] shrink-0 items-center rounded-sm bg-highlight px-1.5 text-[11px] leading-none font-semibold text-highlight-foreground", className)}>
+    <span className={cn("relative inline-flex h-[18px] shrink-0 items-center rounded-full bg-highlight px-2 text-[11px] leading-none font-semibold text-highlight-foreground", className)}>
       New
     </span>
   );
@@ -52,8 +52,8 @@ export function SidebarNav({ onNavigate }: { onNavigate?: () => void }) {
   const pathname = usePathname();
   const [query, setQuery] = useState("");
   const ready = components.filter((c) => c.status === "ready");
-  const needle = query.trim().toLowerCase();
-  const matches = needle ? ready.filter((c) => `${c.name} ${c.description}`.toLowerCase().includes(needle)) : [];
+  const needle = query.trim();
+  const matches = needle ? searchComponents(needle) : [];
 
   return (
     <nav aria-label="Documentation" className="space-y-7 pb-10 text-sm">
@@ -121,14 +121,14 @@ export function SidebarNav({ onNavigate }: { onNavigate?: () => void }) {
         return (
           <div key={category.id}>
             {startsGroup ? (
-              <p className="mb-3 px-2.5 text-[11px] font-semibold tracking-[0.08em] text-muted-foreground uppercase">
+              <p className="mb-3 px-2.5 text-[15px] font-semibold text-foreground">
                 {category.group}
               </p>
             ) : null}
             <p className="mb-1.5 flex items-center justify-between px-2.5 text-xs font-medium text-foreground">
               {category.group ? (category.navName ?? category.name) : category.name}
               <span className="font-mono text-[11px] font-normal text-muted-foreground tabular-nums">
-                {ready.length}/{items.length}
+                {planned ? `${ready.length}/${items.length}` : items.length}
               </span>
             </p>
             <ul className="space-y-px">

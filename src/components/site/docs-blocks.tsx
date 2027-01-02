@@ -64,7 +64,7 @@ export function PageHeader({
   return (
     <header className="mb-10">
       {eyebrow ? <div className="mb-3">{eyebrow}</div> : null}
-      <h1 className="font-display text-[clamp(2.25rem,4vw,3rem)] leading-[1.05] font-bold tracking-[-0.02em] text-balance text-foreground">{title}</h1>
+      <h1 className="text-[clamp(2.25rem,4vw,3.25rem)] leading-[1] font-semibold tracking-[-0.035em] text-balance text-foreground">{title}</h1>
       <p className="mt-4 max-w-[68ch] text-[16px] leading-[1.6] text-pretty text-text-secondary sm:text-[17px]">{description}</p>
       {children}
     </header>
