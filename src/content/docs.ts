@@ -302,4 +302,5 @@ export const docsLoaders: Record<string, () => Promise<{ docs: ComponentDocs }>>
   "dither-mode-plate": () => import("@/components/ui/dither-mode-plate/docs"),
   "comb-fringe-edge": () => import("@/components/ui/comb-fringe-edge/docs"),
   "diamond-team-rail": () => import("@/components/ui/diamond-team-rail/docs"),
+  "pixel-flow-gradient": () => import("@/components/ui/pixel-flow-gradient/docs"),
 };

@@ -22,6 +22,7 @@ export const releases: Release[] = [
       {
         type: "Added",
         items: [
+          "Pixel Flow Gradient: five looping gradients made of pixel steps, with drops that open, stretch and dissolve.",
           "Diamond Team Rail: pick a name and that person steps out of a diamond, ready for your question.",
           "Comb Fringe Edge: hundreds of thin broken lines hang into a section and hum as a slow wave passes through.",
           "Dither Mode Plate: one drawing, many presses, behind a color plate you can copy from.",

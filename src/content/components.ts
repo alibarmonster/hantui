@@ -390,6 +390,7 @@ const rows: Record<CategoryId, Row[]> = {
     ["contour-logo-reveal", "Contour Logo Reveal", "Contour lines spread out around a logo behind a front made of pixels.", "ready", V050],
     ["contour-well", "Contour Well", "Torn bands of color wrap around a button like a deep well, and the pointer raises a second hill.", "ready", V050],
     ["arrow-flock-field", "Arrow Flock Field", "Thousands of notched arrowheads streaming as one twisting ribbon that parts for the pointer and gathers toward cards.", "ready", V050],
+    ["pixel-flow-gradient", "Pixel Flow Gradient", "A gradient that moves in steps of pixels, with drops of the wrong color that open, stretch and dissolve.", "ready", V060],
   ],
   orbits: [
     ["orbiting-circles", "Orbiting Circles", "Icons orbit a center element on concentric rings.", "ready", V020],

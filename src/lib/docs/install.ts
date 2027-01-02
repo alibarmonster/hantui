@@ -154,6 +154,9 @@ const LIB_FILES: Record<string, string> = {
   "@/lib/iso-solid": "src/lib/iso-solid.ts",
   "@/lib/iso-pulse-blocks/scene": "src/lib/iso-pulse-blocks/scene.ts",
   "@/lib/render-modes": "src/lib/render-modes.ts",
+  "@/lib/pixel-flow/palettes": "src/lib/pixel-flow/palettes.ts",
+  "@/lib/pixel-flow/field": "src/lib/pixel-flow/field.ts",
+  "@/lib/pixel-flow/shader.glsl": "src/lib/pixel-flow/shader.glsl.ts",
 };
 
 const UTILS_PACKAGES = ["clsx", "tailwind-merge"];

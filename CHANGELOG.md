@@ -4,10 +4,11 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ## [Unreleased]
 
-Work toward 0.6.0: 9 new components, all in existing categories. No breaking changes.
+Work toward 0.6.0: 10 new components, all in existing categories. No breaking changes.
 
 ### Added
 
+- **Shaders & Backgrounds**: Pixel Flow Gradient (#297), a seamless looping gradient cut into hard color steps, in five looks: strata, ember, dune, cells and valley. Drops of another color open, get dragged along and break into loose pixels, a click adds one, and valley keeps a box of calm ground for your text.
 - **Marketing Sections & Logo Clouds**: Diamond Team Rail (#317), a team section where picking a name slides that person into a diamond, head and shoulders standing above it, with a question and a button to write to them. Autoplay takes turns until someone is chosen.
 - **Media, Scroll & Backgrounds**: Comb Fringe Edge (#318), a section divider of broken 1-2 px lines in 8 px steps, long in the corners, with a traveling wave. The pointer combs the lines toward it, level and values drive their length, and it can frame all four sides.
 - **Studio Pieces & Glyph Art**: Dither Mode Plate (#302), a tall poster that prints one drawn creature (a heron, a carp, a stag beetle or a sea serpent) as dots, grain, solids, blocks, outlines and lines, cutting to the next style in shifted bands. The swatches in front copy their values and can lend the ground their color.
