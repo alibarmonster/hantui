@@ -307,6 +307,7 @@ const rows: Record<CategoryId, Row[]> = {
     ["particle-lens-card", "Particle Lens Card", "A system card with a sphere of fine particles that folds like silk.", "ready", V050],
     ["answer-beam", "Answer Beam", "A beam of page names over a person asking, where only the pages that answer light up.", "ready", V050],
     ["cutout-agent-run", "Cutout Agent Run", "A torn-paper approval card for an AI agent, where a gloved hand answers the request and a running hound can be reined in.", "ready", V050],
+    ["dot-space-loaders", "Dot Space Loaders", "Dotted space scenes that fill as the progress grows.", "ready", V060],
   ],
   "web3-wallet": [
     ["connect-wallet-button", "Connect Wallet Button", "Opens a wallet list, spins while connecting, then morphs into an address pill.", "ready", V020],

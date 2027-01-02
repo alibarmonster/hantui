@@ -22,6 +22,7 @@ export const releases: Release[] = [
       {
         type: "Added",
         items: [
+          "Dot Space Loaders: six dotted space scenes fill with your progress and play an ending at 100%.",
           "Keycap CTA: type and the keys go down, or swing a lamp over the one key that matters.",
           "Voxel Garden Layers: a diagram that grows, where every flower can show what it stands on.",
           "Cross Stitch Field: landscapes, meters, charts and words embroidered in one small stitch.",

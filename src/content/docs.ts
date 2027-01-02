@@ -306,4 +306,5 @@ export const docsLoaders: Record<string, () => Promise<{ docs: ComponentDocs }>>
   "cross-stitch-field": () => import("@/components/ui/cross-stitch-field/docs"),
   "voxel-garden-layers": () => import("@/components/ui/voxel-garden-layers/docs"),
   "keycap-cta": () => import("@/components/ui/keycap-cta/docs"),
+  "dot-space-loaders": () => import("@/components/ui/dot-space-loaders/docs"),
 };
