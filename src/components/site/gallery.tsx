@@ -265,9 +265,9 @@ export function Gallery({ previews, techniques }: { previews: Record<string, str
       </Suspense>
 
       <div className="bg-field text-field-foreground">
-        <div className="mx-auto max-w-[1600px] px-4 pt-10 pb-3 sm:px-6 sm:pt-14">
-          <h1 className="text-[clamp(2.25rem,5vw,3.75rem)] leading-[1] font-semibold tracking-[-0.035em] text-balance">What are you building?</h1>
-          <p className="mt-3 max-w-[60ch] text-[17px] leading-[1.55] text-field-muted">
+        <div className="mx-auto max-w-[1600px] px-4 pt-7 pb-1 sm:px-6 sm:pt-14 sm:pb-3">
+          <h1 className="text-[clamp(1.875rem,5vw,3.75rem)] leading-[1] font-semibold tracking-[-0.035em] text-balance">What are you building?</h1>
+          <p className="mt-3 hidden max-w-[60ch] text-[17px] sm:block leading-[1.55] text-field-muted">
             {`Search ${readyComponents.length} components by what they’re called or what they do. Every result is running, so try it right here.`}
           </p>
         </div>
@@ -314,7 +314,7 @@ export function Gallery({ previews, techniques }: { previews: Record<string, str
       </div>
 
       <div className="bg-field text-field-foreground">
-        <ul aria-label="Suggested searches" className="no-scrollbar mx-auto flex max-w-[1600px] gap-2 overflow-x-auto px-4 pt-1 pb-8 sm:px-6">
+        <ul aria-label="Suggested searches" className="no-scrollbar mx-auto flex max-w-[1600px] gap-2 overflow-x-auto px-4 pt-1 pb-5 sm:px-6 sm:pb-8">
           {SUGGESTIONS.map((s) => (
             <li key={s} className="shrink-0">
               <button
@@ -345,7 +345,7 @@ export function Gallery({ previews, techniques }: { previews: Record<string, str
 
         <div className="min-w-0">
           <div className="mb-6 flex flex-wrap items-center gap-x-6 gap-y-3">
-            <h2 role="status" className="mr-auto text-[20px] leading-tight font-semibold tracking-[-0.01em] text-foreground">
+            <h2 role="status" className="mr-auto text-[18px] sm:text-[20px] leading-tight font-semibold tracking-[-0.01em] text-foreground">
               {list.length ? `${list.length} ` : "No "}
               {query.trim() ? (list.length === 1 ? "match" : "matches") : list.length === 1 ? "component" : "components"}
               {query.trim() ? <> for &ldquo;{query.trim()}&rdquo;</> : null}

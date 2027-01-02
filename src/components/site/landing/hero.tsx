@@ -65,13 +65,14 @@ export function LandingHero({
                 autoComplete="off"
                 spellCheck={false}
                 enterKeyHint="search"
-                className="h-16 w-full rounded-full bg-background pr-36 pl-13 text-[17px] text-foreground outline-none placeholder:text-muted-foreground focus-visible:shadow-[0_0_0_3px_var(--field),0_0_0_6px_var(--ghost)] dark:bg-surface-2 sm:text-[18px] [&::-webkit-search-cancel-button]:hidden"
+                className="h-16 w-full rounded-full bg-background pr-18 pl-13 sm:pr-36 text-[17px] text-foreground outline-none placeholder:text-muted-foreground focus-visible:shadow-[0_0_0_3px_var(--field),0_0_0_6px_var(--ghost)] dark:bg-surface-2 sm:text-[18px] [&::-webkit-search-cancel-button]:hidden"
               />
               <button
                 type="submit"
-                className="absolute top-2 right-2 inline-flex h-12 cursor-pointer items-center rounded-full bg-ghost px-6 text-[16px] font-semibold text-[#2a0719] outline-none transition-[background-color,scale] duration-150 hover:bg-[#ffc8e5] focus-visible:shadow-[0_0_0_2px_var(--background),0_0_0_4px_var(--ring)] active:scale-[0.97]"
+                className="absolute top-2 right-2 inline-flex h-12 w-12 cursor-pointer items-center justify-center rounded-full bg-ghost sm:w-auto sm:px-6 text-[16px] font-semibold text-[#2a0719] outline-none transition-[background-color,scale] duration-150 hover:bg-[#ffc8e5] focus-visible:shadow-[0_0_0_2px_var(--background),0_0_0_4px_var(--ring)] active:scale-[0.97]"
               >
-                Search
+                <span className="sr-only sm:not-sr-only">Search</span>
+                <ArrowRight className="size-5 sm:hidden" aria-hidden="true" />
               </button>
             </Form>
             <ul aria-label="Suggested searches" className="mt-4 flex flex-wrap gap-2">
