@@ -22,6 +22,7 @@ export const releases: Release[] = [
       {
         type: "Added",
         items: [
+          "Melt Code Input: code boxes that melt together, shake apart when wrong and pull into a verified pill.",
           "Redline Agreement: watch two sides settle a contract, or settle it yourself.",
           "Sourced Answer Cards: an answer that shows where it came from, one step at a time.",
           "Sinking Wordmark Footer: a giant wordmark that rises out of hills, fog or the dark.",

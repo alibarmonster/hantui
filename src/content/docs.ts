@@ -317,4 +317,5 @@ export const docsLoaders: Record<string, () => Promise<{ docs: ComponentDocs }>>
   "sinking-wordmark-footer": () => import("@/components/ui/sinking-wordmark-footer/docs"),
   "sourced-answer-cards": () => import("@/components/ui/sourced-answer-cards/docs"),
   "redline-agreement": () => import("@/components/ui/redline-agreement/docs"),
+  "melt-code-input": () => import("@/components/ui/melt-code-input/docs"),
 };

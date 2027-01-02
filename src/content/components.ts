@@ -161,6 +161,7 @@ const rows: Record<CategoryId, Row[]> = {
     ["stretch-pill-slider", "Stretch Pill Slider", "A dark pill stretches across the track as you drag and carries its own rolling label.", "ready", V040],
     ["notch-datetime-picker", "Notch DateTime Picker", "Two dark pills joined by a stem to a popover that morphs between a calendar and time slots.", "ready", V040],
     ["melt-calendar", "Melt Calendar", "A calendar where chosen days flow together into one shape, like drops of ink.", "ready", V060],
+    ["melt-code-input", "Melt Code Input", "A code field as one drop of ink that shakes into beads when wrong and pulls into a check when right.", "ready", V060],
   ],
   toggles: [
     ["spring-switch", "Spring Switch", "A thumb with squash, stretch and a double bounce.", "ready"],

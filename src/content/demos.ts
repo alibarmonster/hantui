@@ -318,4 +318,5 @@ export const demoLoaders: Record<string, () => Promise<Record<string, unknown>>>
   "sinking-wordmark-footer": () => import("@/components/ui/sinking-wordmark-footer/demo"),
   "sourced-answer-cards": () => import("@/components/ui/sourced-answer-cards/demo"),
   "redline-agreement": () => import("@/components/ui/redline-agreement/demo"),
+  "melt-code-input": () => import("@/components/ui/melt-code-input/demo"),
 };
