@@ -323,4 +323,5 @@ export const demoLoaders: Record<string, () => Promise<Record<string, unknown>>>
   "melt-type-toolbar": () => import("@/components/ui/melt-type-toolbar/demo"),
   "agent-deck-paywall": () => import("@/components/ui/agent-deck-paywall/demo"),
   "coin-connect-sheet": () => import("@/components/ui/coin-connect-sheet/demo"),
+  "facet-morph": () => import("@/components/ui/facet-morph/demo"),
 };

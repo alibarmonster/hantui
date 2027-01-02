@@ -4,10 +4,11 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ## [Unreleased]
 
-Work toward 0.6.0: 29 new components, all in existing categories. No breaking changes.
+Work toward 0.6.0: 30 new components, all in existing categories. No breaking changes.
 
 ### Added
 
+- **Studio Pieces & Glyph Art**: Facet Morph (#299), a low-poly solid of 64 flat triangles that turns slowly, goes thin as a line and comes back as the next of six shapes: a hare, a whale, a balloon, a bear, a boat or a crane. Measuring boxes follow its parts with hatched overlaps, two broken rings of text circle behind it, and you can drag it or step with the arrow keys.
 - **Overlays & Feedback**: Coin Connect Sheet (#308), a bottom sheet (a centered dialog on desktop) that walks through choosing, explaining and connecting with spinning 3D coins that gather into one badge. It asks once before closing mid-connection, and a coin falls over when connecting fails.
 - **Usage, Billing & Agent Commerce**: Agent Deck Paywall (#309), a fan of agent cards with moving pixel signs that turns every three seconds, by swipe or by arrow keys, and flips to list abilities. The plan and its terms sit above the trial button, and the card locks open in turn once the trial starts.
 - **Navigation**: Melt Type Toolbar (#330), a toolbar drawn with its names and panels as one outline that slides from icon to icon. It holds option, toggle and custom panels, opens downward without room above and can float by selected text.

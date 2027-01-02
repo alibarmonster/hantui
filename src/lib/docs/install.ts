@@ -177,6 +177,8 @@ const LIB_FILES: Record<string, string> = {
   "@/lib/hotspot-specimen/palette": "src/lib/hotspot-specimen/palette.ts",
   "@/lib/hotspot-specimen/renderer": "src/lib/hotspot-specimen/renderer.ts",
   "@/lib/flight": "src/lib/flight.ts",
+  "@/lib/facets/mesh": "src/lib/facets/mesh.ts",
+  "@/lib/facets/shapes": "src/lib/facets/shapes.ts",
 };
 
 const UTILS_PACKAGES = ["clsx", "tailwind-merge"];
