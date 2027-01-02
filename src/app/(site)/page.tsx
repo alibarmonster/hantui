@@ -1,4 +1,4 @@
-import Link from "next/link";
+import { SiteLink } from "@/components/site/site-link";
 import { ArrowRight } from "lucide-react";
 import { InstallTabs } from "@/components/site/code-block";
 import { Anatomy } from "@/components/site/landing/anatomy";
@@ -139,9 +139,9 @@ export default async function HomePage() {
             <h3 className="text-[20px] leading-[1.4] font-semibold text-foreground">With the shadcn CLI</h3>
             <p className="text-[16px] leading-[1.6] text-text-secondary">
               Add the hantui registry to <code className="font-mono text-[0.9em] text-foreground">components.json</code> once, as shown in{" "}
-              <Link href="/docs/installation#cli" className="font-medium text-foreground underline decoration-border underline-offset-4 hover:decoration-foreground">
+              <SiteLink href="/docs/installation#cli" className="font-medium text-foreground underline decoration-border underline-offset-4 hover:decoration-foreground">
                 Installation
-              </Link>
+              </SiteLink>
               . After that, one command adds a component, its dependencies and the shared helpers.
             </p>
             <InstallTabs kind="dlx" command={`shadcn@latest add ${installTarget("hold-to-confirm-button")}`} />
@@ -153,10 +153,10 @@ export default async function HomePage() {
               <li>Copy the file into components/ui in your project.</li>
               <li>Install the packages listed under Manual on the same page.</li>
             </ol>
-            <Link href="/docs/installation" className="focus-ring touch-target group inline-flex w-fit items-center gap-1.5 rounded-sm text-[15px] font-semibold text-link underline-offset-4 hover:underline">
+            <SiteLink href="/docs/installation" className="focus-ring touch-target group inline-flex w-fit items-center gap-1.5 rounded-sm text-[15px] font-semibold text-link underline-offset-4 hover:underline">
               Installation guide
               <ArrowRight className="size-4 transition-transform duration-150 group-hover:translate-x-0.5" aria-hidden="true" />
-            </Link>
+            </SiteLink>
           </div>
         </div>
       </section>
@@ -166,7 +166,7 @@ export default async function HomePage() {
         <ul className="divide-y divide-border border-y border-border">
           {recent.map((r, i) => (
             <li key={r.version}>
-              <Link href={`/changelog#${releaseAnchor(r.version)}`} className="focus-ring group grid gap-1 py-5 sm:grid-cols-[9rem_10rem_minmax(0,1fr)_auto] sm:items-baseline sm:gap-6">
+              <SiteLink href={`/changelog#${releaseAnchor(r.version)}`} className="focus-ring group grid gap-1 py-5 sm:grid-cols-[9rem_10rem_minmax(0,1fr)_auto] sm:items-baseline sm:gap-6">
                 <span className="flex items-center gap-2 text-[24px] leading-none font-semibold tracking-[-0.025em] tabular-nums text-foreground">
                   v{r.version}
                   {i === 0 ? <NewBadge /> : null}
@@ -174,7 +174,7 @@ export default async function HomePage() {
                 <span className="text-[15px] text-muted-foreground tabular-nums">{r.date ? dateFormat.format(new Date(`${r.date}T00:00:00Z`)) : "In progress"}</span>
                 <span className="text-[16px] leading-[1.6] text-text-secondary group-hover:text-foreground">{r.title}</span>
                 <span className="text-[15px] text-muted-foreground tabular-nums">{added(r.version)} components</span>
-              </Link>
+              </SiteLink>
             </li>
           ))}
         </ul>

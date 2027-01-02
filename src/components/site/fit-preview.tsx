@@ -49,6 +49,16 @@ const PHONE_WIDTH = 400;
 /** Air around a demo that fits inside its tile, in px. Small tiles get less. */
 const MAX_PAD = 20;
 
+/** Runs a callback when the browser has nothing better to do, soon enough not to be noticed. */
+function whenIdle(run: () => void) {
+  if (typeof window.requestIdleCallback !== "function") {
+    const timer = window.setTimeout(run, 60);
+    return () => window.clearTimeout(timer);
+  }
+  const id = window.requestIdleCallback(run, { timeout: 1000 });
+  return () => window.cancelIdleCallback(id);
+}
+
 const useIsoLayoutEffect = typeof window === "undefined" ? useEffect : useLayoutEffect;
 
 /**
@@ -82,17 +92,27 @@ export function FitPreview({
     const el = box.current;
     if (!el || eager) return;
     // A tile has to stay near for a moment, so a fast scroll doesn't start everything it passes.
+    // Then it waits for the page to be idle, so demos never hold up the page's own first paint.
     let timer = 0;
+    let cancelIdle = () => {};
     const observer = new IntersectionObserver(
       ([entry]) => {
         window.clearTimeout(timer);
-        timer = window.setTimeout(() => setNear(entry.isIntersecting), entry.isIntersecting ? 90 : 0);
+        cancelIdle();
+        timer = window.setTimeout(
+          () => {
+            if (entry.isIntersecting) cancelIdle = whenIdle(() => setNear(true));
+            else setNear(false);
+          },
+          entry.isIntersecting ? 90 : 0,
+        );
       },
       { rootMargin: "160px 0px" },
     );
     observer.observe(el);
     return () => {
       window.clearTimeout(timer);
+      cancelIdle();
       observer.disconnect();
     };
   }, [eager]);

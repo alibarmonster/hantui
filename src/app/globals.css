@@ -1,4 +1,7 @@
-@import "tailwindcss";
+/*
+ * Tokens, base styles and site helpers. Two entry files build on it: site.css (the site's own pages,
+ * loaded everywhere) and full.css (every class in the project, for demos and templates).
+ */
 
 /* Tailwind's dark: variant follows the same switch as the tokens: data-theme="dark" on any ancestor. */
 @custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
@@ -343,9 +346,6 @@
 }
 
 /* Tooltips (components/site/hint.tsx): only a delayed hover animates, from the trigger's side. */
-.hint {
-  transform-origin: var(--radix-tooltip-content-transform-origin);
-}
 .hint[data-state="delayed-open"] {
   animation: hint-in 125ms var(--ease-out);
 }
@@ -415,16 +415,53 @@ mark {
   color: var(--highlight-foreground);
 }
 
-/* Shiki output: let the container own background and spacing */
-.shiki,
-.shiki span {
-  background-color: transparent !important;
+/*
+ * Highlighted code. lib/docs/highlight.ts names each token's kind with a class, and the colors live here.
+ * Every color is at least 4.5:1 on its theme's --code background.
+ */
+.shiki {
+  --code-quiet: #63636b;
+  --code-keyword: #be185d;
+  --code-string: #15703a;
+  --code-number: #9a4508;
+  --code-fn: #7c3aed;
+  --code-tag: #1d4ed8;
+  --code-type: #0b6a83;
+  color: #3f3f46;
 }
-
-/* Code follows the theme: every token carries its dark color in --shiki-dark (lib/docs/highlight.ts). */
-[data-theme="dark"] .shiki,
-[data-theme="dark"] .shiki span {
-  color: var(--shiki-dark) !important;
+[data-theme="dark"] .shiki {
+  --code-quiet: #a8a29e;
+  --code-keyword: #f472b6;
+  --code-string: #4ade80;
+  --code-number: #fbbf24;
+  --code-fn: #c4b5fd;
+  --code-tag: #60a5fa;
+  --code-type: #22d3ee;
+  color: #e7e5e4;
+}
+.shiki .tq {
+  color: var(--code-quiet);
+}
+.shiki .ti {
+  font-style: italic;
+}
+.shiki .tk {
+  color: var(--code-keyword);
+}
+.shiki .ts {
+  color: var(--code-string);
+}
+.shiki .tn {
+  color: var(--code-number);
+}
+.shiki .tf {
+  color: var(--code-fn);
+}
+.shiki .tg {
+  color: var(--code-tag);
+}
+.shiki .ty {
+  color: var(--code-type);
 }
 
 .code-block pre {
@@ -462,6 +499,7 @@ mark {
   color: var(--muted-foreground);
   user-select: none;
 }
-.code-block pre code:has(.line:nth-child(100)) .line::before {
+.code-block pre code:has(.line:nth-child(100)) .line::before,
+.code-block[data-long] pre code .line::before {
   width: 3ch;
 }

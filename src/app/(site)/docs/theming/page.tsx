@@ -27,7 +27,7 @@ const roles: Record<string, string> = {
   primary: "Accent: the one filled action per view, current state",
   "primary-foreground": "Text on accent",
   "primary-hover": "Accent on hover",
-  link: "Terracotta text and links",
+  link: "Accent-colored text and links",
   secondary: "Secondary fills",
   muted: "Muted fills",
   "muted-foreground": "Secondary text",

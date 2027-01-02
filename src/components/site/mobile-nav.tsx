@@ -1,10 +1,11 @@
 "use client";
 
 import type { RefObject } from "react";
-import Link from "next/link";
+import { SiteLink } from "@/components/site/site-link";
 import { AnimatePresence, LayoutGroup, motion, useReducedMotion } from "motion/react";
 import { Dialog } from "radix-ui";
 import { X } from "lucide-react";
+import { navSections } from "@/content/nav-sections";
 import { duration, ease } from "@/lib/motion";
 import { Logo } from "./logo";
 import { SidebarNav } from "./sidebar-nav";
@@ -58,9 +59,9 @@ export function MobileNav({
               >
                 <div className="flex h-16 shrink-0 items-center justify-between border-b border-border px-4">
                   <Dialog.Title asChild>
-                    <Link href="/" onClick={close} className="focus-ring touch-target inline-flex h-10 items-center rounded-md">
+                    <SiteLink href="/" onClick={close} className="focus-ring touch-target inline-flex h-10 items-center rounded-md">
                       <Logo />
-                    </Link>
+                    </SiteLink>
                   </Dialog.Title>
                   <Dialog.Close
                     aria-label="Close navigation"
@@ -75,18 +76,18 @@ export function MobileNav({
                     { href: "/templates", label: "Templates" },
                     { href: "/changelog", label: "Changelog" },
                   ].map((link) => (
-                    <Link
+                    <SiteLink
                       key={link.href}
                       href={link.href}
                       onClick={close}
                       className="focus-ring flex h-11 items-center rounded-md px-2.5 text-[15px] font-semibold text-foreground hover:bg-surface-2"
                     >
                       {link.label}
-                    </Link>
+                    </SiteLink>
                   ))}
                   <div className="mx-2.5 my-4 h-px bg-border" aria-hidden="true" />
                   <LayoutGroup id="mobile-nav">
-                    <SidebarNav onNavigate={close} />
+                    <SidebarNav sections={navSections} onNavigate={close} />
                   </LayoutGroup>
                 </div>
               </motion.div>

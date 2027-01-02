@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Image from "next/image";
-import Link from "next/link";
+import { SiteLink } from "@/components/site/site-link";
 import { ArrowUpRight } from "lucide-react";
 import { PageHeader } from "@/components/site/docs-blocks";
 import { siteConfig } from "@/config/site";
@@ -57,13 +57,13 @@ export default function TemplatesPage() {
         {templates.map((t, index) => (
           <li key={t.slug} className="group relative flex min-w-0 flex-col">
             <div className="overflow-hidden rounded-xl bg-surface">
-              <Image src={t.image} alt={`${t.name} template preview`} width={1440} height={900} sizes="(min-width: 1024px) 50vw, 100vw" className="w-full transition-transform duration-500 ease-out group-hover:scale-[1.015] motion-reduce:transition-none" priority={index < 2} />
+              <Image src={t.image} alt={`${t.name} template preview`} width={1440} height={900} sizes="(min-width: 1600px) 764px, (min-width: 1024px) 50vw, 100vw" className="w-full transition-transform duration-500 ease-out group-hover:scale-[1.015] motion-reduce:transition-none" preload={index === 0} fetchPriority={index === 0 ? "high" : undefined} />
             </div>
             <div className="mt-5 flex items-baseline justify-between gap-4 px-1">
               <h2 className="text-[24px] leading-tight font-semibold tracking-[-0.025em] text-foreground">
-                <Link href={`/templates/${t.slug}`} className="focus-ring rounded-sm underline-offset-4 group-hover:underline after:absolute after:inset-0 after:content-['']">
+                <SiteLink href={`/templates/${t.slug}`} className="focus-ring rounded-sm underline-offset-4 group-hover:underline after:absolute after:inset-0 after:content-['']">
                   {t.name}
-                </Link>
+                </SiteLink>
               </h2>
               <p className="shrink-0 text-[15px] text-muted-foreground">{t.kind}</p>
             </div>

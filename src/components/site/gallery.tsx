@@ -1,7 +1,7 @@
 "use client";
 
 import { memo, Suspense, useDeferredValue, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
-import Link from "next/link";
+import { SiteLink } from "@/components/site/site-link";
 import { useSearchParams } from "next/navigation";
 import { ArrowUpRight, LayoutGrid, Rows3, Search, X } from "lucide-react";
 import { installTarget, siteConfig } from "@/config/site";
@@ -108,12 +108,12 @@ const Tile = memo(function Tile({ entry, variant, query }: { entry: ComponentEnt
       <div className="flex items-start gap-3 px-1 pt-3 pb-1">
         <div className="min-w-0 flex-1">
           <h3 className="flex items-center gap-2 text-[16px] leading-snug font-semibold text-foreground">
-            <Link
+            <SiteLink
               href={`/components/${entry.slug}`}
               className="focus-ring truncate rounded-sm underline-offset-4 group-hover:underline pointer-coarse:after:absolute pointer-coarse:after:inset-0 pointer-coarse:after:content-['']"
             >
               <Highlighted text={entry.name} query={query} />
-            </Link>
+            </SiteLink>
             {entry.isNew ? <NewBadge /> : null}
           </h3>
           <p className="truncate text-[14px] text-muted-foreground">{getCategory(entry.category).name}</p>
@@ -130,9 +130,9 @@ const Row = memo(function Row({ entry, tech, query }: { entry: ComponentEntry; t
     <li className="group relative flex items-center gap-4 border-b border-border py-3 [contain-intrinsic-size:auto_68px] [content-visibility:auto] hover:bg-surface">
       <div className="grid min-w-0 flex-1 gap-x-6 gap-y-0.5 px-2 md:grid-cols-[minmax(0,15rem)_minmax(0,1fr)_11rem] md:items-center">
         <h3 className="flex min-w-0 items-center gap-2 text-[16px] font-semibold text-foreground">
-          <Link href={`/components/${entry.slug}`} className="focus-ring truncate rounded-sm underline-offset-4 group-hover:underline after:absolute after:inset-0 after:content-['']">
+          <SiteLink href={`/components/${entry.slug}`} className="focus-ring truncate rounded-sm underline-offset-4 group-hover:underline after:absolute after:inset-0 after:content-['']">
             <Highlighted text={entry.name} query={query} />
-          </Link>
+          </SiteLink>
           {entry.isNew ? <NewBadge /> : null}
         </h3>
         <p className="line-clamp-2 text-[14px] leading-normal text-text-secondary md:line-clamp-1">

@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import "../full.css";
 
 export const metadata: Metadata = {
   title: "WebGL lab",

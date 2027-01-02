@@ -2,7 +2,7 @@
 
 import { useEffect, useRef } from "react";
 import Form from "next/form";
-import Link from "next/link";
+import { SiteLink } from "@/components/site/site-link";
 import { ArrowRight, Search } from "lucide-react";
 import { GhostWord } from "../ghost-word";
 import { SiteCopyButton } from "../site-copy-button";
@@ -54,7 +54,7 @@ export function LandingHero({
 
         <div className="mt-8 grid gap-x-16 gap-y-8 md:mt-10 lg:grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)] lg:items-start">
           <div className="min-w-0">
-            <Form action="/components" role="search" className="relative">
+            <Form action="/components" prefetch={false} role="search" className="relative">
               <Search className="pointer-events-none absolute top-1/2 left-5 size-5 -translate-y-1/2 text-muted-foreground" aria-hidden="true" />
               <input
                 name="q"
@@ -78,12 +78,12 @@ export function LandingHero({
             <ul aria-label="Suggested searches" className="mt-4 flex flex-wrap gap-2">
               {SUGGESTIONS.map((s) => (
                 <li key={s}>
-                  <Link
+                  <SiteLink
                     href={`/components?q=${encodeURIComponent(s.toLowerCase())}`}
                     className={`inline-flex h-9 items-center rounded-full border border-field-muted/40 px-4 text-[14px] font-medium transition-colors duration-150 hover:border-field-muted pointer-coarse:h-11 ${fieldFocus}`}
                   >
                     {s}
-                  </Link>
+                  </SiteLink>
                 </li>
               ))}
             </ul>
@@ -102,10 +102,10 @@ export function LandingHero({
               />
             </div>
             {release ? (
-              <Link href={`/changelog#${release.anchor}`} className={`group mt-3 inline-block rounded-sm text-[15px] text-field-muted hover:text-field-foreground ${fieldFocus}`}>
+              <SiteLink href={`/changelog#${release.anchor}`} className={`group mt-3 inline-block rounded-sm text-[15px] text-field-muted hover:text-field-foreground ${fieldFocus}`}>
                 New in {release.version}: {release.added} components{" "}
                 <ArrowRight className="inline size-4 align-[-3px] transition-transform duration-150 group-hover:translate-x-0.5" aria-hidden="true" />
-              </Link>
+              </SiteLink>
             ) : null}
           </div>
         </div>

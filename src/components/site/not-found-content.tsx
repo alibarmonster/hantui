@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import Link from "next/link";
+import { SiteLink } from "@/components/site/site-link";
 import { animate, useMotionValue, useReducedMotion } from "motion/react";
 import { Search } from "lucide-react";
 import { readyComponents } from "@/content/components";
@@ -59,9 +59,9 @@ export function NotFoundContent() {
             {matches.length ? (
               matches.map((c) => (
                 <li key={c.slug}>
-                  <Link href={`/components/${c.slug}`} className="focus-ring flex h-11 items-center px-3.5 text-[15px] text-foreground hover:bg-surface-2">
+                  <SiteLink href={`/components/${c.slug}`} className="focus-ring flex h-11 items-center px-3.5 text-[15px] text-foreground hover:bg-surface-2">
                     {c.name}
-                  </Link>
+                  </SiteLink>
                 </li>
               ))
             ) : (
@@ -71,13 +71,13 @@ export function NotFoundContent() {
         ) : null}
       </div>
 
-      <Link
+      <SiteLink
         href="/"
         className="focus-ring mt-8 inline-flex h-11 items-center rounded-full bg-primary px-5 text-[15px] font-semibold text-primary-foreground transition-[background-color,box-shadow,scale] hover:bg-primary-hover hover:shadow-glow active:scale-[0.96]"
         style={{ transitionDuration: `${ui.press.duration}s` }}
       >
         Back home
-      </Link>
+      </SiteLink>
     </main>
   );
 }

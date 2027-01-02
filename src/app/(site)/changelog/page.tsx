@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import Link from "next/link";
+import { SiteLink } from "@/components/site/site-link";
 import { PageHeader, SectionHeading } from "@/components/site/docs-blocks";
 import { DocsPage } from "@/components/site/docs-layout";
 import { NewBadge } from "@/components/site/sidebar-nav";
@@ -37,13 +37,13 @@ function ReleaseComponents({ version }: { version: string }) {
             <dd className="flex flex-wrap gap-x-3 gap-y-1 text-[13px] leading-6">
               {items.map((item) =>
                 item.status === "ready" ? (
-                  <Link
+                  <SiteLink
                     key={item.slug}
                     href={`/components/${item.slug}`}
                     className="focus-ring rounded-sm text-foreground underline decoration-border underline-offset-4 hover:decoration-foreground pointer-coarse:min-w-11 pointer-coarse:py-2.5"
                   >
                     {item.name}
-                  </Link>
+                  </SiteLink>
                 ) : (
                   <span key={item.slug} className="text-muted-foreground">
                     {item.name}

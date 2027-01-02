@@ -1,8 +1,9 @@
 import type { Metadata } from "next";
-import Link from "next/link";
+import { SiteLink } from "@/components/site/site-link";
 import { notFound } from "next/navigation";
 import { CodeBlock, InstallTabs } from "@/components/site/code-block";
 import { ComponentPreview } from "@/components/site/component-preview";
+import { DemoCss } from "@/components/site/demo-css";
 import { Callout, PageHeader, Pager, PropsTable, SectionHeading, Step, Steps } from "@/components/site/docs-blocks";
 import { DocsPage } from "@/components/site/docs-layout";
 import { HtmlCanvasNotice } from "@/components/site/html-canvas-status";
@@ -11,7 +12,7 @@ import type { TocItem } from "@/components/site/toc";
 import { installTarget, registryNamespace, registryTemplate, siteConfig } from "@/config/site";
 import { getCategory, getComponent, getSiblings, readyComponents } from "@/content/components";
 import { docsLoaders } from "@/content/docs";
-import { highlight } from "@/lib/docs/highlight";
+import { demoUrl, sourceUrl } from "@/lib/docs/code-url";
 import { getInstallInfo, tokenCssSnippet, tokenStepIntro } from "@/lib/docs/install";
 import { componentFiles, extractDemoVariants, extractProps, readProjectFile } from "@/lib/docs/source";
 
@@ -48,15 +49,12 @@ export default async function ComponentPage({ params }: Params) {
     getInstallInfo(slug),
   ]);
 
-  const variants = await Promise.all(
-    // Only what the client needs: the highlighted HTML doubles as the copy source.
-    extractDemoVariants(demoSource).map(async ({ name, label, code }) => ({
-      name,
-      label,
-      lines: code.trimEnd().split("\n").length,
-      html: await highlight(code),
-    })),
-  );
+  const variants = extractDemoVariants(demoSource).map(({ name, label, code }) => ({
+    name,
+    label,
+    lines: code.trimEnd().split("\n").length,
+    src: demoUrl(slug, name),
+  }));
   const propGroups = extractProps(componentSource);
   const category = getCategory(entry.category);
   const { prev, next } = getSiblings(slug);
@@ -79,9 +77,9 @@ export default async function ComponentPage({ params }: Params) {
         description={entry.description}
         eyebrow={
           <p className="flex flex-wrap items-center gap-x-2 gap-y-1 text-[14px] text-muted-foreground">
-            <Link href={`/components?category=${category.id}`} className="focus-ring rounded-sm text-link hover:underline hover:underline-offset-4">
+            <SiteLink href={`/components?category=${category.id}`} className="focus-ring rounded-sm text-link hover:underline hover:underline-offset-4">
               {category.name}
-            </Link>
+            </SiteLink>
             <span aria-hidden="true">·</span>
             <span className="font-mono text-[12px] tabular-nums">v{entry.version}</span>
             {entry.isNew ? (
@@ -96,10 +94,12 @@ export default async function ComponentPage({ params }: Params) {
 
       {entry.category === "html-canvas" ? <HtmlCanvasNotice className="mb-6" /> : null}
 
+      <DemoCss slug={slug} />
       <ComponentPreview
         slug={slug}
         variants={variants}
-        copy={{ name: entry.name, description: entry.description, install: `npx shadcn@latest add ${installTarget(slug)}`, registry: `"${registryNamespace}": "${registryTemplate}"`, usage: docs.usage, source: componentSource }}
+        copy={{ name: entry.name, description: entry.description, install: `npx shadcn@latest add ${installTarget(slug)}`, registry: `"${registryNamespace}": "${registryTemplate}"`, usage: docs.usage, source: sourceUrl(files.component) }}
+        wide={entry.category === "navbars"}
       />
 
       <SectionHeading id="installation">Installation</SectionHeading>
@@ -107,9 +107,9 @@ export default async function ComponentPage({ params }: Params) {
       <InstallTabs kind="dlx" command={`shadcn@latest add ${installTarget(slug)}`} />
       <p className="mt-3 text-sm leading-6 text-muted-foreground">
         First time? Add the hantui registry to <code className="rounded-[5px] bg-surface-2 px-1.5 py-0.5 font-mono text-[0.85em] text-foreground">components.json</code> once, as shown in{" "}
-        <Link href="/docs/installation#cli" className="font-medium text-foreground underline decoration-border underline-offset-4 hover:decoration-foreground">
+        <SiteLink href="/docs/installation#cli" className="font-medium text-foreground underline decoration-border underline-offset-4 hover:decoration-foreground">
           Installation
-        </Link>
+        </SiteLink>
         .
       </p>
 
@@ -125,13 +125,13 @@ export default async function ComponentPage({ params }: Params) {
             Components use <code className="rounded-[5px] bg-surface-2 px-1.5 py-0.5 font-mono text-[0.85em] text-foreground">cn()</code>{" "}
             from <code className="rounded-[5px] bg-surface-2 px-1.5 py-0.5 font-mono text-[0.85em] text-foreground">lib/utils.ts</code>
             {libFiles.length ? " and the motion tokens below" : ""}. See{" "}
-            <Link href="/docs/installation" className="font-medium text-foreground underline decoration-border underline-offset-4 hover:decoration-foreground">
+            <SiteLink href="/docs/installation" className="font-medium text-foreground underline decoration-border underline-offset-4 hover:decoration-foreground">
               Installation
-            </Link>{" "}
+            </SiteLink>{" "}
             if you have not set them up yet.
           </p>
           {libFiles.map((file) => (
-            <CodeBlock key={file.path} code={file.source} lang="ts" title={file.path.replace(/^src\//, "")} collapsible />
+            <CodeBlock key={file.path} code={file.source} lang="ts" title={file.path.replace(/^src\//, "")} src={sourceUrl(file.path)} collapsible />
           ))}
         </Step>
         {tokenCss ? (
@@ -143,7 +143,7 @@ export default async function ComponentPage({ params }: Params) {
           </Step>
         ) : null}
         <Step title="Copy the source">
-          <CodeBlock code={componentSource} title={files.component.replace(/^src\//, "")} collapsible />
+          <CodeBlock code={componentSource} title={files.component.replace(/^src\//, "")} src={sourceUrl(files.component)} collapsible />
         </Step>
       </Steps>
 

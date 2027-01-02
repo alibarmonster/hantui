@@ -1,4 +1,4 @@
-import Link from "next/link";
+import { SiteLink } from "@/components/site/site-link";
 import { siteConfig } from "@/config/site";
 import { readyComponents } from "@/content/components";
 import { GhostWord } from "./ghost-word";
@@ -25,9 +25,9 @@ export function SiteFooter() {
           </p>
           <nav aria-label="Footer" className="grid grid-cols-2 gap-x-12 gap-y-1 sm:grid-cols-3">
             {links.map((link) => (
-              <Link key={link.href} href={link.href} className={linkClass}>
+              <SiteLink key={link.href} href={link.href} className={linkClass}>
                 {link.label}
-              </Link>
+              </SiteLink>
             ))}
             <a href={siteConfig.github} target="_blank" rel="noreferrer" className={linkClass}>
               <GitHubIcon className="size-4" />

@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import Link from "next/link";
+import { SiteLink } from "@/components/site/site-link";
 import { ArrowLeft, ArrowRight } from "lucide-react";
 import type { PropsGroup } from "@/lib/docs/types";
 import { cn } from "@/lib/utils";
@@ -159,7 +159,7 @@ export function Pager({
   return (
     <nav aria-label="Previous and next page" className="mt-16 grid grid-cols-2 gap-3 border-t border-border pt-8">
       {prev ? (
-        <Link
+        <SiteLink
           href={prev.href}
           className="focus-ring group flex flex-col gap-1 rounded-xl border border-border p-4 transition-colors hover:bg-surface"
         >
@@ -168,12 +168,12 @@ export function Pager({
             Previous
           </span>
           <span className="text-sm font-medium text-foreground">{prev.title}</span>
-        </Link>
+        </SiteLink>
       ) : (
         <span />
       )}
       {next ? (
-        <Link
+        <SiteLink
           href={next.href}
           className="focus-ring group flex flex-col items-end gap-1 rounded-xl border border-border p-4 text-right transition-colors hover:bg-surface"
         >
@@ -182,7 +182,7 @@ export function Pager({
             <ArrowRight className="size-3 transition-transform group-hover:translate-x-0.5" aria-hidden="true" />
           </span>
           <span className="text-sm font-medium text-foreground">{next.title}</span>
-        </Link>
+        </SiteLink>
       ) : null}
     </nav>
   );

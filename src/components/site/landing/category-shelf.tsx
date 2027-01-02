@@ -1,4 +1,4 @@
-import Link from "next/link";
+import { SiteLink } from "@/components/site/site-link";
 import { ArrowRight } from "lucide-react";
 import type { CategoryId } from "@/content/components";
 import { FitPreview } from "../fit-preview";
@@ -23,16 +23,16 @@ export function CategoryShelf({ categories }: { categories: ShelfCategory[] }) {
             <FitPreview slug={c.preview.slug} variant={c.preview.variant} category={c.id} className="aspect-[4/3] rounded-xl" />
           </div>
           <h3 className="mt-2.5 flex items-baseline justify-between gap-3 px-1 text-[15px] leading-snug font-semibold text-foreground sm:text-[17px]">
-            <Link href={`/components?category=${c.id}`} className="focus-ring rounded-sm underline-offset-4 group-hover:underline after:absolute after:inset-0 after:content-['']">
+            <SiteLink href={`/components?category=${c.id}`} className="focus-ring rounded-sm underline-offset-4 group-hover:underline after:absolute after:inset-0 after:content-['']">
               {c.name}
-            </Link>
+            </SiteLink>
             <span className="shrink-0 text-[14px] font-normal text-muted-foreground">{c.count}</span>
           </h3>
         </li>
       ))}
       {/* 22 categories leave two places in the last row at every width. */}
       <li className="relative col-span-2 flex flex-col">
-        <Link
+        <SiteLink
           href="/components"
           className="focus-ring group flex min-h-40 flex-1 flex-col justify-between rounded-xl bg-field p-5 text-field-foreground sm:p-7"
         >
@@ -41,7 +41,7 @@ export function CategoryShelf({ categories }: { categories: ShelfCategory[] }) {
             Search the library
             <ArrowRight className="size-4 transition-transform duration-150 group-hover:translate-x-1" aria-hidden="true" />
           </span>
-        </Link>
+        </SiteLink>
       </li>
     </ul>
   );

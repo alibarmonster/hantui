@@ -3,7 +3,7 @@ import { siteConfig } from "@/config/site";
 import { caveat, geistMono, geistPixel, hostGrotesk, playfair } from "@/lib/fonts";
 import { cn } from "@/lib/utils";
 import { themeScript } from "@/components/site/theme-switch";
-import "./globals.css";
+import "./site.css";
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteConfig.url),
