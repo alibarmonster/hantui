@@ -411,8 +411,8 @@
 /* The part of a name that matched the search. */
 mark {
   border-radius: 3px;
-  background-color: color-mix(in oklab, var(--ghost) 70%, transparent);
-  color: inherit;
+  background-color: var(--ghost);
+  color: var(--highlight-foreground);
 }
 
 /* Shiki output: let the container own background and spacing */

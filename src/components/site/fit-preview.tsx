@@ -46,8 +46,8 @@ const OVERRIDES: Record<string, { width?: number; cover?: boolean; plate?: numbe
 
 /** The narrowest a wide demo is laid out on a phone, where its own breakpoints give the phone layout. */
 const PHONE_WIDTH = 400;
-/** Air around a demo that fits inside its tile, in px. */
-const PAD = 20;
+/** Air around a demo that fits inside its tile, in px. Small tiles get less. */
+const MAX_PAD = 20;
 
 const useIsoLayoutEffect = typeof window === "undefined" ? useEffect : useLayoutEffect;
 
@@ -94,6 +94,7 @@ export function FitPreview({
       const w = outer.clientWidth;
       const h = outer.clientHeight;
       if (!w || !h) return;
+      const pad = Math.min(MAX_PAD, w * 0.06);
       const natural = inner.offsetHeight;
       const full = window.innerWidth < 640 ? Math.min(wanted, PHONE_WIDTH) : wanted;
       // A short demo of a fixed height is laid out narrower, so it fills the tile without losing its
@@ -107,12 +108,12 @@ export function FitPreview({
         // Edge to edge; a short demo may grow a little to reach the top and bottom.
         scale = Math.max(w / width, natural > 40 ? Math.min(h / natural, (w / width) * 1.4) : 0);
       } else {
-        scale = Math.min((w - PAD * 2) / width, natural > 40 ? (h - PAD * 2) / natural : Infinity);
+        scale = Math.min((w - pad * 2) / width, natural > 40 ? (h - pad * 2) / natural : Infinity);
         // A very tall demo is cropped at the bottom instead of shrinking until it can't be read.
-        scale = Math.max(scale, ((w - PAD * 2) / width) * 0.62);
+        scale = Math.max(scale, ((w - pad * 2) / width) * 0.62);
       }
-      const tall = natural * scale > h - (cover ? 0 : PAD);
-      const next = { width, scale, left: (w - width * scale) / 2, top: tall ? (cover ? 0 : PAD) : (h - natural * scale) / 2 };
+      const tall = natural * scale > h - (cover ? 0 : pad);
+      const next = { width, scale, left: (w - width * scale) / 2, top: tall ? (cover ? 0 : pad) : (h - natural * scale) / 2 };
       setLayout((prev) =>
         prev && prev.width === next.width && Math.abs(prev.scale - next.scale) < 0.004 && Math.abs(prev.top - next.top) < 1 && Math.abs(prev.left - next.left) < 1 ? prev : next,
       );
