@@ -311,4 +311,5 @@ export const demoLoaders: Record<string, () => Promise<Record<string, unknown>>>
   "dot-critter-loaders": () => import("@/components/ui/dot-critter-loaders/demo"),
   "dot-capacity-plans": () => import("@/components/ui/dot-capacity-plans/demo"),
   "prism-dot-cards": () => import("@/components/ui/prism-dot-cards/demo"),
+  "melt-calendar": () => import("@/components/ui/melt-calendar/demo"),
 };

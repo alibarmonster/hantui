@@ -4,10 +4,11 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ## [Unreleased]
 
-Work toward 0.6.0: 17 new components, all in existing categories. No breaking changes.
+Work toward 0.6.0: 18 new components, all in existing categories. No breaking changes.
 
 ### Added
 
+- **Inputs & Forms**: Melt Calendar (#328), a calendar whose picked days melt into one island with round inner corners, and tear apart again when one is removed. Click, drag or Shift+click to pick days or a range; the count rolls, disabled days push back and holidays carry a dot.
 - **Cards & Layout**: Prism Dot Cards (#316), cards with shaded dotted forms (a wing, a horizon, an arch, rings, a knot and a fern) that turn prismatic around a shared pointer, fray into a trail and split red and blue at the rim. PrismDots puts one form in any box.
 - **Marketing Sections & Logo Clouds**: Dot Capacity Plans (#296), pricing cards that draw each plan's limit as dots in the same grid. One slider marks your number in every card, turns the overflow into rings and lifts the cheapest plan that fits.
 - **Loaders, AI & Widgets**: Dot Critter Loaders (#304), twelve dotted animals that each act out a job, play an ending when it resolves and look at you when it fails, with a terminal window that runs a list of tasks.

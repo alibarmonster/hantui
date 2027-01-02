@@ -22,6 +22,7 @@ export const releases: Release[] = [
       {
         type: "Added",
         items: [
+          "Melt Calendar: picked days join into one liquid shape and tear apart again when you remove one.",
           "Prism Dot Cards: grey dotted drawings that break into color where you point.",
           "Dot Capacity Plans: every plan shows its limit as dots, and one slider picks the plan for you.",
           "Dot Critter Loaders: twelve dotted animals act out your tasks and finish them when your promise does.",
