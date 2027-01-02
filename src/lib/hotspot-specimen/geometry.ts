@@ -45,12 +45,16 @@ const clamp01 = (v: number): number => (v < 0 ? 0 : v > 1 ? 1 : v);
 const clamp = (v: number, lo: number, hi: number): number => (v < lo ? lo : v > hi ? hi : v);
 const round2 = (v: number): number => Math.round(v * 100) / 100;
 
-/** Computes the fixed-grid and specimen bounding geometry for a given container size. */
+/**
+ * Computes the fixed-grid and specimen bounding geometry for a given container size.
+ * `reserve` is the height in px that the text at the bottom needs, so the specimen ends above it.
+ */
 export function computeStageGeometry(
   width: number,
   height: number,
   cell: number,
   aspect: number,
+  reserve = 0,
 ): StageGeometry {
   const safeW = Math.max(1, width);
   const safeH = Math.max(1, height);
@@ -67,7 +71,7 @@ export function computeStageGeometry(
   const padX = compact ? safeW * 0.02 : safeW * 0.035;
   const topPad = compact ? safeH * 0.06 : safeH * 0.045;
   const availW = safeW - padX * 2;
-  const availH = safeH * (compact ? 0.58 : 0.77);
+  const availH = Math.max(safeH * 0.3, Math.min(safeH * (compact ? 0.58 : 0.77), safeH - topPad - Math.max(0, reserve)));
 
   let specWidth = availW;
   let specHeight = specWidth / cropAspect;

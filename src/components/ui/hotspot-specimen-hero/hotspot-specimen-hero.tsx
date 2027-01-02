@@ -237,6 +237,7 @@ export function HotspotSpecimenHero({
 }: HotspotSpecimenHeroProps) {
   const hostRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
+  const textRef = useRef<HTMLDivElement>(null);
   const mountedRef = useRef(true);
   const submitSeqRef = useRef(0);
   const submitTimerRef = useRef<number | undefined>(undefined);
@@ -257,9 +258,10 @@ export function HotspotSpecimenHero({
   const [focusedId, setFocusedId] = useState<string | null>(null);
   const [announcement, setAnnouncement] = useState("");
   const [tokenLightStage, setTokenLightStage] = useState(false);
-  const [stageSize, setStageSize] = useState<{ width: number; height: number }>({
+  const [stageSize, setStageSize] = useState<{ width: number; height: number; reserve: number }>({
     width: 960,
     height: 600,
+    reserve: 140,
   });
 
   const effectiveLoading = state === "loading" || internalLoading;
@@ -288,7 +290,7 @@ export function HotspotSpecimenHero({
 
   // Derived DOM button positions (SSR-ready and updated reactively on resize or hotspot swaps).
   const buttonLayouts = useMemo<HotspotButtonLayout[]>(() => {
-    const geom = computeStageGeometry(stageSize.width, stageSize.height, safeCell, subjectMeta.aspect);
+    const geom = computeStageGeometry(stageSize.width, stageSize.height, safeCell, subjectMeta.aspect, stageSize.reserve);
     const chosen = selectVisibleHotspots(resolvedHotspots, geom);
     const prelim = chosen.map((item) => {
       const clampedU = clamp(item.x, geom.uMin + 0.07, geom.uMax - 0.07);
@@ -318,13 +320,13 @@ export function HotspotSpecimenHero({
       }
       return { ...entry, pillEdge };
     });
-  }, [stageSize.width, stageSize.height, safeCell, subjectMeta.aspect, resolvedHotspots]);
+  }, [stageSize.width, stageSize.height, stageSize.reserve, safeCell, subjectMeta.aspect, resolvedHotspots]);
 
   // Shared mutable state read by the single rAF loop (zero React re-renders per frame).
   const runtimeRef = useRef({
     source: null as Gray | null,
     aspect: subjectMeta.aspect,
-    geom: computeStageGeometry(960, 600, safeCell, subjectMeta.aspect),
+    geom: computeStageGeometry(960, 600, safeCell, subjectMeta.aspect, 140),
     hotspots: resolvedHotspots,
     loading: effectiveLoading,
     hoveredId: null as string | null,
@@ -515,13 +517,13 @@ export function HotspotSpecimenHero({
     renderer.syncHotspots(runtimeRef.current.hotspots);
 
     let rafSizeId = 0;
-    const scheduleStageSize = (width: number, height: number) => {
+    const scheduleStageSize = (width: number, height: number, reserve: number) => {
       if (rafSizeId) window.cancelAnimationFrame(rafSizeId);
       rafSizeId = window.requestAnimationFrame(() => {
         rafSizeId = 0;
         if (!mountedRef.current) return;
         setStageSize((prev) =>
-          prev.width === width && prev.height === height ? prev : { width, height },
+          prev.width === width && prev.height === height && prev.reserve === reserve ? prev : { width, height, reserve },
         );
       });
     };
@@ -532,9 +534,11 @@ export function HotspotSpecimenHero({
       isPaused: () => !runtimeRef.current.source,
       resize: (frame) => {
         const rt = runtimeRef.current;
-        rt.geom = computeStageGeometry(frame.width, frame.height, safeCell, rt.aspect);
+        const text = textRef.current;
+        const reserve = text ? Math.round(text.offsetHeight - parseFloat(getComputedStyle(text).paddingTop)) : 0;
+        rt.geom = computeStageGeometry(frame.width, frame.height, safeCell, rt.aspect, reserve);
         renderer.invalidate();
-        scheduleStageSize(frame.width, frame.height);
+        scheduleStageSize(frame.width, frame.height, reserve);
       },
       render: (frame) => {
         const rt = runtimeRef.current;
@@ -686,7 +690,7 @@ export function HotspotSpecimenHero({
       aria-labelledby={headingId}
       className={cn(
         "@container relative isolate w-full overflow-hidden rounded-2xl border select-none",
-        "min-h-[560px] @sm:min-h-[600px] @lg:min-h-[640px]",
+        "min-h-[620px] @sm:min-h-[640px] @lg:min-h-[700px]",
         className,
       )}
       style={{
@@ -699,7 +703,7 @@ export function HotspotSpecimenHero({
         onPointerMove={handlePointerMove}
         onPointerLeave={handlePointerLeave}
         onPointerCancel={handlePointerLeave}
-        className="relative flex min-h-[560px] w-full flex-col justify-end @sm:min-h-[600px] @lg:min-h-[640px]"
+        className="relative flex min-h-[620px] w-full flex-col justify-end @sm:min-h-[640px] @lg:min-h-[700px]"
       >
         {/* Fixed-grid dotted specimen and multi-mode lenses canvas */}
         <canvas
@@ -856,7 +860,7 @@ export function HotspotSpecimenHero({
         ) : null}
 
         {/* Lower overlay: Editorial headline lower left, labelled input + button lower right */}
-        <div className="relative z-10 grid w-full grid-cols-1 items-end gap-5 px-5 pt-28 pb-6 @md:grid-cols-[minmax(0,1fr)_minmax(0,440px)] @md:gap-8 @md:px-9 @md:pt-16 @md:pb-8 @xl:px-12 @xl:pb-10">
+        <div ref={textRef} className="relative z-10 grid w-full grid-cols-1 items-end gap-5 px-5 pt-28 pb-6 @md:grid-cols-[minmax(0,1fr)_minmax(0,440px)] @md:gap-8 @md:px-9 @md:pt-16 @md:pb-8 @xl:px-12 @xl:pb-10">
           <div className="min-w-0">
             <h1
               id={headingId}
