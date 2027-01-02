@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import path from "node:path";
+import sharp from "sharp";
 import {
   getMeadowLayers,
   MEADOW_SCENE_IDS,
@@ -47,7 +48,23 @@ function assertLayerSet(layers: readonly MeadowLayer[], label: string): void {
   );
 }
 
-export function run(): void {
+/** Columns at each side of a cloud layer that must stay empty. */
+const CLOUD_MARGIN_PX = 6;
+
+/** Cloud layers drift sideways, so paint touching the image edge would slide into view as a straight cut. */
+async function assertCloudClearOfEdges(src: string): Promise<void> {
+  const file = path.join(process.cwd(), "public", src.slice(1));
+  const { data, info } = await sharp(file).ensureAlpha().extractChannel("alpha").raw().toBuffer({ resolveWithObject: true });
+  let strongest = 0;
+  for (let y = 0; y < info.height; y++) {
+    for (let x = 0; x < CLOUD_MARGIN_PX; x++) {
+      strongest = Math.max(strongest, data[y * info.width + x], data[(y + 1) * info.width - 1 - x]);
+    }
+  }
+  assert.ok(strongest <= 8, `${src}: a cloud touches the side of the image (alpha ${strongest}) and would look cut off as it drifts`);
+}
+
+export async function run(): Promise<void> {
   assert.deepEqual([...MEADOW_SCENE_IDS], [...EXPECTED_SCENES], "MEADOW_SCENE_IDS should list all six scenes");
   assert.deepEqual([...MEADOW_TIMES], [...EXPECTED_TIMES], "MEADOW_TIMES should list morning, noon, evening");
 
@@ -79,4 +96,12 @@ export function run(): void {
     assert.deepEqual(getMeadowLayers("meadow", time), timeLayers, `getMeadowLayers("meadow", "${time}") must return its time layers`);
   }
   assert.equal(skySrcs.size, 3, "meadow morning, noon and evening must have distinct painted sky layers");
+
+  const clouds = new Set<string>();
+  for (const id of EXPECTED_SCENES) {
+    for (const time of EXPECTED_TIMES) {
+      for (const layer of getMeadowLayers(id, time)) if (layer.role === "cloud") clouds.add(layer.src);
+    }
+  }
+  for (const src of clouds) await assertCloudClearOfEdges(src);
 }

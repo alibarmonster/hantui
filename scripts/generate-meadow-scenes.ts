@@ -1480,22 +1480,31 @@ function beehive(x: number, y: number, k: number, colors: readonly [string, stri
   return out.join("");
 }
 
-/** Flat-bottomed cumulus puff with a warm belly. */
-function cumulus(id: string, cx: number, base: number, k: number): string {
-  const lumps: readonly (readonly [number, number, number])[] = [
-    [-82, -6, 24],
-    [-48, -22, 34],
-    [0, -36, 44],
-    [46, -24, 34],
-    [82, -8, 25],
-  ];
-  const circles = (dy: number, fill: string) =>
-    lumps
-      .map(([dx, ly, r]) => `<circle cx="${f(cx + dx * k)}" cy="${f(base + (ly + dy) * k)}" r="${f(r * k)}" fill="${fill}"/>`)
-      .join("");
+/** A heaped cloud on a rounded, shaded belly with a wisp trailing off to one side (`lean` 1 or -1). */
+function cumulus(id: string, cx: number, base: number, k: number, lean: number): string {
+  const px = (dx: number) => f(cx + dx * k * lean);
+  const py = (dy: number) => f(base + dy * k);
+  const puff = (dx: number, dy: number, rx: number, ry: number, fill: string, opacity = 1) =>
+    `<ellipse cx="${px(dx)}" cy="${py(dy)}" rx="${f(rx * k)}" ry="${f(ry * k)}" fill="${fill}" opacity="${opacity}"/>`;
   return (
-    `<clipPath id="${id}"><rect x="${f(cx - 130 * k)}" y="${f(base - 110 * k)}" width="${f(260 * k)}" height="${f(110 * k)}"/></clipPath>` +
-    `<g clip-path="url(#${id})">${circles(0, "#f8c8ac")}${circles(-9, "#fff6e4")}</g>`
+    linGrad(
+      id,
+      [
+        [0, "#fffaf0"],
+        [0.5, "#fdeedd"],
+        [0.78, "#f2cfc6"],
+        [1, "#c3b1d8"],
+      ],
+      `gradientUnits="userSpaceOnUse" x1="0" y1="${py(-78)}" x2="0" y2="${py(4)}"`,
+    ) +
+    `<path d="M ${px(-98)} ${py(-10)} C ${px(-96)} ${py(-32)} ${px(-74)} ${py(-40)} ${px(-60)} ${py(-36)} C ${px(-52)} ${py(-60)} ${px(-26)} ${py(-66)} ${px(-14)} ${py(-58)} ` +
+    `C ${px(-4)} ${py(-82)} ${px(34)} ${py(-82)} ${px(42)} ${py(-54)} C ${px(62)} ${py(-58)} ${px(76)} ${py(-44)} ${px(76)} ${py(-32)} ` +
+    `C ${px(92)} ${py(-32)} ${px(112)} ${py(-24)} ${px(132)} ${py(-20)} C ${px(112)} ${py(-8)} ${px(74)} ${py(2)} ${px(18)} ${py(3)} C ${px(-40)} ${py(5)} ${px(-96)} ${py(6)} ${px(-98)} ${py(-10)} Z" fill="url(#${id})"/>` +
+    puff(12, -58, 24, 15, "#ffffff", 0.9) +
+    puff(-36, -44, 20, 12, "#fffdf6", 0.85) +
+    puff(56, -38, 16, 9, "#fffaf0", 0.75) +
+    puff(-18, -10, 62, 7, "#cdb6d6", 0.5) +
+    puff(44, -14, 40, 6, "#d9b9cf", 0.42)
   );
 }
 
@@ -1517,12 +1526,12 @@ function buildFlowersScene(): SceneJob {
   );
 
   const cloudSvg = wrapSvg(
-    blurFilter("flc-soft", 2.4),
+    blurFilter("flc-soft", 3),
     `<g filter="url(#flc-soft)">` +
-      cumulus("flc-a", 112, 232, 1.08) +
-      cumulus("flc-b", 926, 176, 0.86) +
-      cumulus("flc-c", 292, 304, 0.46) +
-      cumulus("flc-d", 824, 292, 0.52) +
+      cumulus("flc-a", 126, 222, 0.98, 1) +
+      cumulus("flc-b", 906, 168, 0.8, -1) +
+      cumulus("flc-c", 292, 300, 0.44, 1) +
+      cumulus("flc-d", 812, 288, 0.5, -1) +
       `</g>`,
   );
 
@@ -2214,13 +2223,13 @@ function buildEveningScene(): SceneJob {
   const cloudSvg = wrapSvg(
     blurFilter("evc-soft", 2.6),
     `<g filter="url(#evc-soft)">` +
-      streak(190, 196, 430, 22, "#d97f90", 0.86) +
-      streak(152, 208, 260, 12, "#ffbd94", 0.9) +
+      streak(216, 196, 390, 22, "#d97f90", 0.86) +
+      streak(172, 208, 250, 12, "#ffbd94", 0.9) +
       streak(520, 142, 250, 12, "#9a6a9e", 0.8) +
-      streak(900, 198, 360, 20, "#c9768e", 0.84) +
-      streak(950, 212, 220, 10, "#ffb58e", 0.92) +
+      streak(848, 198, 306, 20, "#c9768e", 0.84) +
+      streak(886, 212, 196, 10, "#ffb58e", 0.92) +
       streak(760, 286, 230, 10, "#ffc796", 0.88) +
-      streak(86, 114, 240, 10, "#6f5b98", 0.7) +
+      streak(146, 114, 230, 10, "#6f5b98", 0.7) +
       streak(430, 274, 200, 8, "#ffc796", 0.72) +
       `</g>`,
   );

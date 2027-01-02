@@ -7,8 +7,8 @@ async function main() {
   const folder = path.join(process.cwd(), "scripts/checks");
   const files = fs.readdirSync(folder).filter((file) => file.endsWith(".ts")).sort();
   for (const file of files) {
-    const { run } = (await import(pathToFileURL(path.join(folder, file)).href)) as { run: () => void };
-    run();
+    const { run } = (await import(pathToFileURL(path.join(folder, file)).href)) as { run: () => void | Promise<void> };
+    await run();
     process.stdout.write(`ok ${file}\n`);
   }
 }

@@ -931,7 +931,7 @@ export function GrainMeadowHero({
                   >
                     <div
                       data-meadow-cloud={isCloud ? "true" : undefined}
-                      className="absolute inset-0 will-change-transform"
+                      className={cn("absolute inset-0 will-change-transform", isCloud && "[container-type:size]")}
                     >
                       <picture className="contents">
                         <img
@@ -942,7 +942,12 @@ export function GrainMeadowHero({
                           width={sceneMeta.width}
                           height={sceneMeta.height}
                           decoding="async"
-                          className="size-full object-cover object-[50%_46%] @[48rem]:object-center"
+                          // A drifting cloud covers the hero uncropped: cropping it to the box would show a straight cut.
+                          className={
+                            isCloud
+                              ? "absolute top-1/2 left-1/2 aspect-[8/5] h-auto w-[max(100cqw,160cqh)] max-w-none -translate-x-1/2 -translate-y-1/2"
+                              : "size-full object-cover object-[50%_46%] @[48rem]:object-center"
+                          }
                         />
                       </picture>
                     </div>
