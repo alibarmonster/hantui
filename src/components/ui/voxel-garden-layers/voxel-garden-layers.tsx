@@ -768,7 +768,7 @@ export function VoxelGardenLayers({
       ref={rootRef}
       onKeyDown={handleRootKeyDown}
       className={cn(
-        "@container relative w-full overflow-hidden rounded-2xl border border-border bg-background px-4 py-6 text-foreground @min-[640px]:px-8 @min-[640px]:py-9",
+        "@container relative w-full overflow-hidden rounded-2xl border border-border bg-background px-4 py-6 text-foreground sm:px-8 sm:py-9",
         className,
       )}
     >
