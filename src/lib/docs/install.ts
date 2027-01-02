@@ -204,6 +204,7 @@ const LIB_FILES: Record<string, string> = {
   "@/lib/call-creatures/raster": "src/lib/call-creatures/raster.ts",
   "@/lib/call-creatures/paths": "src/lib/call-creatures/paths.ts",
   "@/lib/call-creatures/paint": "src/lib/call-creatures/paint.ts",
+  "@/lib/bird-sky/sky": "src/lib/bird-sky/sky.ts",
 };
 
 const UTILS_PACKAGES = ["clsx", "tailwind-merge"];
