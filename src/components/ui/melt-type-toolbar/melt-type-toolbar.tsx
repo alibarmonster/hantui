@@ -732,7 +732,7 @@ export function MeltTypeToolbar({
       <div
         data-tool="bar"
         onScroll={() => inkRef.current?.update()}
-        className="relative flex gap-[3px] overflow-x-auto p-1.5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+        className="relative flex gap-px overflow-x-auto p-1.5 sm:gap-[3px] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
       >
         {list.map((item) => {
           const panel = hasPanel(item);
@@ -753,7 +753,7 @@ export function MeltTypeToolbar({
               onPointerEnter={(event) => event.pointerType !== "touch" && hint(item.id)}
               onFocus={(event) => onFocus(event, item.id)}
               onKeyDown={onBarKeyDown}
-              className={cn(TILE, "grid h-11 w-[50px] shrink-0 place-items-center rounded-[13px]", on ? colors.on : colors.hover)}
+              className={cn(TILE, "grid h-11 w-[50px] min-w-11 place-items-center rounded-[13px]", on ? colors.on : colors.hover)}
             >
               <span aria-hidden="true" className="grid place-items-center">
                 {item.icon}

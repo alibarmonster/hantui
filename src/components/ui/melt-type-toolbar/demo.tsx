@@ -23,7 +23,7 @@ const CARD = "@container relative w-full max-w-[520px] rounded-[22px] border-[6p
 export function Default() {
   const [value, setValue] = useState(START);
   return (
-    <div className={`${CARD} mx-auto flex min-h-[340px] flex-col justify-between gap-6 px-3 pt-4 pb-3`}>
+    <div className={`${CARD} mx-auto flex min-h-[340px] flex-col justify-between gap-6 px-2 pt-4 pb-2 sm:px-3 sm:pb-3`}>
       <p className="px-2 tracking-tight break-words" style={styleOf(value)}>
         The ferry is late
         <br />
