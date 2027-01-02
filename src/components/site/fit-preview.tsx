@@ -81,9 +81,20 @@ export function FitPreview({
   useEffect(() => {
     const el = box.current;
     if (!el || eager) return;
-    const observer = new IntersectionObserver(([entry]) => setNear(entry.isIntersecting), { rootMargin: "160px 0px" });
+    // A tile has to stay near for a moment, so a fast scroll doesn't start everything it passes.
+    let timer = 0;
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        window.clearTimeout(timer);
+        timer = window.setTimeout(() => setNear(entry.isIntersecting), entry.isIntersecting ? 90 : 0);
+      },
+      { rootMargin: "160px 0px" },
+    );
     observer.observe(el);
-    return () => observer.disconnect();
+    return () => {
+      window.clearTimeout(timer);
+      observer.disconnect();
+    };
   }, [eager]);
 
   useIsoLayoutEffect(() => {

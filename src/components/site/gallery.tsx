@@ -172,7 +172,8 @@ export function Gallery({ previews, techniques }: { previews: Record<string, str
   const commit = (next: Partial<Filters>) => {
     window.clearTimeout(timer.current);
     const merged = { ...parse(window.location.search), q: text, ...next };
-    window.history.replaceState(window.history.state, "", `${window.location.pathname}${toSearch(merged)}`);
+    // No state of our own: Next adds its own and its router learns the new address.
+    window.history.replaceState(null, "", `${window.location.pathname}${toSearch(merged)}`);
     setDraft(null);
     window.dispatchEvent(new Event(URL_EVENT));
   };
