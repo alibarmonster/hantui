@@ -321,4 +321,5 @@ export const docsLoaders: Record<string, () => Promise<{ docs: ComponentDocs }>>
   "melt-price-range": () => import("@/components/ui/melt-price-range/docs"),
   "melt-type-toolbar": () => import("@/components/ui/melt-type-toolbar/docs"),
   "agent-deck-paywall": () => import("@/components/ui/agent-deck-paywall/docs"),
+  "coin-connect-sheet": () => import("@/components/ui/coin-connect-sheet/docs"),
 };

@@ -189,6 +189,7 @@ const rows: Record<CategoryId, Row[]> = {
     ["notification-badge", "Notification Badge", "A diagonal slide, spring pop and rolling count.", "ready"],
     ["error-shake-field", "Error Shake Field", "A crisp shake with a message that slides down.", "ready"],
     ["banner-stack", "Banner Stack", "Banners stacked three deep; dismissing reorders the deck.", "ready"],
+    ["coin-connect-sheet", "Coin Connect Sheet", "A sheet that connects accounts while a ring of coins turns and the page behind fills in.", "ready", V060],
   ],
   navigation: [
     ["dock", "Dock", "Icons magnify based on cursor distance, with tooltips.", "ready"],
