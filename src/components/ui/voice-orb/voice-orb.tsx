@@ -1,8 +1,11 @@
 "use client";
 
-import { useEffect, useId, useRef, type ComponentProps } from "react";
+import { useEffect, useId, useRef, useState, type ComponentProps } from "react";
 import { motion, useMotionValue, useReducedMotion, useSpring, useTransform } from "motion/react";
+import { cssColorToRgb, type Vec3 } from "@/lib/color";
 import { cn } from "@/lib/utils";
+import { GLASS_ORB_FRAGMENT } from "@/lib/webgl/glass-orb.glsl";
+import { useShaderCanvas } from "@/lib/webgl/use-shader-canvas";
 
 export type VoiceOrbState = "idle" | "listening" | "thinking" | "speaking";
 
@@ -23,6 +26,7 @@ export interface VoiceOrbProps
 }
 
 const STATE_TEXT: Record<VoiceOrbState, string> = { idle: "idle", listening: "listening", thinking: "thinking", speaking: "speaking" };
+const PACE: Record<VoiceOrbState, number> = { idle: 0.55, listening: 1, thinking: 1.8, speaking: 1.25 };
 const POINTS = 10;
 
 /** Smooth closed path through points (Catmull-Rom converted to cubic Béziers). */
@@ -60,6 +64,34 @@ export function VoiceOrb({
   useEffect(() => {
     live.current = { ...live.current, state, level, reduce: !!reduceMotion };
   });
+  // The glass orb. Its colors may be theme variables, so they are read from the page once it is there.
+  const [palette, setPalette] = useState<Vec3[] | null>(null);
+  const colorKey = colors.join("|");
+  useEffect(() => {
+    const root = rootRef.current;
+    if (!root) return;
+    const readColors = () => setPalette(colorKey.split("|").map((color) => cssColorToRgb(color, root).map((channel) => channel / 255) as Vec3));
+    const frame = requestAnimationFrame(readColors);
+    // Theme switches change what the variables resolve to.
+    const theme = new MutationObserver(readColors);
+    theme.observe(document.documentElement, { attributes: true, attributeFilter: ["class", "data-theme", "style"] });
+    return () => {
+      cancelAnimationFrame(frame);
+      theme.disconnect();
+    };
+  }, [colorKey]);
+  const loud = useRef(0);
+  const { ref: glassRef, status } = useShaderCanvas<HTMLSpanElement>({
+    fragmentShader: GLASS_ORB_FRAGMENT,
+    maxDpr: 2,
+    speed: PACE[state],
+    staticTime: 3,
+    uniforms: () => {
+      const [first, second, third] = palette ?? [[0.4, 0.4, 0.9], [0.55, 0.36, 0.96], [0.13, 0.83, 0.93]];
+      return { u_inner: third, u_middle: first, u_outer: second, u_size: 0.286, u_wobble: 0.014 + loud.current * 0.05, u_level: loud.current, u_activity: 1, u_glow: 0 };
+    },
+  });
+  const glass = palette !== null && (status === "running" || status === "static");
   // The orb swells with the (smoothed) level; the glow brightens with it.
   const loudness = useMotionValue(0);
   const smooth = useSpring(loudness, { stiffness: 220, damping: 24 });
@@ -102,7 +134,8 @@ export function VoiceOrb({
       const { state: s, level, reduce } = live.current;
       const target = meter.current ? meter.current() : level;
       lv += (target - lv) * 0.2;
-      loudness.set(s === "idle" ? 0 : lv);
+      loud.current = s === "idle" ? 0 : lv;
+      loudness.set(loud.current);
       const time = t / 1000;
       const base = reduce ? 0 : s === "idle" ? 0.025 : s === "thinking" ? 0.06 : 0.035;
       // Under reduced motion the outline holds still; the glow still follows the voice.
@@ -152,7 +185,7 @@ export function VoiceOrb({
         width={size}
         height={size}
         aria-hidden="true"
-        className="relative overflow-visible"
+        className={cn("relative overflow-visible transition-opacity duration-500", glass && "opacity-0")}
         style={{ scale: reduceMotion ? 1 : scale }}
         // While thinking, the gradient slowly turns.
         animate={state === "thinking" && !reduceMotion ? { rotate: 360 } : { rotate: 0 }}
@@ -168,6 +201,8 @@ export function VoiceOrb({
         <path ref={pathRef} fill={`url(#${gradientId})`} d="M10,50a40,40 0 1,0 80,0a40,40 0 1,0 -80,0" />
         <ellipse cx="38" cy="34" rx="16" ry="10" fill="white" opacity={0.28} />
       </motion.svg>
+      {/* The outline above stands in until the shader runs, and wherever WebGL2 doesn't. */}
+      <span ref={glassRef} aria-hidden="true" className={cn("pointer-events-none absolute inset-[-20%] transition-opacity duration-500", !glass && "opacity-0")} />
     </div>
   );
 }

@@ -1,3 +1,4 @@
+import { markDrawable, reportDraw, requestCanvasPaint } from "@/lib/html-canvas/setup";
 import { getHtmlCanvasSupport } from "@/lib/html-canvas/support";
 
 /* eslint-disable @typescript-eslint/no-explicit-any -- the API is not in lib.dom yet */
@@ -28,8 +29,9 @@ export function createElementTexture(gl: WebGL2RenderingContext): ElementTexture
  * Uploads an element's current rendering into `target`. Call it from the canvas `paint` event or on
  * resize, never every frame. Returns false when the element could not be uploaded.
  *
- * - 155+: measures with `captureElementImage`, allocates once with `texImage2D(…, null)` (again only
- *   when the size changes), then copies with `texElementSubImage2D`.
+ * - 155+: measures with `getElementImageDefaultSize` (backing-store px, often fractional), allocates
+ *   once with `texImage2D(…, null)` (again only when the size changes), then copies with
+ *   `texElementSubImage2D`. Builds without the measuring call use the layout size and the pixel ratio.
  * - 150–154: `texElementImage2D(target, internalformat, element)`.
  * - legacy: `texElementImage2D(target, level, internalformat, format, type, element)`.
  */
@@ -46,12 +48,17 @@ export function uploadElementTexture(gl: WebGL2RenderingContext, target: Element
   try {
     if (support.version === "155+" && typeof g.texElementSubImage2D === "function") {
       const canvas = gl.canvas as any;
-      let natural = { width, height };
-      if (typeof canvas.captureElementImage === "function") {
-        const image = canvas.captureElementImage(element);
-        natural = { width: image.width, height: image.height };
-        image.close?.();
+      // Just marked: there is no snapshot yet, the next paint event brings one.
+      if (markDrawable(element, support)) {
+        requestCanvasPaint(canvas);
+        return false;
       }
+      const ratio = canvas.clientWidth ? canvas.width / canvas.clientWidth : window.devicePixelRatio || 1;
+      const measured = typeof canvas.getElementImageDefaultSize === "function" ? canvas.getElementImageDefaultSize(element) : null;
+      const natural = {
+        width: Math.max(1, Math.ceil(measured?.width || width * ratio)),
+        height: Math.max(1, Math.ceil(measured?.height || height * ratio)),
+      };
       if (!target.allocated || target.allocated.width !== natural.width || target.allocated.height !== natural.height) {
         gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, natural.width, natural.height, 0, gl.RGBA, gl.UNSIGNED_BYTE, null);
         target.allocated = natural;
@@ -65,8 +72,9 @@ export function uploadElementTexture(gl: WebGL2RenderingContext, target: Element
       return false;
     }
   } catch {
-    return false;
+    return reportDraw(gl.canvas as HTMLCanvasElement, false);
   }
+  reportDraw(gl.canvas as HTMLCanvasElement, true);
   target.width = width;
   target.height = height;
   return true;

@@ -2,9 +2,10 @@
 
 import { useEffect, useMemo, useRef, useState, type ComponentProps, type CSSProperties, type PointerEvent as ReactPointerEvent, type ReactNode } from "react";
 import { Dialog } from "radix-ui";
-import { AnimatePresence, animate, motion, useMotionTemplate, useMotionValue, useReducedMotion, useSpring, useTransform } from "motion/react";
+import { AnimatePresence, animate, motion, useMotionValue, useReducedMotion, useSpring, useTransform } from "motion/react";
 import { RotateCw, X } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { SurfaceLight } from "@/lib/webgl/surface-light";
 import { duration, ease, spring } from "@/lib/motion";
 import { runCanvasLoop, type CanvasLoop } from "@/lib/glyph/canvas-loop";
 import { blitPixelBuffer, createPixelBuffer, type PixelBuffer } from "@/lib/pixel-art/sprites";
@@ -109,8 +110,6 @@ function StarEmblem() {
   );
 }
 
-const FOIL = "linear-gradient(115deg,transparent 20%,rgb(255 255 255/0.55) 38%,rgb(125 211 252/0.5) 46%,rgb(192 132 252/0.5) 54%,rgb(253 230 138/0.5) 62%,transparent 80%)";
-
 interface FaceProps {
   card: BurstPackCard;
   className?: string;
@@ -137,6 +136,17 @@ function CardFace({ card, className, children }: FaceProps) {
   );
 }
 
+/** Light on the inflated pouch, which sways a little so its reflections never sit still. */
+function PackLight({ still }: { still: boolean }) {
+  const sway = useMotionValue(0);
+  useEffect(() => {
+    if (still) return;
+    const playback = animate(sway, [-11, 11], { duration: 3, repeat: Infinity, repeatType: "mirror", ease: "easeInOut" });
+    return () => playback.stop();
+  }, [still, sway]);
+  return <SurfaceLight rotateY={sway} finish="metal" bow={1.5} radius={2} perspective={500} />;
+}
+
 interface RevealedCardProps {
   card: BurstPackCard;
   slot: number;
@@ -151,10 +161,6 @@ function RevealedCard({ card, slot, count, tilt, fly, onSelect }: RevealedCardPr
   const rotateX = useSpring(0, { stiffness: 260, damping: 20 });
   const rotateY = useSpring(0, { stiffness: 260, damping: 20 });
   const lift = useSpring(0, { stiffness: 300, damping: 22 });
-  const glareX = useMotionValue(50);
-  const glareY = useMotionValue(50);
-  const glare = useMotionTemplate`radial-gradient(circle at ${glareX}% ${glareY}%, rgb(255 255 255 / 0.55), transparent 55%)`;
-  const foilPosition = useTransform(glareX, (v) => `${v}% 50%`);
 
   function onPointerMove(event: ReactPointerEvent<HTMLButtonElement>) {
     if (event.pointerType === "touch" || reduceMotion) return;
@@ -164,8 +170,6 @@ function RevealedCard({ card, slot, count, tilt, fly, onSelect }: RevealedCardPr
     rotateY.set((x - 0.5) * 16);
     rotateX.set((0.5 - y) * 16);
     lift.set(-8);
-    glareX.set(x * 100);
-    glareY.set(y * 100);
   }
   function onPointerLeave() {
     rotateX.set(0);
@@ -198,8 +202,7 @@ function RevealedCard({ card, slot, count, tilt, fly, onSelect }: RevealedCardPr
         className="absolute inset-0 cursor-pointer rounded-[10%/7%] outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
       >
         <CardFace card={card}>
-          {card.rarity === "holo" ? <motion.span aria-hidden="true" style={{ backgroundImage: FOIL, backgroundSize: "260% 100%", backgroundPosition: foilPosition }} className="absolute inset-0 mix-blend-overlay" /> : null}
-          <motion.span aria-hidden="true" style={{ background: glare }} className="absolute inset-0 opacity-0 transition-opacity duration-200 [button:hover_&]:opacity-60" />
+          <SurfaceLight rotateX={rotateX} rotateY={rotateY} finish={card.rarity === "holo" ? "foil" : "gloss"} perspective={600} />
         </CardFace>
       </motion.button>
     </motion.li>
@@ -248,6 +251,8 @@ export function BurstPackOpening({
   const curlX = useTransform(tear, (v) => (fromRight ? (1 - v) * PACK_W - 10 : v * PACK_W - 4));
   const curlOpacity = useTransform(tear, [0, 0.04, 0.96, 1], [0, 1, 1, 0]);
   const shake = useMotionValue(0);
+  /** The enlarged card's turn, shared with the light on it. */
+  const turn = useMotionValue(0);
 
   // The deal: card order and landing angles for this pack, from the seed.
   const deal = useMemo(() => {
@@ -503,17 +508,11 @@ export function BurstPackOpening({
                 >
                   {/* Body, with the dark mouth that shows once the strip is gone. */}
                   <span className="absolute inset-x-0 top-[14px] bottom-0 overflow-hidden bg-(--pack) shadow-[inset_0_0_0_1px_rgb(255_255_255/0.25)]" style={{ clipPath: ZIGZAG_BOTTOM }}>
-                    <span className="absolute inset-0 bg-[linear-gradient(100deg,rgb(255_255_255/0.28),transparent_30%,rgb(0_0_0/0.12)_62%,rgb(255_255_255/0.2))]" />
                     <span className="absolute inset-x-0 top-0 h-2 bg-black/55" />
-                    <motion.span
-                      aria-hidden="true"
-                      animate={reduceMotion ? undefined : { x: ["-160%", "260%"] }}
-                      transition={{ duration: 3.4, repeat: Infinity, ease: "easeInOut", repeatDelay: 0.6 }}
-                      className="absolute inset-y-0 left-0 w-1/2 -skew-x-12 bg-[linear-gradient(90deg,transparent,rgb(255_255_255/0.45),transparent)]"
-                    />
                     <span className="absolute top-5 left-2.5 rounded-[3px] bg-white/90 px-1.5 py-0.5 text-[8px] leading-none font-bold tracking-[0.08em] text-black uppercase">{brandLabel}</span>
                     <span className="absolute inset-0 grid place-items-center">{pack.emblem ?? <StarEmblem />}</span>
                     <span className="absolute inset-x-0 bottom-4 text-center text-[10px] font-semibold tracking-[0.14em] text-white uppercase [text-shadow:0_1px_1px_rgb(0_0_0/0.35)]">{pack.label}</span>
+                    <PackLight still={!!reduceMotion} />
                   </span>
                   {/* The tear strip: its attached part is clipped away as the tear travels. */}
                   <motion.span aria-hidden="true" style={{ clipPath: stripClip }} className="absolute inset-x-0 top-0 block h-[22px]">
@@ -594,12 +593,13 @@ export function BurstPackOpening({
                   <Dialog.Title className="sr-only">{selected.name}</Dialog.Title>
                   <div className="aspect-[5/7] w-full text-[34px] [perspective:900px]">
                     <motion.div
+                      style={{ rotateY: turn }}
                       animate={{ rotateY: flipped ? 180 : 0 }}
                       transition={reduceMotion ? { duration: 0 } : { duration: 0.6, ease: ease.inOut }}
                       className="relative size-full [transform-style:preserve-3d]"
                     >
                       <CardFace card={selected} className="[backface-visibility:hidden]">
-                        {selected.rarity === "holo" ? <span aria-hidden="true" style={{ backgroundImage: FOIL, backgroundSize: "260% 100%", backgroundPosition: "35% 50%" }} className="absolute inset-0 mix-blend-overlay" /> : null}
+                        <SurfaceLight rotateY={turn} finish={selected.rarity === "holo" ? "foil" : "gloss"} />
                       </CardFace>
                       <div className="absolute inset-0 flex [transform:rotateY(180deg)] flex-col rounded-[10%/7%] border-[3px] border-white bg-zinc-900 p-5 text-left text-base text-white [backface-visibility:hidden]">
                         <p className="font-mono text-[10px] tracking-[0.14em] text-white/70 uppercase">{selected.rarity === "holo" ? "Holo" : "Common"}</p>
