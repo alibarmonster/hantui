@@ -13,30 +13,35 @@ import {
 import { Pause, Play } from "lucide-react";
 import { observeTheme } from "@/lib/color";
 import { createDotGrid, type DotGrid } from "@/lib/dot-grid";
+import { createSmearCache, paintMigrant, type SmearCache } from "@/lib/ghost-flight/bird";
 import {
   DEFAULT_GHOST_FLIGHT_COLORS,
   DUSK_LAYERS,
+  FORMULA_COUNT,
   MAX_STEER_PX,
+  NARROW_STAGE_PX,
+  SCRIPT_SCALE,
   STILL_TIME,
   buildDotGridPalette,
   clamp,
   composeFlightDotGrid,
   createOrderCache,
-  createWingBlurCache,
   evaluateFlightScene,
+  formulaLayout,
+  formulaPieces,
   paintBirdDotWash,
   paintDuskLayers,
-  paintSolidBird,
   paintTrajectoryCurve,
   round2,
   sampleFormulaDots,
+  scriptShift,
   wrapLoopTime,
   type ActiveFormula,
   type FlightSnapshot,
   type FormulaDotSample,
   type FormulaLayout,
   type GhostFlightPanelColors,
-  type WingBlurCache,
+  type MathRun,
 } from "@/lib/ghost-flight/scene";
 import { runCanvasLoop, type CanvasLoop } from "@/lib/glyph/canvas-loop";
 import { resolveCanvasColors } from "@/lib/glyph/glyph-atlas";
@@ -94,10 +99,10 @@ interface InspectedGhost {
   badgeTop: number;
 }
 
-const FORMULA_SLOTS = [0, 1, 2, 3, 4] as const;
+const FORMULA_SLOTS = Array.from({ length: FORMULA_COUNT }, (_, slot) => slot);
 const GHOST_SLOTS = [0, 1, 2, 3, 4] as const;
-const NARROW_STAGE_PX = 520;
-const FORMULA_CLIP_WIDTH = 340;
+/** The canvas redraws at most 30 times a second; the slack absorbs timer jitter. */
+const FRAME_SECONDS = 1 / 30 - 0.003;
 
 /** Formats a single reading line cleanly whether `value` is present or empty. */
 function formatReadingLine(reading: GhostFlightReading): string {
@@ -108,105 +113,57 @@ function formatReadingLine(reading: GhostFlightReading): string {
   return `${label} ${value}`;
 }
 
-/** Renders rich inline math runs as SVG `<tspan>` elements. */
-function renderMathRuns(
-  runs: readonly { text: string; italic?: boolean; sub?: boolean; sup?: boolean }[],
-) {
-  return runs.map((run, index) => (
-    <tspan
-      key={index}
-      fontStyle={run.italic ? "italic" : "normal"}
-      fontSize={run.sub || run.sup ? "0.70em" : undefined}
-      baselineShift={run.sub ? "sub" : run.sup ? "super" : undefined}
-    >
-      {run.text}
-    </tspan>
-  ));
+/** Renders math runs as SVG `<tspan>` elements, with sub and superscripts set by `dy`. */
+function renderMathRuns(runs: readonly MathRun[], size: number, color: string) {
+  return runs.map((run, index) => {
+    const runSize = size * (run.sub || run.sup ? SCRIPT_SCALE : 1);
+    const shift = (scriptShift(run) - scriptShift(runs[index - 1])) * size;
+    return (
+      <tspan
+        key={index}
+        fontStyle={run.italic ? "italic" : "normal"}
+        fontSize={`${round2(runSize)}em`}
+        dy={shift === 0 ? undefined : `${round2(shift / runSize)}em`}
+        style={{ fill: color }}
+      >
+        {run.text}
+      </tspan>
+    );
+  });
 }
 
-/** Renders one SVG formula group (`inline`, `fraction`, or custom `tag`). */
-function FormulaSvgContent({ layout }: { layout: FormulaLayout }) {
-  if (layout.kind === "tag") {
-    return (
-      <text
-        x={0}
-        y={0}
-        textAnchor="middle"
-        dominantBaseline="middle"
-        className="font-mono uppercase tracking-[0.14em]"
-        fontSize="0.72em"
-      >
-        {layout.plain}
-      </text>
-    );
-  }
-
-  if (layout.kind === "inline") {
-    return (
-      <text
-        x={0}
-        y={0}
-        textAnchor="middle"
-        dominantBaseline="middle"
-        fontFamily='Georgia, "Times New Roman", serif'
-      >
-        {renderMathRuns(layout.runs)}
-      </text>
-    );
-  }
-
-  // Compact typographic fraction with optional left-hand and right-hand terms.
-  const hasLhs = Boolean(layout.lhs && layout.lhs.length > 0);
-  const hasRhs = Boolean(layout.rhs && layout.rhs.length > 0);
-  const fracX = hasLhs ? 18 : hasRhs ? -54 : 0;
+/** One formula (`inline`, `fraction` or custom `tag`) as SVG text around `(0, 0)`. */
+function FormulaSvgContent({ layout, color }: { layout: FormulaLayout; color: string }) {
+  const pieces = formulaPieces(layout);
+  const tag = layout.kind === "tag";
 
   return (
-    <g fontFamily='Georgia, "Times New Roman", serif'>
-      {hasLhs && layout.lhs ? (
-        <text x={fracX - 24} y={0} textAnchor="end" dominantBaseline="middle">
-          {renderMathRuns(layout.lhs)}
+    <g fontFamily={tag ? undefined : 'Georgia, "Times New Roman", serif'} className={tag ? "font-mono tracking-[0.14em]" : undefined}>
+      {pieces.texts.map((line, index) => (
+        <text
+          key={index}
+          x={`${round2(line.x)}em`}
+          y={`${round2(line.y)}em`}
+          textAnchor={line.anchor}
+          dominantBaseline="central"
+          xmlSpace="preserve"
+          style={{ fill: color }}
+        >
+          {renderMathRuns(line.runs, line.size, color)}
         </text>
-      ) : null}
-      <text x={fracX} y={-11} textAnchor="middle" dominantBaseline="middle" fontSize="0.92em">
-        {renderMathRuns(layout.num)}
-      </text>
-      <line x1={fracX - 16} y1={0} x2={fracX + 16} y2={0} stroke="currentColor" strokeWidth="1.15" opacity="0.88" />
-      <text x={fracX} y={13} textAnchor="middle" dominantBaseline="middle" fontSize="0.92em">
-        {renderMathRuns(layout.den)}
-      </text>
-      {hasRhs && layout.rhs ? (
-        <text x={fracX + 22} y={0} textAnchor="start" dominantBaseline="middle">
-          {renderMathRuns(layout.rhs)}
-        </text>
+      ))}
+      {pieces.bar ? (
+        <line
+          x1={`${round2(pieces.bar.x1)}em`}
+          y1={0}
+          x2={`${round2(pieces.bar.x2)}em`}
+          y2={0}
+          strokeWidth="1.2"
+          style={{ stroke: color }}
+        />
       ) : null}
     </g>
   );
-}
-
-/** Static preview layouts matching the five simulation slots, swapped when `tags` is set. */
-function buildSlotLayouts(tags?: readonly string[]): readonly FormulaLayout[] {
-  const custom = tags?.filter((t) => t.trim().length > 0);
-  if (custom && custom.length > 0) {
-    return FORMULA_SLOTS.map((slot) => ({ kind: "tag", plain: custom[slot % custom.length] }));
-  }
-  // Sample the built-in layouts from the deterministic simulation at representative timestamps.
-  const probeTimes = [1.0, 2.2, 4.0, 7.0, 8.0];
-  return FORMULA_SLOTS.map((slot) => {
-    const snap = evaluateFlightScene({
-      time: probeTimes[slot],
-      width: 780,
-      height: 640,
-      beat: 1,
-      speed: 1,
-      lift: 1,
-      steerY: 0,
-      maxGhosts: 5,
-      still: false,
-      seedNum: 1,
-    });
-    const found = snap.formulas.find((f) => f.slot === slot);
-    return found?.layout ?? { kind: "inline", plain: "", runs: [] };
-  });
 }
 
 interface LiveConfig {
@@ -222,10 +179,10 @@ interface LiveConfig {
 }
 
 /**
- * A dusk flight telemetry stage paired with a calm dark side panel: an articulated dark dove
- * beats its wings over layered twilight mountain ridges, leaving white dotted ghost copies,
- * a thin wing-tip sine curve, self-writing flight formulas that break apart into dots, and an
- * expanding pulse ring cycle.
+ * A dusk flight telemetry stage paired with a calm dark side panel: a slender dark bird of
+ * passage beats its long wings over twilight mountain ridges, leaving one white dotted ghost a
+ * beat, a thin curve through the wing tips, formulas that write themselves and fall into dots,
+ * and an expanding pulse ring cycle.
  */
 export function GhostFlightPanel({
   title = "/Reading the air.",
@@ -271,6 +228,8 @@ export function GhostFlightPanel({
 
   const formulaGroupRefs = useRef<(SVGGElement | null)[]>([null, null, null, null, null]);
   const formulaClipRefs = useRef<(SVGRectElement | null)[]>([null, null, null, null, null]);
+  const formulaInkRefs = useRef<(SVGGElement | null)[]>([null, null, null, null, null]);
+  const formulaPenRefs = useRef<(SVGCircleElement | null)[]>([null, null, null, null, null]);
   const ghostBtnRefs = useRef<(HTMLButtonElement | null)[]>([null, null, null, null, null]);
   const ghostMetaRef = useRef<({ id: number; stampedAt: number; wingAngle: number; x: number; y: number } | null)[]>([
     null,
@@ -281,6 +240,8 @@ export function GhostFlightPanel({
   ]);
 
   const clockRef = useRef(time !== undefined ? wrapLoopTime(time) : 0);
+  // The beat last scrubbed to, which a still picture shows.
+  const scrubbedRef = useRef<number | null>(null);
   const targetSteerRef = useRef(0);
   const steerRef = useRef(0);
   const inspectedIdRef = useRef<number | null>(null);
@@ -370,7 +331,9 @@ export function GhostFlightPanel({
     let grid: DotGrid | null = null;
     let orderCache = createOrderCache(1024, liveRef.current.seedNum);
     let orderSeed = liveRef.current.seedNum;
-    let blurCache: WingBlurCache = createWingBlurCache(240, liveRef.current.colors.bird);
+    let smear: SmearCache = createSmearCache(150, liveRef.current.colors.bird);
+    // Seconds gathered since the last drawn frame, to hold the canvas at 30 redraws a second.
+    let pending = 0;
 
     let resolvedDot = DEFAULT_GHOST_FLIGHT_COLORS.dot;
     let resolvedDotMuted = DEFAULT_GHOST_FLIGHT_COLORS.dotMuted;
@@ -396,9 +359,6 @@ export function GhostFlightPanel({
         grid.setColors(buildDotGridPalette(resolvedDot, resolvedDotMuted));
         grid.refresh();
       }
-      if (blurCache.birdColor !== resolvedBird) {
-        blurCache = createWingBlurCache(blurCache.fitPx, resolvedBird);
-      }
     };
 
     // Load the five generated transparent WebP dusk layers asynchronously; fallback paints immediately.
@@ -416,7 +376,7 @@ export function GhostFlightPanel({
     const rebuildGrid = (width: number, height: number) => {
       const stageW = Math.max(120, width);
       const stageH = Math.max(120, height);
-      cellPx = stageW < NARROW_STAGE_PX ? 3.5 : clamp(Math.round(stageW / 185), 4, 6);
+      cellPx = stageW < NARROW_STAGE_PX ? 3.25 : 4;
       const cols = Math.max(24, Math.ceil(stageW / cellPx));
       const rows = Math.max(24, Math.ceil(stageH / cellPx));
       grid = createDotGrid(canvas, {
@@ -425,14 +385,15 @@ export function GhostFlightPanel({
         cell: cellPx,
         colors: buildDotGridPalette(resolvedDot, resolvedDotMuted),
         mark: "round",
-        dot: 0.86,
+        dot: 0.8,
       });
       orderSeed = liveRef.current.seedNum;
       orderCache = createOrderCache(cols * rows, orderSeed);
-      const birdFit = Math.min(stageW * 0.39, stageH * 0.45);
-      blurCache = createWingBlurCache(birdFit, resolvedBird);
       formulaSampleCache.clear();
     };
+
+    // Width and height of each written formula, measured once per size and wording.
+    const inkBoxes = new Map<string, DOMRect>();
 
     const syncFormulaDom = (formulas: readonly ActiveFormula[]) => {
       const bySlot = new Map<number, ActiveFormula>();
@@ -441,7 +402,9 @@ export function GhostFlightPanel({
       for (const slot of FORMULA_SLOTS) {
         const g = formulaGroupRefs.current[slot];
         const rect = formulaClipRefs.current[slot];
-        if (!g) continue;
+        const ink = formulaInkRefs.current[slot];
+        const pen = formulaPenRefs.current[slot];
+        if (!g || !rect || !ink || !pen) continue;
         const item = bySlot.get(slot);
         if (!item || item.svgOpacity <= 0.01) {
           g.style.opacity = "0";
@@ -450,10 +413,22 @@ export function GhostFlightPanel({
         g.setAttribute("transform", `translate(${round2(item.x)} ${round2(item.y)})`);
         g.style.fontSize = `${item.fontSize}px`;
         g.style.opacity = String(round2(item.svgOpacity));
-        if (rect) {
-          const w = Math.max(0, round2(FORMULA_CLIP_WIDTH * item.reveal));
-          rect.setAttribute("width", String(w));
+
+        const key = `${slot}@${item.fontSize}@${item.layout.plain}`;
+        let box = inkBoxes.get(key);
+        if (!box) {
+          box = ink.getBBox();
+          if (box.width > 0) inkBoxes.set(key, box);
         }
+        // The wording appears from left to right behind a small point of light.
+        const written = (box.width + 12) * item.reveal;
+        rect.setAttribute("x", String(round2(box.x - 6)));
+        rect.setAttribute("y", String(round2(box.y - 8)));
+        rect.setAttribute("width", String(round2(written)));
+        rect.setAttribute("height", String(round2(box.height + 16)));
+        pen.setAttribute("cx", String(round2(box.x - 6 + written)));
+        pen.setAttribute("cy", String(round2(Math.sin(item.reveal * 34) * item.fontSize * 0.28)));
+        pen.style.opacity = item.reveal > 0.02 && item.reveal < 0.98 ? "1" : "0";
       }
     };
 
@@ -463,15 +438,16 @@ export function GhostFlightPanel({
         const btn = ghostBtnRefs.current[slot];
         const ghost = enabled ? snapshot.ghosts[slot] : undefined;
         if (!btn) continue;
-        if (!ghost || ghost.opacity < 0.16 || ghost.breakup > 0.72) {
+        // A ghost that has mostly left the stage takes no focus.
+        if (!ghost || ghost.opacity < 0.16 || ghost.breakup > 0.72 || ghost.x < ghost.length * 0.25) {
           btn.style.display = "none";
           ghostMetaRef.current[slot] = null;
           continue;
         }
-        const boxW = Math.max(48, Math.round(ghost.fitPx * 0.74));
-        const boxH = Math.max(48, Math.round(ghost.fitPx * 0.72));
-        const left = round2(ghost.x - boxW / 2);
-        const top = round2(ghost.y - boxH / 2);
+        const boxW = Math.max(48, Math.round(ghost.length));
+        const boxH = Math.max(48, Math.round(ghost.length * 1.3));
+        const left = round2(ghost.x - boxW * 0.55);
+        const top = round2(ghost.pose.tip.y < 0 ? ghost.y - boxH * 0.8 : ghost.y - boxH * 0.2);
         btn.style.display = "block";
         btn.style.width = `${boxW}px`;
         btn.style.height = `${boxH}px`;
@@ -490,7 +466,7 @@ export function GhostFlightPanel({
           stampedAt: ghost.stampedAt,
           wingAngle: nextAngle,
           x: ghost.x,
-          y: ghost.y,
+          y: ghost.y - ghost.length * 0.35,
         };
       }
     };
@@ -512,6 +488,14 @@ export function GhostFlightPanel({
         rebuildGrid(frame.width, frame.height);
       },
       render: (frame) => {
+        // Running frames are gathered up to a thirtieth of a second; redraws (dt 0) draw at once.
+        let dt = 0;
+        if (frame.dt > 0) {
+          pending += frame.dt;
+          if (pending < FRAME_SECONDS) return;
+          dt = pending;
+          pending = 0;
+        }
         if (!grid) rebuildGrid(frame.width, frame.height);
         const activeGrid = grid;
         if (!activeGrid) return;
@@ -521,15 +505,11 @@ export function GhostFlightPanel({
           orderSeed = cfg.seedNum;
           orderCache = createOrderCache(activeGrid.length, orderSeed);
         }
-        if (blurCache.birdColor !== resolvedBird) {
-          blurCache = createWingBlurCache(blurCache.fitPx, resolvedBird);
-        }
-
         // Smooth vertical pointer steering (±40 px) without React re-renders.
         if (frame.still) {
           steerRef.current = 0;
-        } else if (frame.dt > 0) {
-          const alpha = 1 - Math.exp(-frame.dt / 0.13);
+        } else if (dt > 0) {
+          const alpha = 1 - Math.exp(-dt / 0.13);
           steerRef.current += (targetSteerRef.current - steerRef.current) * alpha;
         }
 
@@ -540,15 +520,15 @@ export function GhostFlightPanel({
           cfg.controlledTime === undefined &&
           inspectedIdRef.current === null;
 
-        if (runningClock && frame.dt > 0) {
-          clockRef.current = wrapLoopTime(clockRef.current + frame.dt);
+        if (runningClock && dt > 0) {
+          clockRef.current = wrapLoopTime(clockRef.current + dt);
         }
 
         const evalTime =
           cfg.controlledTime !== undefined
             ? cfg.controlledTime
             : frame.still
-              ? STILL_TIME
+              ? (scrubbedRef.current ?? STILL_TIME)
               : clockRef.current;
 
         const maxGhosts = frame.still || frame.width < NARROW_STAGE_PX ? 3 : 5;
@@ -573,7 +553,7 @@ export function GhostFlightPanel({
           const key = `${f.layout.plain}@${cellPx}@${f.fontSize}`;
           let sample = formulaSampleCache.get(key);
           if (!sample) {
-            sample = sampleFormulaDots(f.layout.plain, cellPx, f.fontSize);
+            sample = sampleFormulaDots(f.layout, cellPx, f.fontSize);
             formulaSampleCache.set(key, sample);
           }
           activeFormulaSamples.set(f.slot, sample);
@@ -599,10 +579,19 @@ export function GhostFlightPanel({
         );
         activeGrid.draw({ dpr: frame.dpr, force: true, clear: false });
 
-        // 3. Solid dark bird with soft blurred wings & horizon rim light, plus live dot-wash on top.
+        // 3. Solid dark bird with soft wing blur and horizon rim light, plus the dot wash on top.
         ctx.save();
         ctx.setTransform(frame.dpr, 0, 0, frame.dpr, 0, 0);
-        paintSolidBird(ctx, snapshot, resolvedBird, resolvedRim, cfg.lift, blurCache);
+        const { bird } = snapshot;
+        if (smear.length !== bird.length || smear.color !== resolvedBird) {
+          smear = createSmearCache(bird.length, resolvedBird);
+        }
+        paintMigrant(ctx, snapshot.birdPose, bird, {
+          color: resolvedBird,
+          rim: resolvedRim,
+          alpha: snapshot.birdOpacity,
+          smear,
+        });
         paintBirdDotWash(ctx, snapshot, cellPx, resolvedDot, resolvedDotMuted, orderCache);
         ctx.restore();
 
@@ -613,6 +602,12 @@ export function GhostFlightPanel({
     });
 
     loopRef.current = loop;
+    // The written formulas are measured, so measure again once web fonts have arrived.
+    void document.fonts.ready.then(() => {
+      if (disposed) return;
+      inkBoxes.clear();
+      loop.redraw();
+    });
     const unobserve = observeTheme(() => {
       refreshColors();
       loop.redraw();
@@ -683,6 +678,7 @@ export function GhostFlightPanel({
     if (!meta) return;
     const targetTime = wrapLoopTime(meta.stampedAt);
     clockRef.current = targetTime;
+    scrubbedRef.current = targetTime;
     inspectedIdRef.current = null;
     setInspected(null);
     onTimeChange?.(targetTime);
@@ -711,7 +707,6 @@ export function GhostFlightPanel({
   };
 
   const visibleInspected = interactive ? inspected : null;
-  const slotLayouts = buildSlotLayouts(tags);
 
   const displayedReadings: readonly GhostFlightReading[] =
     readings && readings.length > 0
@@ -749,7 +744,7 @@ export function GhostFlightPanel({
           <canvas
             ref={canvasRef}
             role="img"
-            aria-label="A dark dove flying over layered blue mountain ridges at dusk, leaving white dotted ghost copies of each wing beat, a thin sine curve through the wing tips, and small motion formulas."
+            aria-label="A dark bird flying over layered blue mountain ridges at dusk, leaving white dotted ghost copies of each wing beat, a thin sine curve through the wing tips, and small motion formulas."
             className="block h-full w-full"
           />
 
@@ -757,7 +752,6 @@ export function GhostFlightPanel({
           <svg
             aria-hidden="true"
             className="pointer-events-none absolute inset-0 h-full w-full overflow-visible"
-            style={{ color: dotColor }}
           >
             <defs>
               {FORMULA_SLOTS.map((slot) => (
@@ -766,10 +760,8 @@ export function GhostFlightPanel({
                     ref={(node) => {
                       formulaClipRefs.current[slot] = node;
                     }}
-                    x={-FORMULA_CLIP_WIDTH / 2}
-                    y={-36}
                     width={0}
-                    height={72}
+                    height={0}
                   />
                 </clipPath>
               ))}
@@ -780,13 +772,27 @@ export function GhostFlightPanel({
                 ref={(node) => {
                   formulaGroupRefs.current[slot] = node;
                 }}
-                clipPath={`url(#${uid}-fclip-${slot})`}
                 style={{
                   opacity: 0,
-                  filter: "drop-shadow(0 1px 6px rgba(10, 18, 34, 0.55))",
+                  filter: "drop-shadow(0 0 3px rgba(214, 230, 255, 0.85)) drop-shadow(0 0 10px rgba(150, 185, 255, 0.5))",
                 }}
               >
-                <FormulaSvgContent layout={slotLayouts[slot]} />
+                <g clipPath={`url(#${uid}-fclip-${slot})`}>
+                  <g
+                    ref={(node) => {
+                      formulaInkRefs.current[slot] = node;
+                    }}
+                  >
+                    <FormulaSvgContent layout={formulaLayout(slot, tags)} color={dotColor} />
+                  </g>
+                </g>
+                <circle
+                  ref={(node) => {
+                    formulaPenRefs.current[slot] = node;
+                  }}
+                  r={1.8}
+                  style={{ fill: dotColor, opacity: 0 }}
+                />
               </g>
             ))}
           </svg>

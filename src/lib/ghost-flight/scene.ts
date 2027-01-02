@@ -1,5 +1,14 @@
 import { dotText, createDotBuffer, dissolveOrder, type DotModel } from "@/lib/dot-grid";
-import { BIRD_MASK, FLIGHT_BOUNDS, birdMask, birdPose, type BirdPoint, type BirdPose } from "@/lib/flight";
+import {
+  BIRD_CELL,
+  BIRD_STEPS,
+  migrantCells,
+  migrantPose,
+  toStage,
+  type BirdPlacement,
+  type BirdPoint,
+  type MigrantPose,
+} from "@/lib/ghost-flight/bird";
 
 /** Duration of one complete seamless loop in seconds. */
 export const LOOP_SECONDS = 12;
@@ -8,7 +17,7 @@ export const LOOP_SECONDS = 12;
 export const MAX_STEER_PX = 40;
 
 /** Calm still timestamp used under `prefers-reduced-motion` when no controlled `time` is passed. */
-export const STILL_TIME = 1.35;
+export const STILL_TIME = 2.1;
 
 /** One parallax layer of the generated dusk mountain scene in `public/studio/dusk/`. */
 export interface DuskLayerSpec {
@@ -87,23 +96,23 @@ export interface FlightParams {
   seedNum: number;
 }
 
-/** One dotted ghost stamp drifting leftward behind the bird. */
+/** One dotted ghost of the bird drifting leftward behind it. */
 export interface GhostStamp {
   /** Stable identifier within the loop. */
   id: number;
-  /** Timestamp (`0..12`) when this beat was stamped. */
+  /** Loop time (`0..12`) that shows this beat on the live bird. */
   stampedAt: number;
-  /** Age of the ghost in seconds (`>= 0`). */
+  /** Seconds since the beat, `>= 0`. */
   age: number;
-  /** Screen X center in CSS px. */
+  /** Screen X of the wing root in CSS px. */
   x: number;
-  /** Screen Y center in CSS px. */
+  /** Screen Y of the wing root in CSS px. */
   y: number;
-  /** Bounding box width/height of the bird in CSS px. */
-  fitPx: number;
+  /** Beak-to-tail length in CSS px. */
+  length: number;
   /** Computed bird pose frozen at `stampedAt`. */
-  pose: BirdPose;
-  /** Wingtip anchor position in stage CSS px. */
+  pose: MigrantPose;
+  /** Wingtip position in stage CSS px. */
   wingTip: BirdPoint;
   /** Base visibility opacity (`0..1`). */
   opacity: number;
@@ -127,6 +136,18 @@ export interface PulseRing {
   intensity: number;
 }
 
+/** One run of text inside a formula. */
+export interface MathRun {
+  /** The characters. */
+  text: string;
+  /** Set in italics, as variables are. */
+  italic?: boolean;
+  /** Subscript. */
+  sub?: boolean;
+  /** Superscript. */
+  sup?: boolean;
+}
+
 /** Structured formula content for clean typographic SVG rendering. */
 export type FormulaLayout =
   | {
@@ -134,24 +155,84 @@ export type FormulaLayout =
       /** Plain text fallback used for dot sampling and accessibility. */
       plain: string;
       /** Rich runs rendered inside an SVG `<text>` element. */
-      runs: readonly { text: string; italic?: boolean; sub?: boolean; sup?: boolean }[];
+      runs: readonly MathRun[];
     }
   | {
       kind: "fraction";
+      /** Plain text fallback used for dot sampling and accessibility. */
       plain: string;
-      /** Left-hand side before the equals sign (optional). */
-      lhs?: readonly { text: string; italic?: boolean; sub?: boolean; sup?: boolean }[];
+      /** Left-hand side before the fraction (optional). */
+      lhs?: readonly MathRun[];
       /** Fraction numerator runs. */
-      num: readonly { text: string; italic?: boolean; sub?: boolean; sup?: boolean }[];
+      num: readonly MathRun[];
       /** Fraction denominator runs. */
-      den: readonly { text: string; italic?: boolean; sub?: boolean; sup?: boolean }[];
+      den: readonly MathRun[];
       /** Right-hand side after the fraction (optional). */
-      rhs?: readonly { text: string; italic?: boolean; sub?: boolean; sup?: boolean }[];
+      rhs?: readonly MathRun[];
     }
   | {
       kind: "tag";
+      /** The tag itself. */
       plain: string;
     };
+
+/** One line of text inside a formula, positioned in em units around the formula anchor. */
+export interface FormulaText {
+  /** Anchor X in em. */
+  x: number;
+  /** Middle Y in em. */
+  y: number;
+  /** Which end of the text sits at `x`. */
+  anchor: "start" | "middle" | "end";
+  /** Font size of the runs in em. */
+  size: number;
+  /** The runs. */
+  runs: readonly MathRun[];
+}
+
+/** A formula as positioned text and rules, shared by the SVG and the dot sampler. */
+export interface FormulaPieces {
+  /** Text lines. */
+  texts: readonly FormulaText[];
+  /** Fraction bar from `x1` to `x2` at `y = 0`, em. */
+  bar: { x1: number; x2: number } | null;
+  /** Half of the estimated width, em. */
+  half: number;
+}
+
+/** Size of subscripts and superscripts relative to their line. */
+export const SCRIPT_SCALE = 0.7;
+
+/** Baseline shift of a run in em of its line. */
+export function scriptShift(run: MathRun | undefined): number {
+  return run?.sub ? 0.24 : run?.sup ? -0.38 : 0;
+}
+
+const runsWidth = (runs: readonly MathRun[], size: number): number =>
+  runs.reduce((sum, run) => sum + run.text.length * 0.5 * size * (run.sub || run.sup ? SCRIPT_SCALE : 1), 0);
+
+/** Places the parts of a formula around its anchor. */
+export function formulaPieces(layout: FormulaLayout): FormulaPieces {
+  if (layout.kind !== "fraction") {
+    const size = layout.kind === "tag" ? 0.74 : 1;
+    const runs: readonly MathRun[] = layout.kind === "tag" ? [{ text: layout.plain.toUpperCase() }] : layout.runs;
+    const half = (runsWidth(runs, size) / 2) * (layout.kind === "tag" ? 1.4 : 1);
+    return { texts: [{ x: 0, y: 0, anchor: "middle", size, runs }], bar: null, half };
+  }
+  const size = 0.9;
+  const barHalf = Math.max(runsWidth(layout.num, size), runsWidth(layout.den, size)) / 2 + 0.16;
+  const left = layout.lhs ? runsWidth(layout.lhs, 1) : 0;
+  const right = layout.rhs ? runsWidth(layout.rhs, 1) : 0;
+  const total = left + barHalf * 2 + right;
+  const center = -total / 2 + left + barHalf;
+  const texts: FormulaText[] = [
+    { x: center, y: -0.64, anchor: "middle", size, runs: layout.num },
+    { x: center, y: 0.72, anchor: "middle", size, runs: layout.den },
+  ];
+  if (layout.lhs) texts.push({ x: center - barHalf - 0.08, y: 0, anchor: "end", size: 1, runs: layout.lhs });
+  if (layout.rhs) texts.push({ x: center + barHalf + 0.08, y: 0, anchor: "start", size: 1, runs: layout.rhs });
+  return { texts, bar: { x1: center - barHalf, x2: center + barHalf }, half: total / 2 };
+}
 
 /** Computed state of one formula or custom tag at the current timestamp. */
 export interface ActiveFormula {
@@ -177,25 +258,17 @@ export interface ActiveFormula {
 export interface FlightSnapshot {
   /** Wrapped loop timestamp in `[0, 12)`. */
   time: number;
-  /** Bird center X in CSS px. */
-  birdX: number;
-  /** Bird center Y in CSS px. */
-  birdY: number;
-  /** Square bird box side in CSS px. */
-  birdFit: number;
-  /** Current live bird pose from `flight.ts`. */
-  birdPose: BirdPose;
+  /** Where and how large the live bird is. */
+  bird: BirdPlacement;
+  /** Current live bird pose. */
+  birdPose: MigrantPose;
   /** Opacity of the solid dark bird (`0` while exited or still a pure incoming ghost). */
   birdOpacity: number;
   /** Intensity of the shimmering white dot wash across the live bird (`0..1`). */
   birdDotWash: number;
-  /** Soft wing motion-blur strength (`0..1`) derived from angular wing velocity. */
-  wingBlur: number;
-  /** Live bird wingtip position in stage CSS px. */
-  birdWingTip: BirdPoint;
-  /** Visible dotted ghost stamps, oldest to newest. */
+  /** Visible dotted ghosts, oldest to newest. */
   ghosts: readonly GhostStamp[];
-  /** Smooth sine trajectory curve samples in stage CSS px. */
+  /** Trajectory curve samples in stage CSS px. */
   curvePoints: readonly BirdPoint[];
   /** Overall opacity of the trajectory curve (`0..1`). */
   curveOpacity: number;
@@ -233,30 +306,33 @@ function finiteOr(v: number | undefined, fallback: number): number {
   return v !== undefined && Number.isFinite(v) ? v : fallback;
 }
 
-/** Maps a `0..100` `flight.ts` point into stage CSS pixels. */
-export function flightToStage(p: BirdPoint, cx: number, cy: number, fitPx: number): BirdPoint {
-  return {
-    x: cx + ((p.x - 50) / FLIGHT_BOUNDS) * fitPx,
-    y: cy + ((p.y - 50) / FLIGHT_BOUNDS) * fitPx,
-  };
+/** Stages narrower than this use a relatively larger bird and a finer lattice. */
+export const NARROW_STAGE_PX = 520;
+
+/** Beak-to-tail length of the bird on a stage of this size. */
+function birdLength(width: number, height: number): number {
+  return width < NARROW_STAGE_PX ? Math.min(width * 0.25, height * 0.3) : Math.min(width * 0.216, height * 0.29);
 }
 
-/**
- * Evaluates the bird's 24-step wing beat at any timestamp `t`, guaranteed seamless across `12 s`.
- * At default `beat = 1`, completes 6 full cycles per 12 s loop with high-wing peaks at odd seconds
- * (`1s, 3s, 5s, 7s, 11s`) and deep-downstroke peaks at even seconds (`0s, 2s, 4s, 6s, 10s`).
- */
-function beatStepAt(t: number, beat: number): number {
-  const cyclesPerLoop = Math.max(2, Math.round(6 * clamp(beat, 0.25, 3)));
-  const raw = ((t / LOOP_SECONDS) * cyclesPerLoop * 24 + 13.5) % 24;
-  return raw < 0 ? raw + 24 : raw;
+/** The moment of its beat each ghost keeps, in steps: raised and lowered in turn, never quite alike. */
+const GHOST_STEPS = [1, 10.5, -2, 9.5] as const;
+/** Distance from the bird to the spot where its newest ghost appears, in bird lengths. */
+const GHOST_LEAD = 1;
+/** Ghost spacing at `speed = 1`, in bird lengths. The least spacing keeps sky between neighbors. */
+const GHOST_SPACING = 1.13;
+const GHOST_MIN_SPACING = 1.12;
+
+/** The body rises while the wings push down and sinks during the recovery. */
+function heavePx(step: number, length: number, lift: number): number {
+  return Math.cos((step / BIRD_STEPS) * Math.PI * 2) * length * 0.045 * lift;
 }
 
-/** Subtle vertical body lift oscillation synchronized with the wing beat. */
-function bodyHeavePx(step: number, fitPx: number, lift: number): number {
-  const rad = (step / 24) * Math.PI * 2;
-  return Math.sin(rad - 0.5) * fitPx * 0.032 * clamp(lift, 0, 2.5);
-}
+/** The bird leaves to the right during 7.55-8.95 s. */
+const exitShift = (t: number, width: number): number => Math.pow(smoothstep(7.55, 8.85, t), 2) * width * 0.6;
+
+/** The path of the new ghost that flies in from the left and becomes the bird. */
+const arrivalX = (t: number, homeX: number, length: number): number =>
+  lerp(-length * 0.5, homeX, smoothstep(9.65, 11.3, t));
 
 /** Built-in original flight-motion expressions (describing beat, lift, drift and wave phase). */
 const BUILTIN_FORMULAS: readonly {
@@ -272,9 +348,9 @@ const BUILTIN_FORMULAS: readonly {
     start: 0.15,
     holdEnd: 2.0,
     end: 2.95,
-    nx: 0.56,
-    ny: 0.115,
-    drift: 0.068,
+    nx: 0.4,
+    ny: 0.072,
+    drift: 0.05,
     layout: {
       kind: "inline",
       plain: "h(t) = A sin(2π f t)",
@@ -298,9 +374,9 @@ const BUILTIN_FORMULAS: readonly {
     start: 1.45,
     holdEnd: 3.35,
     end: 4.35,
-    nx: 0.66,
-    ny: 0.77,
-    drift: 0.072,
+    nx: 0.64,
+    ny: 0.85,
+    drift: 0.06,
     layout: {
       kind: "fraction",
       plain: "λ = v / f",
@@ -313,9 +389,9 @@ const BUILTIN_FORMULAS: readonly {
     start: 3.45,
     holdEnd: 5.0,
     end: 5.95,
-    nx: 0.54,
-    ny: 0.16,
-    drift: 0.062,
+    nx: 0.42,
+    ny: 0.075,
+    drift: 0.05,
     layout: {
       kind: "inline",
       plain: "Δx = -v (t - t0)",
@@ -338,9 +414,9 @@ const BUILTIN_FORMULAS: readonly {
     start: 5.65,
     holdEnd: 9.25,
     end: 10.35,
-    nx: 0.34,
-    ny: 0.125,
-    drift: 0.032,
+    nx: 0.28,
+    ny: 0.075,
+    drift: 0.028,
     layout: {
       kind: "fraction",
       plain: "Lz / m = k v sin α",
@@ -363,8 +439,8 @@ const BUILTIN_FORMULAS: readonly {
     holdEnd: 9.45,
     end: 10.95,
     nx: 0.62,
-    ny: 0.77,
-    drift: 0.03,
+    ny: 0.85,
+    drift: 0.028,
     layout: {
       kind: "inline",
       plain: "z(x,t) = Σ a cos(kx - wt)",
@@ -394,12 +470,79 @@ const BUILTIN_FORMULAS: readonly {
   },
 ];
 
+/** Number of formula slots in the loop. */
+export const FORMULA_COUNT = BUILTIN_FORMULAS.length;
+
+/** What a formula slot writes: its built-in expression, or one of your tags. */
+export function formulaLayout(slot: number, tags?: readonly string[]): FormulaLayout {
+  const custom = tags?.filter((tag) => tag.trim().length > 0);
+  if (custom && custom.length > 0) return { kind: "tag", plain: custom[slot % custom.length] };
+  return BUILTIN_FORMULAS[slot % BUILTIN_FORMULAS.length].layout;
+}
+
 /* -------------------------------------------------------------------------- simulation */
+
+/** A wing tip the trajectory curve passes through. */
+interface TipNode extends BirdPoint {
+  /** How far the curve has taken this tip in, `0..1`, so a new ghost never makes it jump. */
+  weight: number;
+}
+
+/** The levels the curve swings to between two tips, and the usual distance between ghosts. */
+interface Swing {
+  lowY: number;
+  highY: number;
+  spacing: number;
+}
+
+/**
+ * Height of the curve at `x`: one swing of the wing between neighboring tips. Two raised tips dip
+ * between them, two lowered ones arch, and a raised and a lowered one are joined by half a wave.
+ * Behind the oldest tip the wave carries on.
+ */
+function curveY(nodes: readonly BirdPoint[], x: number, swing: Swing): number {
+  let i = 0;
+  while (i < nodes.length - 2 && x > nodes[i + 1].x) i++;
+  let a = nodes[i];
+  let b = nodes[Math.min(i + 1, nodes.length - 1)];
+  if (x < nodes[0].x) {
+    const back = Math.ceil((nodes[0].x - x) / swing.spacing);
+    a = { x: nodes[0].x - back * swing.spacing, y: nodes[0].y };
+    b = { x: a.x + swing.spacing, y: nodes[0].y };
+  }
+  const span = b.x - a.x;
+  const u = span > 0 ? clamp01((x - a.x) / span) : 1;
+  const bulge = Math.max(0, swing.lowY - Math.max(a.y, b.y)) - Math.max(0, Math.min(a.y, b.y) - swing.highY);
+  const wave = Math.sin(u * Math.PI);
+  return lerp(a.y, b.y, u * u * (3 - 2 * u)) + bulge * wave * wave * smoothstep(0.35, 0.9, span / swing.spacing);
+}
+
+/** A smooth curve exactly through every wing tip, from the left edge of the stage to the newest. */
+function curveThrough(tips: readonly TipNode[], swing: Swing): BirdPoint[] {
+  const sorted = [...tips].sort((a, b) => a.x - b.x);
+  const solid = sorted.filter((tip) => tip.weight >= 1);
+  if (solid.length === 0) return [];
+  const end = sorted[sorted.length - 1].x;
+  // At most one swing trails behind the oldest tip.
+  const start = Math.max(-8, solid[0].x - swing.spacing * 1.2);
+  const xs: number[] = [];
+  for (let x = start; x < end; x += 5) xs.push(x);
+  // Every tip gets its own sample, so the line really touches it.
+  for (const tip of sorted) if (tip.x > start) xs.push(tip.x);
+  xs.sort((a, b) => a - b);
+
+  const soft = sorted.filter((tip) => tip.weight < 1);
+  const blends = soft.map((tip) => ({ tip, nodes: [...solid, tip].sort((a, b) => a.x - b.x) }));
+  return xs.map((x) => {
+    let y = curveY(solid, x, swing);
+    for (const blend of blends) y = lerp(y, curveY(blend.nodes, x, swing), blend.tip.weight);
+    return { x, y };
+  });
+}
 
 /**
  * Evaluates the entire 12-second flight scene deterministically for a given `FlightParams`.
- * Pure function with zero DOM access so both the live component and headless proof scripts
- * execute the exact same flight physics, ghost trail, curve, pulse rings and formulas.
+ * Pure function with zero DOM access.
  */
 export function evaluateFlightScene(params: FlightParams): FlightSnapshot {
   const width = Math.max(120, finiteOr(params.width, 780));
@@ -410,307 +553,217 @@ export function evaluateFlightScene(params: FlightParams): FlightSnapshot {
   const steerY = clamp(finiteOr(params.steerY, 0), -MAX_STEER_PX, MAX_STEER_PX);
   const maxGhosts = Math.max(1, Math.min(5, Math.floor(params.maxGhosts)));
   const t = wrapLoopTime(params.time);
+  const live = !params.still;
 
-  // Bird scale gives generous breathing room between ghosts, curve, sky and ridge horizon.
-  const birdFit = Math.min(width * 0.39, height * 0.45);
-  const homeX = width * 0.56;
-  const homeY = height * 0.375;
+  const length = birdLength(width, height);
+  const homeX = width * 0.73;
+  // Narrow stages sit the bird lower, so raised wings stay clear of the writing.
+  const homeY = height * (width < NARROW_STAGE_PX ? 0.5 : 0.44);
 
-  // Drift speed of stamped ghosts moving leftward across the stage (CSS px / sec).
-  const driftSpeedPx = width * 0.215 * speed;
+  // A whole number of beats per loop keeps the seam invisible.
+  const cycles = Math.max(3, Math.round(LOOP_SECONDS * beat));
+  const period = LOOP_SECONDS / cycles;
+  const drift = length * GHOST_SPACING * speed;
+  // Slow air or a quick wing keeps every n-th beat, so neighbors never run together.
+  let stride = Math.max(1, Math.ceil((length * GHOST_MIN_SPACING) / (drift * period)));
+  while (cycles % stride !== 0) stride++;
+  const spacing = drift * period * stride;
+  const lead = length * GHOST_LEAD;
 
-  // Determine bird horizontal position, tilt, opacity and live dot-wash across the 12 s narrative.
+  // The live bird over the 12 s story.
   let birdX = homeX;
+  let birdY = homeY + steerY;
   let birdTilt = 0;
   let birdOpacity = 1;
   let birdDotWash = 0;
 
   if (t >= 7.55 && t < 8.95) {
-    // 7.55-8.95 s: the bird banks gently up and accelerates off the right edge of the frame.
-    const u = smoothstep(7.55, 8.85, t);
-    const easeOut = u * u;
-    birdX = homeX + easeOut * (width * 0.72);
-    birdTilt = -12 * smoothstep(7.55, 8.4, t);
+    // Banks gently up and leaves the frame to the right.
+    birdX += exitShift(t, width);
+    birdY -= smoothstep(7.55, 8.85, t) * height * 0.06;
+    birdTilt = -11 * smoothstep(7.55, 8.4, t);
     birdOpacity = 1 - smoothstep(8.35, 8.92, t);
   } else if (t >= 8.95 && t < 10.65) {
-    // 8.95-10.65 s: bird is off-stage while rings expand and a fresh ghost arrives from the left.
     birdX = homeX + width * 0.76;
     birdOpacity = 0;
   } else if (t >= 10.65 && t < 11.45) {
-    // 10.65-11.45 s: incoming ghost reaches center and solidifies smoothly into the dark bird.
-    const u = smoothstep(10.65, 11.35, t);
-    birdX = lerp(width * 0.38, homeX, u);
-    birdTilt = lerp(-6, 0, u);
+    // The arriving ghost solidifies into the dark bird.
+    birdX = arrivalX(t, homeX, length);
+    birdTilt = -6 * (1 - smoothstep(10.65, 11.35, t));
     birdOpacity = smoothstep(10.68, 11.15, t);
     birdDotWash = (1 - smoothstep(10.85, 11.42, t)) * 0.92;
   }
 
-  const liveStep = beatStepAt(t, beat);
-  const birdY = homeY + steerY + bodyHeavePx(liveStep, birdFit, lift) + (t >= 7.55 && t < 8.95 ? -smoothstep(7.55, 8.85, t) * height * 0.05 : 0);
-  const livePose = birdPose(liveStep, { tilt: birdTilt, lift });
-  const birdWingTip = flightToStage(livePose.anchors.wingTip, birdX, birdY, birdFit);
+  const liveStep = ((t / period) * BIRD_STEPS) % BIRD_STEPS;
+  const birdPose = migrantPose(liveStep);
+  birdY += heavePx(liveStep, length, lift);
+  const bird: BirdPlacement = { x: birdX, y: birdY, length, tilt: birdTilt };
 
-  // Wing angular speed drives the soft motion-blur strength on the live bird's wings.
-  const nextPose = birdPose((liveStep + 0.5) % 24, { tilt: birdTilt, lift });
-  const wingSpeed = Math.abs(nextPose.wingAngle - livePose.wingAngle);
-  const wingBlur = clamp01(0.32 + (wingSpeed / 16) * 0.68);
-
-  // Pulse rings radiating outward during 8.15-11.2 s (breaking up ghosts and formulas).
+  // Pulse rings radiating outward during 8.15-11.55 s.
   const rings: PulseRing[] = [];
-  const ringOriginX = width * 0.45;
-  const ringOriginY = height * 0.43;
+  const ringOriginX = width * 0.48;
+  const ringOriginY = height * 0.45;
   const maxRingRadius = Math.hypot(width, height) * 0.78;
-  if (!params.still) {
-    if (t >= 8.15 && t <= 11.15) {
-      const p = clamp01((t - 8.15) / 2.95);
-      const r = lerp(Math.min(width, height) * 0.08, maxRingRadius, Math.pow(p, 0.90));
-      const intensity = Math.sin(clamp01(p) * Math.PI) * 0.94;
-      rings.push({
-        cx: ringOriginX,
-        cy: ringOriginY,
-        radius: r,
-        band: Math.min(width, height) * (0.036 + p * 0.032),
-        intensity,
-      });
-    }
-    if (t >= 8.85 && t <= 11.55) {
-      const p = clamp01((t - 8.85) / 2.65);
-      const r = lerp(Math.min(width, height) * 0.06, maxRingRadius * 1.02, Math.pow(p, 0.92));
-      const intensity = Math.sin(clamp01(p) * Math.PI) * 0.54;
-      rings.push({
-        cx: ringOriginX,
-        cy: ringOriginY,
-        radius: r,
-        band: Math.min(width, height) * (0.024 + p * 0.022),
-        intensity,
-      });
-    }
-  }
+  const short = Math.min(width, height);
+  const addRing = (from: number, span: number, start: number, reach: number, peak: number, band: number) => {
+    if (!live || t < from || t > from + span) return;
+    const p = clamp01((t - from) / span);
+    rings.push({
+      cx: ringOriginX,
+      cy: ringOriginY,
+      radius: lerp(short * start, reach, Math.pow(p, 0.9)),
+      band: short * (band + p * band * 0.9),
+      intensity: Math.sin(p * Math.PI) * peak,
+    });
+  };
+  addRing(8.15, 2.95, 0.08, maxRingRadius, 0.9, 0.028);
+  addRing(8.85, 2.65, 0.06, maxRingRadius, 0.54, 0.02);
 
-  // Generate ghost stamps!
-  // Stamps occur every `stampInterval` seconds while the bird is cruising (0..7.8 s and 10.9..12 s),
-  // plus seamless wrap-around carry-over from the end of the previous loop so t=0 never looks bare.
-  const stampInterval = clamp(1.0 / clamp(beat, 0.5, 2.0), 0.5, 1.8);
-  const stampTimes: number[] = [];
-
-  if (params.still) {
-    // Reduced motion: serene composed frame with 3 balanced ghosts behind the bird.
-    stampTimes.push(t - 2.0, t - 1.0, t - 0.15);
-  } else {
-    // Cruise stamps from 0.0s up to 7.8s (inclusive of 7.0s and 7.8s exit stamp).
-    for (let st = 0; st <= 7.85; st += stampInterval) {
-      stampTimes.push(st);
-    }
-    // Carry-over stamps from the arriving transition (10.9s and 11.0s of previous/current loop)
-    // so t = 0.0s smoothly continues the ghosts seen at t = 11.0s.
-    stampTimes.push(-1.0, -2.0, 10.95);
-  }
-
+  // Ghosts: one per beat, drifting left at an even spacing.
   const ghosts: GhostStamp[] = [];
-  let ghostId = 1;
+  // How far the curve has taken in each ghost's wing tip.
+  const taken = new Map<number, number>();
+  const oldest = Math.floor((t - (homeX + length) / drift) / period) - 1;
+  const newest = Math.ceil(t / period) + 1;
 
-  for (const rawStamp of stampTimes) {
-    const age = t - rawStamp;
-    if (age < -0.18 || age > 4.6) continue;
+  for (let k = oldest; k <= newest; k++) {
+    const index = ((k % cycles) + cycles) % cycles;
+    if (index % stride !== 0) continue;
+    const offset = GHOST_STEPS[(index / stride) % GHOST_STEPS.length];
+    const slot = k * period;
+    const stamp = slot + (offset / BIRD_STEPS) * period;
+    const since = t - stamp;
+    const at = index * period;
 
-    // Shimmering dot-wash begins right before odd-second upstroke beats (1s, 3s, 5s, 7s)
-    // and whispers softly on even beats so the dark shaded bird stays bold and readable at 0s / 4s.
-    if (!params.still && rawStamp >= 0 && rawStamp <= 7.6 && age >= -0.16 && age < 0.62) {
-      const u = age < 0 ? smoothstep(-0.16, 0, age) : 1 - smoothstep(0.06, 0.62, age);
-      const isUpstrokeBeat = Math.round(rawStamp) % 2 === 1;
-      const boost = isUpstrokeBeat ? 0.92 : 0.28;
-      birdDotWash = Math.max(birdDotWash, u * boost);
+    // The wash spreads over the bird as the ghost is set, strongest at 1 s and 7 s.
+    if (live && k >= 0 && at <= 7.6 && since >= -0.16 && since < 0.62) {
+      const swell = since < 0 ? smoothstep(-0.16, 0, since) : 1 - smoothstep(0.06, 0.62, since);
+      const strong = Math.abs(at - 1) < period / 2 || Math.abs(at - 7) < period / 2;
+      birdDotWash = Math.max(birdDotWash, swell * (strong ? 0.92 : 0.3));
     }
 
-    if (age < 0) continue;
-    // During the arrival window (10.55..11.5), clear old ghosts from before the exit.
-    if (!params.still && t >= 10.55 && rawStamp < 9.0) continue;
+    if (since < 0) continue;
+    // No beats are left behind while the bird is away.
+    if (at > 7.85 && at < 9.6) continue;
+    let presence = smoothstep(0, period * 0.4, since);
+    // Beats of the arrival condense once the bird is back; older ones are gone by then.
+    if (k >= 0 && at >= 9.6) presence *= smoothstep(11.25, 11.75, t);
+    if (live && t >= 10.55 && k >= 0 && at <= 7.85) continue;
 
-    const wrappedStamp = wrapLoopTime(rawStamp);
-    const stampStep = beatStepAt(wrappedStamp, beat);
-    const stampTilt = rawStamp > 7.55 && rawStamp < 9 ? -7 : 0;
-    const pose = birdPose(stampStep, { tilt: stampTilt, lift });
+    const age = t - slot;
+    // Once the bird has left, the ghosts slow down and linger inside the rings.
+    const lingering = live && t > 7.9 && slot < 8;
+    const drifted = lingering ? 7.9 - slot + (t - 7.9) * 0.24 : age;
+    const gx = homeX - lead - drifted * drift;
+    if (gx < -length * 0.5) continue;
 
-    // Where was the bird when this ghost was stamped?
-    const originX =
-      rawStamp > 7.55 && rawStamp < 9
-        ? homeX + Math.pow(smoothstep(7.55, 8.85, rawStamp), 2) * (width * 0.72)
-        : rawStamp >= 10.65
-          ? lerp(width * 0.38, homeX, smoothstep(10.65, 11.35, rawStamp))
-          : homeX;
+    taken.set(index + 1, presence);
+    // A ghost carried over from the arrival repeats an earlier beat; scrubbing goes to that one,
+    // where the bird is on stage.
+    const repeat = GHOST_STEPS.length * stride * period;
+    let shown = wrapLoopTime(stamp);
+    if (shown > 7.5) shown = wrapLoopTime(shown - repeat * Math.ceil((shown - 7.5) / repeat));
+    const pose = migrantPose(offset);
+    const gy = homeY + steerY * (1 - clamp01(age * 0.16)) + heavePx(offset, length, lift);
 
-    // Ghosts drift steadily leftward; after the bird exits at 8s, they linger smoothly inside the ring.
-    const driftAge = !params.still && t > 7.9 && rawStamp < 8.5 ? (7.9 - rawStamp) + (t - 7.9) * 0.24 : age;
-    const gx = originX - driftAge * driftSpeedPx;
-    const gy = homeY + steerY * (1 - clamp01(age * 0.16)) + bodyHeavePx(stampStep, birdFit, lift);
-
-    // Cull ghosts well off the left edge.
-    if (gx < -birdFit * 0.65) continue;
-
-    // Compute pulse-ring breakup between 8.65s and 10.5s so ghosts stay iconic inside the 9s ring!
     let breakup = 0;
-    if (!params.still && t >= 8.55 && rawStamp < 9.0) {
-      const primaryRing = rings[0];
-      const distFromOrigin = Math.hypot(gx - ringOriginX, gy - ringOriginY);
-      const ringSweep = primaryRing
-        ? smoothstep(distFromOrigin + birdFit * 0.1, distFromOrigin + birdFit * 1.15, primaryRing.radius)
-        : 1;
-      const timeBreakup = smoothstep(8.75, 10.45, t);
-      breakup = clamp01(Math.max(ringSweep * smoothstep(8.55, 9.6, t) * 0.68, timeBreakup));
+    if (live && t >= 8.55 && slot < 9) {
+      const ring = rings[0];
+      const distance = Math.hypot(gx - ringOriginX, gy - ringOriginY);
+      const swept = ring ? smoothstep(distance + length * 0.15, distance + length * 1.6, ring.radius) : 1;
+      breakup = clamp01(Math.max(swept * smoothstep(8.55, 9.6, t) * 0.68, smoothstep(8.75, 10.45, t)));
     }
 
-    const lingering = !params.still && t >= 7.9 && t < 10.5 && rawStamp >= 5.5 && rawStamp <= 8.0;
-    const fadeAge = lingering ? 1 - smoothstep(3.6, 5.2, age) : 1 - smoothstep(2.4, 4.1, age);
-    const fadeLeft = smoothstep(-birdFit * 0.45, width * 0.08, gx);
-    const opacity = clamp01(fadeAge * fadeLeft * (1 - breakup * 0.86));
-    if (opacity < 0.03) continue;
+    const behind = Math.max(0, (homeX - lead - gx) / spacing);
+    const fadeLeft = smoothstep(-length * 0.5, length * 0.2, gx);
+    const opacity = clamp01(clamp(1 - behind * 0.22, 0.4, 1) * presence * (0.35 + fadeLeft * 0.65) * (1 - breakup * 0.86));
+    if (opacity < 0.04) continue;
 
     ghosts.push({
-      id: ghostId++,
-      stampedAt: round2(wrappedStamp),
-      age: round2(age),
+      id: index + 1,
+      stampedAt: round2(shown),
+      age: round2(since),
       x: gx,
       y: gy,
-      fitPx: birdFit,
+      length,
       pose,
-      wingTip: flightToStage(pose.anchors.wingTip, gx, gy, birdFit),
+      wingTip: toStage(pose.tip, { x: gx, y: gy, length, tilt: 0 }),
       opacity,
       breakup,
       incoming: false,
     });
   }
 
-  // Incoming dotted ghost arriving from the left at 9.65-11.15 s before solidifying into the bird!
-  if (!params.still && t >= 9.65 && t < 11.18) {
-    const u = smoothstep(9.65, 10.95, t);
-    const inX = lerp(-birdFit * 0.25, homeX * 0.88, u);
-    const inStep = beatStepAt(t, beat);
-    const inPose = birdPose(inStep, { tilt: -4 * (1 - u), lift });
-    const inY = homeY + steerY + bodyHeavePx(inStep, birdFit, lift) + (1 - u) * height * 0.04;
-    const solidifyFade = 1 - smoothstep(10.75, 11.16, t);
+  // The new ghost flying in from the left at 9.65-11.18 s.
+  if (live && t >= 9.65 && t < 11.18) {
+    const inX = arrivalX(t, homeX, length);
+    const inY = homeY + steerY + heavePx(liveStep, length, lift) + (1 - smoothstep(9.65, 10.95, t)) * height * 0.04;
     const appear = smoothstep(9.65, 9.95, t);
     ghosts.push({
-      id: 99,
+      id: 999,
       stampedAt: round2(t),
       age: 0,
       x: inX,
       y: inY,
-      fitPx: birdFit,
-      pose: inPose,
-      wingTip: flightToStage(inPose.anchors.wingTip, inX, inY, birdFit),
-      opacity: appear * solidifyFade,
+      length,
+      pose: birdPose,
+      wingTip: toStage(birdPose.tip, { x: inX, y: inY, length, tilt: 0 }),
+      opacity: appear * (1 - smoothstep(10.75, 11.16, t)),
       breakup: (1 - appear) * 0.5,
       incoming: true,
     });
   }
 
-  // Keep at most `maxGhosts` (newest ones, keeping incoming ghost if present).
-  ghosts.sort((a, b) => b.age - a.age);
-  const keptGhosts = ghosts.length > maxGhosts ? ghosts.slice(ghosts.length - maxGhosts) : ghosts;
+  // Oldest first, keeping at most `maxGhosts` of the newest.
+  ghosts.sort((a, b) => a.x - b.x);
+  const kept = ghosts.length > maxGhosts ? ghosts.slice(ghosts.length - maxGhosts) : ghosts;
 
-  // Build the smooth thin sine trajectory curve threading cleanly through the upper and lower wing tips!
-  const curvePoints: BirdPoint[] = [];
-  let curveOpacity = 0.76;
-  if (!params.still && t >= 8.55 && t < 10.75) {
-    curveOpacity = (1 - smoothstep(8.55, 9.35, t)) * 0.76 + smoothstep(10.25, 10.85, t) * 0.76;
+  let curveOpacity = 0.7;
+  if (live && t >= 8.55 && t < 10.75) {
+    curveOpacity = (1 - smoothstep(8.55, 9.35, t)) * 0.7 + smoothstep(10.25, 10.75, t) * 0.7;
   }
-
-  if (curveOpacity > 0.02) {
-    const trailSeconds = params.still ? 2.4 : 3.1;
-    const samples = 56;
-    const leadT = !params.still && t >= 8.0 && t < 10.5 ? 7.95 : t;
-    const waveAmp = birdFit * (0.37 + clamp(lift, 0, 2.5) * 0.065);
-    const waveCenterOffset = -birdFit * 0.02;
-
-    for (let i = 0; i <= samples; i++) {
-      const frac = i / samples;
-      const backSec = (1 - frac) * trailSeconds;
-      const sampleT = wrapLoopTime(leadT - backSec);
-      const sStep = beatStepAt(sampleT, beat);
-      const phaseRad = ((sStep - 0.8) / 24) * Math.PI * 2;
-
-      const driftSpan =
-        !params.still && t >= 7.9 && t < 10.5
-          ? backSec + (t - 7.9) * 0.24
-          : backSec;
-
-      let baseX = homeX - driftSpan * driftSpeedPx;
-      if (!params.still && t >= 7.55 && t < 8.95 && frac > 0.72) {
-        const exitBlend = smoothstep(0.72, 1.0, frac) * Math.pow(smoothstep(7.55, 8.85, t), 2);
-        baseX += exitBlend * width * 0.55;
-      } else if (!params.still && t >= 10.2 && t < 11.35) {
-        const arriveShift = lerp(-width * 0.16, 0, smoothstep(10.2, 11.3, t));
-        baseX += arriveShift * frac;
-      }
-
-      const baseY = homeY + steerY * (0.35 + frac * 0.65) + waveCenterOffset;
-      // Pure smooth cosine wave calibrated to the dove's upstroke crest (step ~1) and downstroke trough (step ~13).
-      const waveY = baseY - Math.cos(phaseRad) * waveAmp;
-      const waveX = baseX - birdFit * 0.14;
-      curvePoints.push({ x: waveX, y: waveY });
-    }
+  const tips: TipNode[] = [];
+  for (const ghost of kept) {
+    const weight = ghost.incoming ? 0 : (taken.get(ghost.id) ?? 1);
+    if (weight > 0) tips.push({ ...ghost.wingTip, weight });
   }
+  if (birdOpacity > 0) tips.push({ ...toStage(birdPose.tip, bird), weight: smoothstep(0, 0.8, birdOpacity) });
+  const reach = length * 0.62 * (0.55 + lift * 0.45);
+  const level = homeY + steerY;
+  const curvePoints =
+    curveOpacity > 0.02 ? curveThrough(tips, { lowY: level + reach, highY: level - reach, spacing }) : [];
 
-  // Evaluate active formulas (or custom `tags`) with write-in, drift, and dot breakup.
-  const customTags = params.tags?.filter((tag) => tag.trim().length > 0);
+  // Active formulas (or custom `tags`) with write-in, drift and dot breakup.
   const formulas: ActiveFormula[] = [];
-  const baseFontSize = clamp(Math.round(Math.min(width, height) * 0.036), 14, 24);
+  const fontSize = clamp(Math.round(short * 0.043), 14, 24);
 
   for (let slot = 0; slot < BUILTIN_FORMULAS.length; slot++) {
     const def = BUILTIN_FORMULAS[slot];
-    if (params.still) {
-      // Under reduced motion show only the clean primary formula near the bird.
-      if (slot !== 0) continue;
-      const layout: FormulaLayout = customTags && customTags.length > 0
-        ? { kind: "tag", plain: customTags[0] }
-        : def.layout;
-      formulas.push({
-        slot,
-        layout,
-        x: width * 0.44,
-        y: height * 0.145,
-        reveal: 1,
-        svgOpacity: 0.9,
-        dissolve: 0,
-        fontSize: baseFontSize,
-      });
-      continue;
-    }
-
-    if (t < def.start || t > def.end) continue;
-    const age = t - def.start;
-    const reveal = smoothstep(0, 0.62, age);
-    const dissolve = smoothstep(def.holdEnd, def.end, t);
-    const svgOpacity = clamp01(smoothstep(0, 0.25, age) * (1 - smoothstep(0.0, 0.34, dissolve)) * 0.92);
-
-    const layout: FormulaLayout =
-      customTags && customTags.length > 0
-        ? { kind: "tag", plain: customTags[slot % customTags.length] }
-        : def.layout;
-
+    if (params.still ? slot !== 0 : t < def.start || t > def.end) continue;
+    const layout = formulaLayout(slot, params.tags);
+    const half = formulaPieces(layout).half * fontSize + 10;
+    const anchorX = clamp(width * def.nx, Math.min(half, width / 2), Math.max(width - half, width / 2));
+    const age = params.still ? 1 : t - def.start;
+    const dissolve = params.still ? 0 : smoothstep(def.holdEnd, def.end, t);
     formulas.push({
       slot,
       layout,
-      x: width * (def.nx - age * def.drift * clamp(speed, 0.5, 1.8)),
+      x: anchorX - (params.still ? 0 : age * def.drift * width * clamp(speed, 0.5, 1.8)),
       y: height * def.ny,
-      reveal,
-      svgOpacity,
+      reveal: params.still ? 1 : clamp01(age / 0.85),
+      svgOpacity: clamp01(smoothstep(0, 0.12, age) * (1 - smoothstep(0, 0.34, dissolve)) * 0.96),
       dissolve,
-      fontSize: baseFontSize,
+      fontSize,
     });
   }
 
   return {
     time: round2(t),
-    birdX,
-    birdY,
-    birdFit,
-    birdPose: livePose,
+    bird,
+    birdPose,
     birdOpacity,
-    birdDotWash: params.still ? 0.18 : clamp01(birdDotWash),
-    wingBlur,
-    birdWingTip,
-    ghosts: keptGhosts,
+    birdDotWash: params.still ? 0.16 : clamp01(birdDotWash),
+    ghosts: kept,
     curvePoints,
     curveOpacity,
     rings,
@@ -721,10 +774,11 @@ export function evaluateFlightScene(params: FlightParams): FlightSnapshot {
 
 /* -------------------------------------------------------------------------- dot-grid composer */
 
-/** Cached dot offsets for one dissolved formula string. */
+/** Cached dot offsets for one dissolved formula. */
 export interface FormulaDotSample {
-  /** Offsets in grid cells relative to the formula anchor. */
+  /** Column offsets in grid cells relative to the formula anchor. */
   dx: Int16Array;
+  /** Row offsets in grid cells relative to the formula anchor. */
   dy: Int16Array;
   /** Weight per dot (`0.3..1`). */
   weight: Float32Array;
@@ -732,52 +786,75 @@ export interface FormulaDotSample {
   count: number;
 }
 
+const toSample = (dx: number[], dy: number[], weight: number[]): FormulaDotSample => ({
+  dx: Int16Array.from(dx),
+  dy: Int16Array.from(dy),
+  weight: Float32Array.from(weight),
+  count: dx.length,
+});
+
+const SERIF = 'Georgia, "Times New Roman", serif';
+
 /**
- * Samples a formula string onto a relative dot cluster.
- * Uses an offscreen 2D canvas in the browser for authentic serif-to-dot breakup, and falls back
- * to `dotText` from `@/lib/dot-grid` when running headless (SSR or Node/Bun proof script).
+ * Turns a formula into a cluster of dots. Draws the same pieces the SVG shows on an offscreen
+ * canvas and reads them back cell by cell; without a DOM it falls back to `dotText`.
  */
-export function sampleFormulaDots(text: string, cellPx: number, fontSizePx: number): FormulaDotSample {
+export function sampleFormulaDots(layout: FormulaLayout, cellPx: number, fontSizePx: number): FormulaDotSample {
+  const dxs: number[] = [];
+  const dys: number[] = [];
+  const ws: number[] = [];
+  const pieces = formulaPieces(layout);
+
   if (typeof document !== "undefined") {
-    const pad = 10;
-    const w = Math.min(360, Math.max(96, Math.ceil(text.length * fontSizePx * 0.72) + pad * 2));
-    const h = Math.min(84, Math.max(32, Math.ceil(fontSizePx * 2.1) + pad * 2));
+    const halfCols = Math.ceil((pieces.half * fontSizePx * 1.25) / cellPx) + 2;
+    const halfRows = Math.ceil((fontSizePx * 1.7) / cellPx) + 1;
+    const cell = Math.max(2, Math.round(cellPx));
     const canvas = document.createElement("canvas");
-    canvas.width = w;
-    canvas.height = h;
+    canvas.width = halfCols * 2 * cell;
+    canvas.height = halfRows * 2 * cell;
     const ctx = canvas.getContext("2d", { willReadFrequently: true });
     if (ctx) {
-      ctx.clearRect(0, 0, w, h);
+      const scale = cell / cellPx;
+      ctx.translate(canvas.width / 2, canvas.height / 2);
+      ctx.scale(scale, scale);
       ctx.fillStyle = "#ffffff";
-      ctx.font = `italic 500 ${fontSizePx}px Georgia, "Times New Roman", serif`;
-      ctx.textAlign = "center";
       ctx.textBaseline = "middle";
-      ctx.fillText(text, w / 2, h / 2);
-      const data = ctx.getImageData(0, 0, w, h).data;
-      const step = Math.max(2, Math.round(cellPx));
-      const dxs: number[] = [];
-      const dys: number[] = [];
-      const ws: number[] = [];
-      for (let py = 0; py < h; py += step) {
-        for (let px = 0; px < w; px += step) {
-          const alpha = data[(py * w + px) * 4 + 3] / 255;
-          if (alpha < 0.24) continue;
-          dxs.push(Math.round((px - w / 2) / cellPx));
-          dys.push(Math.round((py - h / 2) / cellPx));
-          ws.push(clamp(0.35 + alpha * 0.65, 0.35, 1));
+      for (const line of pieces.texts) {
+        const fontOf = (run: MathRun) =>
+          `${run.italic ? "italic " : ""}600 ${fontSizePx * line.size * (run.sub || run.sup ? SCRIPT_SCALE : 1)}px ${SERIF}`;
+        const widths = line.runs.map((run) => {
+          ctx.font = fontOf(run);
+          return ctx.measureText(run.text).width;
+        });
+        const total = widths.reduce((a, b) => a + b, 0);
+        let x = line.x * fontSizePx - (line.anchor === "middle" ? total / 2 : line.anchor === "end" ? total : 0);
+        line.runs.forEach((run, i) => {
+          ctx.font = fontOf(run);
+          ctx.fillText(run.text, x, (line.y + scriptShift(run) * line.size) * fontSizePx);
+          x += widths[i];
+        });
+      }
+      if (pieces.bar) ctx.fillRect(pieces.bar.x1 * fontSizePx, -0.8, (pieces.bar.x2 - pieces.bar.x1) * fontSizePx, 1.6);
+
+      const data = ctx.getImageData(0, 0, canvas.width, canvas.height).data;
+      for (let r = 0; r < halfRows * 2; r++) {
+        for (let c = 0; c < halfCols * 2; c++) {
+          let sum = 0;
+          for (let y = r * cell; y < (r + 1) * cell; y++) {
+            for (let x = c * cell; x < (c + 1) * cell; x++) sum += data[(y * canvas.width + x) * 4 + 3];
+          }
+          const cover = sum / (255 * cell * cell);
+          if (cover < 0.17) continue;
+          dxs.push(c - halfCols);
+          dys.push(r - halfRows);
+          ws.push(clamp(0.45 + cover, 0.45, 1));
         }
       }
-      return {
-        dx: Int16Array.from(dxs),
-        dy: Int16Array.from(dys),
-        weight: Float32Array.from(ws),
-        count: dxs.length,
-      };
+      return toSample(dxs, dys, ws);
     }
   }
 
-  // Headless fallback via `dotText` from `@/lib/dot-grid`, compressed horizontally to match serif metrics.
-  const ascii = text
+  const ascii = layout.plain
     .replaceAll("π", "P")
     .replaceAll("λ", "L")
     .replaceAll("Δ", "D")
@@ -789,26 +866,16 @@ export function sampleFormulaDots(text: string, cellPx: number, fontSizePx: numb
   const src = dotText(ascii, { color: 1, gap: 1 });
   const buf = createDotBuffer(src.cols, src.rows);
   src.read(buf);
-  const dxs: number[] = [];
-  const dys: number[] = [];
-  const ws: number[] = [];
-  const halfC = src.cols / 2;
-  const halfR = src.rows / 2;
   for (let r = 0; r < src.rows; r++) {
     for (let c = 0; c < src.cols; c++) {
       if (buf.color[r * src.cols + c] === 0) continue;
       if ((c & 1) === 1 && src.cols > 40) continue;
-      dxs.push(Math.round((c - halfC) * 0.55));
-      dys.push(Math.round((r - halfR) * 0.78));
+      dxs.push(Math.round((c - src.cols / 2) * 0.55));
+      dys.push(Math.round((r - src.rows / 2) * 0.78));
       ws.push(0.72);
     }
   }
-  return {
-    dx: Int16Array.from(dxs),
-    dy: Int16Array.from(dys),
-    weight: Float32Array.from(ws),
-    count: dxs.length,
-  };
+  return toSample(dxs, dys, ws);
 }
 
 /** Deterministic per-cell hash in `[0, 1)`. */
@@ -822,115 +889,87 @@ function cellRand(i: number, seed: number): number {
 export function buildDotGridPalette(dot: string, dotMuted: string): readonly string[] {
   const mix = (color: string, pct: number) => `color-mix(in srgb, ${color} ${pct}%, transparent)`;
   return [
-    dot, // 1: bright core dot (ghost highlight / hovered ghost / active wash)
-    mix(dot, 84), // 2: primary ghost fill
-    mix(dotMuted, 72), // 3: softer trailing / far-wing dot
-    mix(dotMuted, 44), // 4: outer ring halo & dissolving specks
-    mix(dot, 96), // 5: hovered ghost emphasis
+    dot, // 1: newest ghost
+    mix(dot, 76), // 2: older ghost
+    mix(dotMuted, 60), // 3: oldest ghost and far wing
+    mix(dotMuted, 40), // 4: ring halo and faintest specks
+    dot, // 5: hovered ghost
   ];
 }
 
-/** Stamps one bird mask onto a `DotModel`, with optional breakup scatter and hover highlight. */
-function stampBirdOnGrid(
+/** The lattice cells the solid bird covers, grown by one, where no ghost dot may go. */
+function birdCover(snapshot: FlightSnapshot, cellPx: number, cols: number, rows: number): Uint8Array {
+  const cover = new Uint8Array(cols * rows);
+  if (snapshot.birdOpacity <= 0.3) return cover;
+  const cells = migrantCells(snapshot.birdPose, snapshot.bird, cellPx);
+  for (let r = 0; r < cells.rows; r++) {
+    for (let c = 0; c < cells.cols; c++) {
+      const kind = cells.data[r * cells.cols + c];
+      // Ghost dots may touch the tips of the live wings, not the body or the broad of a wing.
+      if (kind === BIRD_CELL.empty || kind === BIRD_CELL.far) continue;
+      for (let y = -1; y <= 1; y++) {
+        for (let x = -1; x <= 1; x++) {
+          const gc = cells.left + c + x;
+          const gr = cells.top + r + y;
+          if (gc >= 0 && gr >= 0 && gc < cols && gr < rows) cover[gr * cols + gc] = 1;
+        }
+      }
+    }
+  }
+  return cover;
+}
+
+/** Stamps one ghost onto a `DotModel`: older ones fainter and finer, breaking up in seeded order. */
+function stampGhost(
   model: DotModel,
-  pose: BirdPose,
-  cxPx: number,
-  cyPx: number,
-  fitPx: number,
+  ghost: GhostStamp,
   cellPx: number,
-  opacity: number,
-  breakup: number,
   seed: number,
   highlighted: boolean,
   orderCache: Float32Array,
+  cover: Uint8Array,
 ): void {
-  const fitCells = Math.max(18, Math.round(fitPx / cellPx));
-  const box = fitCells + 6;
-  const mask = birdMask(pose, box, box, {
-    scale: fitCells / box,
-    stripePeriod: clamp(fitCells * 0.08, 2.8, 5.5),
-    stripeAngle: 28,
-    wingSeam: true,
-  });
-
-  const leftCol = Math.round(cxPx / cellPx - box / 2);
-  const topRow = Math.round(cyPx / cellPx - box / 2);
+  const cells = migrantCells(ghost.pose, { x: ghost.x, y: ghost.y, length: ghost.length, tilt: 0 }, cellPx);
+  const opacity = highlighted ? 1 : ghost.opacity;
+  const breakup = highlighted ? 0 : ghost.breakup;
+  const tier = highlighted ? 5 : opacity > 0.72 ? 1 : opacity > 0.5 ? 2 : 3;
+  const weight = highlighted ? 1.06 : clamp(0.46 + opacity * 0.56, 0.5, 1);
   const { cols, rows, color, size, dx, dy } = model;
 
-  for (let r = 0; r < box; r++) {
-    const gr = topRow + r;
+  for (let r = 0; r < cells.rows; r++) {
+    const gr = cells.top + r;
     if (gr < 0 || gr >= rows) continue;
-    for (let c = 0; c < box; c++) {
-      const m = mask[r * box + c];
-      if (m === BIRD_MASK.empty || m === BIRD_MASK.eye) continue;
-
-      const gc = leftCol + c;
+    for (let c = 0; c < cells.cols; c++) {
+      const kind = cells.data[r * cells.cols + c];
+      if (kind === BIRD_CELL.empty) continue;
+      const gc = cells.left + c;
       if (gc < 0 || gc >= cols) continue;
-
       const gi = gr * cols + gc;
-      const rank = orderCache[gi % orderCache.length];
+      if (cover[gi] && !highlighted) continue;
+      if (breakup > 0.01 && orderCache[gi % orderCache.length] > 1 - breakup * 0.94) continue;
 
-      // Breakup dissolves cells in a crisp seeded order.
-      if (breakup > 0.01) {
-        const dropThreshold = 1 - breakup * 0.94;
-        if (rank > dropThreshold) continue;
-      }
-
-      // Luminous, smooth halftone dot shading across the ghost (softly denser toward center/leading edge,
-      // gentle taper at trailing edges & far wing, without harsh zebra stripes).
-      const wingTaper = clamp01(1 - Math.hypot((c / box - 0.52) * 1.15, (r / box - 0.48) * 1.15) * 0.48);
-      let cIdx = 1;
-      let dotScale = 0.84;
-      if (m === BIRD_MASK.edge) {
-        cIdx = highlighted ? 5 : 2;
-        dotScale = highlighted ? 0.96 : 0.74;
-      } else if (m === BIRD_MASK.stripeLight) {
-        cIdx = highlighted ? 5 : 1;
-        dotScale = 0.88 * (0.82 + wingTaper * 0.24);
-      } else if (m === BIRD_MASK.stripeFine) {
-        cIdx = highlighted ? 5 : 1;
-        dotScale = 0.81 * (0.80 + wingTaper * 0.22);
-      } else if (m === BIRD_MASK.seam) {
-        cIdx = 1;
-        dotScale = 0.85;
-      } else if (m === BIRD_MASK.shadow) {
-        cIdx = 2;
-        dotScale = 0.70;
-      }
-
-      // Smooth fade by ghost age / opacity and breakup shrink.
-      dotScale *= clamp(0.45 + opacity * 0.58, 0.36, 1.02);
+      const far = kind === BIRD_CELL.far;
+      let scale = weight * (far ? 0.66 : kind === BIRD_CELL.edge ? 0.86 : 1);
+      scale *= 1 - breakup * 0.4;
+      if (color[gi] !== 0 && scale < size[gi]) continue;
+      color[gi] = far && !highlighted ? Math.min(4, tier + 2) : tier;
+      size[gi] = scale;
       if (breakup > 0.02) {
-        dotScale *= 1 - breakup * 0.42;
-      }
-      if (opacity < 0.52 && !highlighted) {
-        cIdx = Math.min(4, cIdx + 1);
-      }
-
-      // Only overwrite if this dot is brighter/larger than an older ghost underneath.
-      if (color[gi] === 0 || dotScale >= size[gi] * 0.92 || highlighted) {
-        color[gi] = cIdx;
-        size[gi] = dotScale;
-        if (breakup > 0.02) {
-          const angle = cellRand(gi, seed ^ 0x47) * Math.PI * 2;
-          const dist = breakup * breakup * cellPx * (2.5 + cellRand(gi, seed ^ 0x91) * 9.5);
-          dx[gi] = Math.cos(angle) * dist - breakup * cellPx * 2.2;
-          dy[gi] = Math.sin(angle) * dist;
-        } else {
-          dx[gi] = 0;
-          dy[gi] = 0;
-        }
+        const angle = cellRand(gi, seed ^ 0x47) * Math.PI * 2;
+        const distance = breakup * breakup * cellPx * (2.5 + cellRand(gi, seed ^ 0x91) * 9.5);
+        dx[gi] = Math.cos(angle) * distance - breakup * cellPx * 2.2;
+        dy[gi] = Math.sin(angle) * distance;
+      } else {
+        dx[gi] = 0;
+        dy[gi] = 0;
       }
     }
   }
 }
 
 /**
- * Populates a `DotModel` for one frame of the flight scene:
- * 1. Drifting dotted ghosts (oldest to newest, highlighted on hover/focus)
- * 2. Expanding concentric dot rings at 8-10.8 s
- * 3. Dissolving formula dots when SVG formulas break apart
- * 4. Shimmering white dot-wash sweeping across the solid bird right after stamping
+ * Fills a `DotModel` for one frame: expanding dot rings, the ghosts (oldest first, the hovered
+ * one at full strength) and the dots of formulas that are falling apart.
  */
 export function composeFlightDotGrid(
   model: DotModel,
@@ -982,22 +1021,12 @@ export function composeFlightDotGrid(
     }
   }
 
-  // 2. Dotted ghost stamps (oldest to newest so newer ghosts layer cleanly on top).
+  // 2. Dotted ghosts, never over the live bird.
+  const cover = birdCover(snapshot, cellPx, cols, rows);
   for (const ghost of snapshot.ghosts) {
     const highlighted = hoveredGhostId !== null && ghost.id === hoveredGhostId;
-    stampBirdOnGrid(
-      model,
-      ghost.pose,
-      ghost.x,
-      ghost.y,
-      ghost.fitPx,
-      cellPx,
-      highlighted ? 1 : ghost.opacity,
-      highlighted ? 0 : ghost.breakup,
-      seedNum ^ Math.imul(ghost.id, 0x9e3779b1),
-      highlighted,
-      orderCache,
-    );
+    const seed = seedNum ^ Math.imul(ghost.id, 0x9e3779b1);
+    stampGhost(model, ghost, cellPx, seed, highlighted, orderCache, cover);
   }
 
   // 3. Dissolving formulas breaking apart into drifting white dots.
@@ -1036,9 +1065,8 @@ export function composeFlightDotGrid(
 }
 
 /**
- * Paints the shimmering white dot-wash directly over the solid bird right after a ghost is
- * stamped, locked to the exact same `cellPx` dot grid as `DotGrid` so the wash and the ghost
- * share one unified halftone lattice while older ghosts stay cleanly behind the solid bird.
+ * The shimmering dot wash over the solid bird right after a ghost is set, on the same lattice as
+ * the ghosts.
  */
 export function paintBirdDotWash(
   ctx: CanvasRenderingContext2D,
@@ -1050,44 +1078,30 @@ export function paintBirdDotWash(
 ): void {
   if (snapshot.birdOpacity <= 0.05 || snapshot.birdDotWash <= 0.05) return;
 
-  const fitCells = Math.max(18, Math.round(snapshot.birdFit / cellPx));
-  const box = fitCells + 6;
-  const mask = birdMask(snapshot.birdPose, box, box, {
-    scale: fitCells / box,
-    stripePeriod: clamp(fitCells * 0.08, 2.8, 5.5),
-    stripeAngle: 28,
-    wingSeam: true,
-  });
-
-  const leftCol = Math.round(snapshot.birdX / cellPx - box / 2);
-  const topRow = Math.round(snapshot.birdY / cellPx - box / 2);
+  const cells = migrantCells(snapshot.birdPose, snapshot.bird, cellPx);
   const wash = snapshot.birdDotWash;
   const TAU = Math.PI * 2;
 
   ctx.save();
-  ctx.globalAlpha = snapshot.birdOpacity * clamp01(0.35 + wash * 0.65);
-
+  ctx.globalAlpha = snapshot.birdOpacity * clamp01(0.3 + wash * 0.62);
   for (let pass = 0; pass < 2; pass++) {
     ctx.fillStyle = pass === 0 ? dotColor : dotMutedColor;
     ctx.beginPath();
-    for (let r = 0; r < box; r++) {
-      for (let c = 0; c < box; c++) {
-        const m = mask[r * box + c];
-        if (m === BIRD_MASK.empty || m === BIRD_MASK.eye) continue;
-        // Even luminous dot wash across wings and torso (far wing slightly softer, no zebra stripes).
-        const bright = m !== BIRD_MASK.shadow;
+    for (let r = 0; r < cells.rows; r++) {
+      for (let c = 0; c < cells.cols; c++) {
+        const kind = cells.data[r * cells.cols + c];
+        if (kind === BIRD_CELL.empty) continue;
+        const bright = kind !== BIRD_CELL.far;
         if ((pass === 0) !== bright) continue;
 
-        const gc = leftCol + c;
-        const gr = topRow + r;
+        const gc = cells.left + c;
+        const gr = cells.top + r;
         const rank = orderCache[Math.abs(gr * 257 + gc) % orderCache.length];
-        // Shimmer pools naturally from trailing/lower torso and spreads up the raised wing!
-        const sweepBias = (c / box) * 0.26 + ((box - r) / box) * 0.14;
-        const threshold = clamp01(wash * 1.12 - sweepBias * 0.36);
-        if (rank > threshold) continue;
+        // The shimmer pools on the lower back and spreads up the raised wing.
+        const bias = (c / cells.cols) * 0.26 + ((cells.rows - r) / cells.rows) * 0.14;
+        if (rank > clamp01(wash * 1.08 - bias * 0.36)) continue;
 
-        const baseScale = bright ? 0.84 : 0.68;
-        const radius = (cellPx * 0.86 * baseScale * clamp(0.50 + wash * 0.48, 0.42, 0.96)) / 2;
+        const radius = (cellPx * (bright ? 0.66 : 0.5) * clamp(0.55 + wash * 0.45, 0.5, 0.96)) / 2;
         const px = (gc + 0.5) * cellPx;
         const py = (gr + 0.5) * cellPx;
         ctx.moveTo(px + radius, py);
@@ -1203,221 +1217,8 @@ export function paintDuskLayers(
   }
 }
 
-/** Traces one polygon from `flight.ts` onto a 2D canvas context. */
-function traceFlightPolygon(
-  ctx: CanvasRenderingContext2D,
-  poly: readonly BirdPoint[],
-  cx: number,
-  cy: number,
-  fitPx: number,
-): void {
-  if (poly.length < 3) return;
-  const p0 = flightToStage(poly[0], cx, cy, fitPx);
-  ctx.beginPath();
-  ctx.moveTo(p0.x, p0.y);
-  for (let i = 1; i < poly.length; i++) {
-    const p = flightToStage(poly[i], cx, cy, fitPx);
-    ctx.lineTo(p.x, p.y);
-  }
-  ctx.closePath();
-}
-
 /**
- * Pre-rendered soft wing motion-blur sprite cache keyed by quantized step (`0..23`).
- * Built lazily on demand (at most 24 tiny offscreen sprites) and cleared on resize/color change,
- * avoiding per-frame CSS/canvas blur filter overhead.
- */
-export interface WingBlurCache {
-  /** Quantized far-wing blurred sprite canvases (`0..23`). */
-  far: (HTMLCanvasElement | null)[];
-  /** Quantized near-wing blurred sprite canvases (`0..23`). */
-  near: (HTMLCanvasElement | null)[];
-  /** Bird fit size in CSS px the cache was built for. */
-  fitPx: number;
-  /** Bird plumage color the cache was built for. */
-  birdColor: string;
-}
-
-/** Allocates an empty wing-blur sprite cache for a given bird size and plumage color. */
-export function createWingBlurCache(fitPx: number, birdColor: string): WingBlurCache {
-  return {
-    far: new Array<HTMLCanvasElement | null>(24).fill(null),
-    near: new Array<HTMLCanvasElement | null>(24).fill(null),
-    fitPx,
-    birdColor,
-  };
-}
-
-function getBlurredWingSprite(
-  cache: WingBlurCache,
-  which: "far" | "near",
-  stepIndex: number,
-  lift: number,
-): HTMLCanvasElement | null {
-  if (typeof document === "undefined") return null;
-  const idx = ((stepIndex % 24) + 24) % 24;
-  const table = which === "far" ? cache.far : cache.near;
-  const existing = table[idx];
-  if (existing) return existing;
-
-  const pad = Math.ceil(cache.fitPx * 0.16);
-  const size = Math.max(32, Math.ceil(cache.fitPx + pad * 2));
-  const off = document.createElement("canvas");
-  off.width = size;
-  off.height = size;
-  const octx = off.getContext("2d");
-  if (!octx) return null;
-
-  const pose = birdPose(idx, { tilt: 0, lift });
-  const poly = which === "far" ? pose.polygons.farWing : pose.polygons.nearWing;
-  const cx = size / 2;
-  const cy = size / 2;
-
-  // Pre-bake a soft feathered wing motion halo (uses canvas blur if available, plus multi-offset fallback).
-  octx.save();
-  const blurPx = clamp(cache.fitPx * 0.028, 2.5, 7.5);
-  if ("filter" in octx) {
-    octx.filter = `blur(${blurPx.toFixed(1)}px)`;
-    traceFlightPolygon(octx, poly, cx, cy, cache.fitPx);
-    octx.fillStyle = cache.birdColor;
-    octx.globalAlpha = which === "far" ? 0.56 : 0.72;
-    octx.fill();
-  } else {
-    const offsets: readonly (readonly [number, number])[] = [
-      [-blurPx * 0.5, -blurPx * 0.3],
-      [blurPx * 0.5, blurPx * 0.3],
-      [0, -blurPx * 0.55],
-      [0, blurPx * 0.55],
-    ];
-    octx.fillStyle = cache.birdColor;
-    octx.globalAlpha = 0.22;
-    for (const [ox, oy] of offsets) {
-      traceFlightPolygon(octx, poly, cx + ox, cy + oy, cache.fitPx);
-      octx.fill();
-    }
-  }
-  octx.restore();
-
-  table[idx] = off;
-  return off;
-}
-
-/**
- * Draws the solid dark bird with feathered depth shading, a delicate warm-mauve dusk horizon
- * rim light along its underside, and pre-rendered soft wing blur.
- */
-export function paintSolidBird(
-  ctx: CanvasRenderingContext2D,
-  snapshot: FlightSnapshot,
-  birdColor: string,
-  rimColor: string,
-  lift: number,
-  blurCache: WingBlurCache,
-): void {
-  if (snapshot.birdOpacity <= 0.01) return;
-  const { birdX: cx, birdY: cy, birdFit: fit, birdPose: pose, birdOpacity, wingBlur } = snapshot;
-  const stepIdx = Math.round(pose.step) % 24;
-  const pad = Math.ceil(fit * 0.16);
-
-  ctx.save();
-  ctx.globalAlpha = birdOpacity;
-
-  // 1. Far wing (behind body): pre-rendered soft motion blur + muted translucent dark plumage.
-  const farSprite = getBlurredWingSprite(blurCache, "far", stepIdx, lift);
-  if (farSprite) {
-    ctx.save();
-    ctx.translate(cx, cy);
-    if (pose.tilt !== 0) ctx.rotate((pose.tilt * Math.PI) / 180);
-    ctx.globalAlpha = birdOpacity * (0.62 + wingBlur * 0.34);
-    ctx.drawImage(farSprite, -fit / 2 - pad, -fit / 2 - pad, fit + pad * 2, fit + pad * 2);
-    ctx.restore();
-  }
-  traceFlightPolygon(ctx, pose.polygons.farWing, cx, cy, fit);
-  const farGrad = ctx.createLinearGradient(cx, cy - fit * 0.45, cx, cy + fit * 0.35);
-  farGrad.addColorStop(0, "rgba(24, 30, 44, 0.56)");
-  farGrad.addColorStop(1, "rgba(38, 46, 64, 0.76)");
-  ctx.fillStyle = farGrad;
-  ctx.fill();
-
-  // 2. Body and head: atmospheric dark charcoal plumage with a delicate dusk horizon bounce on the belly.
-  ctx.save();
-  traceFlightPolygon(ctx, pose.polygons.body, cx, cy, fit);
-  const bodyGrad = ctx.createLinearGradient(cx - fit * 0.15, cy - fit * 0.14, cx + fit * 0.22, cy + fit * 0.28);
-  bodyGrad.addColorStop(0, "#141925");
-  bodyGrad.addColorStop(0.58, birdColor);
-  bodyGrad.addColorStop(0.88, "#3a4052");
-  bodyGrad.addColorStop(1, "#575264");
-  ctx.fillStyle = bodyGrad;
-  ctx.fill();
-
-  // Subtle razor-thin warm dusk rim light clipped strictly to the lower silhouette edge.
-  ctx.clip();
-  ctx.save();
-  ctx.translate(0, -fit * 0.008);
-  traceFlightPolygon(ctx, pose.polygons.body, cx, cy, fit);
-  ctx.strokeStyle = rimColor;
-  ctx.globalAlpha = birdOpacity * 0.28;
-  ctx.lineWidth = Math.max(1.2, fit * 0.011);
-  ctx.stroke();
-  ctx.restore();
-  ctx.restore();
-
-  // Crisp dark head silhouette with soft atmospheric shading and tiny eye glint.
-  traceFlightPolygon(ctx, pose.polygons.head, cx, cy, fit);
-  const headGrad = ctx.createLinearGradient(cx + fit * 0.16, cy - fit * 0.06, cx + fit * 0.34, cy + fit * 0.18);
-  headGrad.addColorStop(0, "#151a26");
-  headGrad.addColorStop(1, "#33394a");
-  ctx.fillStyle = headGrad;
-  ctx.fill();
-
-  if (pose.anchors.eye.visible) {
-    const eye = flightToStage(pose.anchors.eye, cx, cy, fit);
-    ctx.beginPath();
-    ctx.arc(eye.x, eye.y, Math.max(1.0, fit * 0.010), 0, Math.PI * 2);
-    ctx.fillStyle = "rgba(10, 13, 20, 0.92)";
-    ctx.fill();
-    ctx.beginPath();
-    ctx.arc(eye.x - fit * 0.003, eye.y - fit * 0.003, Math.max(0.55, fit * 0.0042), 0, Math.PI * 2);
-    ctx.fillStyle = "rgba(215, 224, 240, 0.52)";
-    ctx.fill();
-  }
-
-  // 3. Near wing (in front of body): feathered pre-rendered motion blur + soft dark chord shading.
-  const nearSprite = getBlurredWingSprite(blurCache, "near", stepIdx, lift);
-  if (nearSprite) {
-    ctx.save();
-    ctx.translate(cx, cy);
-    if (pose.tilt !== 0) ctx.rotate((pose.tilt * Math.PI) / 180);
-    ctx.globalAlpha = birdOpacity * (0.58 + wingBlur * 0.38);
-    ctx.drawImage(nearSprite, -fit / 2 - pad, -fit / 2 - pad, fit + pad * 2, fit + pad * 2);
-    ctx.restore();
-  }
-
-  ctx.save();
-  traceFlightPolygon(ctx, pose.polygons.nearWing, cx, cy, fit);
-  const wingGrad = ctx.createLinearGradient(cx - fit * 0.35, cy - fit * 0.44, cx + fit * 0.25, cy + fit * 0.42);
-  wingGrad.addColorStop(0, "rgba(22, 27, 40, 0.70)");
-  wingGrad.addColorStop(0.55, "rgba(31, 37, 52, 0.86)");
-  wingGrad.addColorStop(1, "rgba(49, 53, 68, 0.74)");
-  ctx.fillStyle = wingGrad;
-  ctx.fill();
-
-  // Whisper-thin dusk rim catching the lower wing contour.
-  ctx.clip();
-  ctx.translate(fit * 0.005, -fit * 0.008);
-  traceFlightPolygon(ctx, pose.polygons.nearWing, cx, cy, fit);
-  ctx.strokeStyle = rimColor;
-  ctx.globalAlpha = birdOpacity * 0.20;
-  ctx.lineWidth = Math.max(1.0, fit * 0.009);
-  ctx.stroke();
-  ctx.restore();
-
-  ctx.restore();
-}
-
-/**
- * Draws the thin translucent sine trajectory curve threading through the wing tips of the ghosts
- * and the active bird, fading softly toward its trailing left end.
+ * Draws the thin translucent trajectory curve through the wing tips of the ghosts and the bird, fading softly toward its trailing left end.
  */
 export function paintTrajectoryCurve(
   ctx: CanvasRenderingContext2D,
@@ -1430,28 +1231,22 @@ export function paintTrajectoryCurve(
   ctx.save();
   ctx.lineCap = "round";
   ctx.lineJoin = "round";
-  ctx.lineWidth = 1.25;
+  ctx.lineWidth = 1.2;
 
   // Fade softly from left tail (transparent) to crisp white near the bird's wingtip.
   const first = pts[0];
   const last = pts[pts.length - 1];
   const grad = ctx.createLinearGradient(first.x, 0, last.x, 0);
   grad.addColorStop(0, "rgba(234, 242, 255, 0)");
-  grad.addColorStop(0.18, curveColor);
-  grad.addColorStop(0.92, curveColor);
-  grad.addColorStop(1, "rgba(234, 242, 255, 0.55)");
+  grad.addColorStop(0.22, curveColor);
+  grad.addColorStop(1, curveColor);
 
   ctx.strokeStyle = grad;
   ctx.globalAlpha = snapshot.curveOpacity;
 
   ctx.beginPath();
   ctx.moveTo(pts[0].x, pts[0].y);
-  for (let i = 1; i < pts.length - 1; i++) {
-    const mx = (pts[i].x + pts[i + 1].x) * 0.5;
-    const my = (pts[i].y + pts[i + 1].y) * 0.5;
-    ctx.quadraticCurveTo(pts[i].x, pts[i].y, mx, my);
-  }
-  ctx.lineTo(last.x, last.y);
+  for (let i = 1; i < pts.length; i++) ctx.lineTo(pts[i].x, pts[i].y);
   ctx.stroke();
   ctx.restore();
 }

@@ -19,10 +19,10 @@ export const docs: ComponentDocs = {
     "Under prefers-reduced-motion the loop stops on a single calm composition showing the bird, three dotted ghosts, the sine curve and one formula.",
   ],
   notes: [
-    "Built on src/lib/flight.ts (24-step articulated dove at tilt 0) and src/lib/dot-grid/ (shared round-dot canvas lattice), driven by one runCanvasLoop that pauses offscreen and in hidden tabs and caps DPR at 2.",
+    "The bird is drawn for this component in src/lib/ghost-flight/bird.ts (side view, key poses on a 24-step beat) and its dots use src/lib/dot-grid/. One runCanvasLoop redraws at most 30 times a second, pauses offscreen and in hidden tabs, and caps DPR at 2.",
     "The dusk sky and four parallax mountain ridge layers are generated procedurally by scripts/generate-dusk-ridges.ts into public/studio/dusk/ as seamlessly tileable transparent WebP layers under 160 kB total, with an instant procedural canvas fallback before images decode.",
-    "Each wing beat leaves a white dotted ghost that drifts leftward (at most 5 on wide stages, 3 on narrow stages) connected by a thin wing-tip sine curve. Soft wing blur sprites are pre-rendered once per step and cached per resize instead of applying per-frame CSS blur filters.",
-    "Original kinematic formulas (or your own tags) render as crisp SVG text with a left-to-right clip write-in and are sampled onto the shared dot grid when they drift out and break apart into dots.",
+    "Each wing beat leaves a white dotted ghost that drifts leftward, evenly spaced so neighbors never run together (at most 5 on wide stages, 3 on narrow stages). One thin curve runs exactly through the wing tips of the ghosts and the bird. Soft wing blur sprites are made once per step and cached per size.",
+    "Original kinematic formulas (or your own tags) write themselves in from left to right as glowing SVG text, and are sampled onto the shared dot grid when they break apart into dots.",
     "Moving the pointer vertically over the stage steers the bird and trajectory curve by up to 40 px. Pass time and onTimeChange for controlled timeline scrubbing.",
   ],
 };
