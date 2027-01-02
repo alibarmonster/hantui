@@ -4,10 +4,11 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ## [Unreleased]
 
-Work toward 0.6.0: 22 new components, all in existing categories. No breaking changes.
+Work toward 0.6.0: 23 new components, all in existing categories. No breaking changes.
 
 ### Added
 
+- **Loaders, AI & Widgets**: Sourced Answer Cards (#315), a question bar over three cards where sources tick off before the answer is written. Hovering a source underlines its phrases and lights its bars, a follow-up moves up into the bar, and an unsure answer says what is missing.
 - **Marketing Sections & Logo Clouds**: Sinking Wordmark Footer (#300), a footer with four endings (hills, fog, torch and ground) whose fitted wordmark rises letter by letter over the last 300 px of scroll, nudges under the pointer and scrolls back to the top when clicked. The hills turn to dusk on a dark theme.
 - **Media, Scroll & Backgrounds**: Stepped Mask Frame (#321), a window or solid sign built from a coarse grid with rounded corners. It opens from one cell, flips to another shape in a wave and can crumble into pixels at its edge; ShapeField lays the signs out as a radio group.
 - **Marketing Sections & Logo Clouds**: Dot Bird Sign-in (#327), a split sign-in screen where a dove of square dots beats its wings among drifting clouds. It looks away while you type a password, peeks when you show it, breaks apart on errors and flies over the card on success. The form stores and sends nothing by itself.

@@ -22,6 +22,7 @@ export const releases: Release[] = [
       {
         type: "Added",
         items: [
+          "Sourced Answer Cards: an answer that shows where it came from, one step at a time.",
           "Sinking Wordmark Footer: a giant wordmark that rises out of hills, fog or the dark.",
           "Stepped Mask Frame: cut pictures into soft pixel signs that morph, open and crumble.",
           "Dot Bird Sign-in: a sign-in page with a dotted dove that reacts to the form.",

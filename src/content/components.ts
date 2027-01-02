@@ -312,6 +312,7 @@ const rows: Record<CategoryId, Row[]> = {
     ["cutout-agent-run", "Cutout Agent Run", "A torn-paper approval card for an AI agent, where a gloved hand answers the request and a running hound can be reined in.", "ready", V050],
     ["dot-space-loaders", "Dot Space Loaders", "Dotted space scenes that fill as the progress grows.", "ready", V060],
     ["dot-critter-loaders", "Dot Critter Loaders", "Dotted animals that act out a task and finish it when your promise does.", "ready", V060],
+    ["sourced-answer-cards", "Sourced Answer Cards", "A question opens into three cards showing the sources, the answer with its bars, and what to ask next.", "ready", V060],
   ],
   "web3-wallet": [
     ["connect-wallet-button", "Connect Wallet Button", "Opens a wallet list, spins while connecting, then morphs into an address pill.", "ready", V020],

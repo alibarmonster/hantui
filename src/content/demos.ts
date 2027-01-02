@@ -316,4 +316,5 @@ export const demoLoaders: Record<string, () => Promise<Record<string, unknown>>>
   "dot-bird-sign-in": () => import("@/components/ui/dot-bird-sign-in/demo"),
   "stepped-mask-frame": () => import("@/components/ui/stepped-mask-frame/demo"),
   "sinking-wordmark-footer": () => import("@/components/ui/sinking-wordmark-footer/demo"),
+  "sourced-answer-cards": () => import("@/components/ui/sourced-answer-cards/demo"),
 };
