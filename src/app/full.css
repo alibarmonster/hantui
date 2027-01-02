@@ -1,0 +1,15 @@
+/* Every class in the project. Templates, previews and the lab load it up front; site pages load it with their first demo. */
+@layer theme, base, components, site, utilities;
+
+@import "tailwindcss";
+@import "./globals.css";
+
+/* Opens the gate site.css closes: from here on a demo looks the way it should. */
+@layer utilities {
+  .demo-gate {
+    display: contents;
+  }
+  .demo-wait {
+    display: none;
+  }
+}

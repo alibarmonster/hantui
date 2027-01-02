@@ -1,0 +1,28 @@
+/*
+ * The only stylesheet that holds up a page: tokens, base styles and the classes the site's own pages use.
+ * The classes of the 300+ demos are many times larger and live in full.css.
+ *
+ * The utilities here go in a `site` layer below `utilities`. Once full.css is there too, its complete,
+ * correctly ordered set wins whichever file loaded first, so the two never mix on one element.
+ *
+ * A site page that renders a library component directly, not through DemoRenderer, needs a @source line for it.
+ */
+@layer theme, base, components, site, utilities;
+
+@import "tailwindcss/theme.css" layer(theme);
+@import "tailwindcss/preflight.css" layer(base);
+@import "tailwindcss/utilities.css" layer(site) source(none);
+@import "./globals.css";
+
+@source "./layout.tsx";
+@source "./(site)";
+@source not "./(site)/demos";
+@source "../components/site";
+@source "../components/ui/hold-to-confirm-button/hold-to-confirm-button.tsx";
+
+/* A server-rendered demo stays hidden, behind the loading dots, until full.css arrives (demo-renderer.tsx). */
+@layer site {
+  .demo-gate {
+    display: none;
+  }
+}
