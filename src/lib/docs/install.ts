@@ -191,6 +191,10 @@ const LIB_FILES: Record<string, string> = {
   "@/lib/mosaic-bloom/engine": "src/lib/mosaic-bloom/engine.ts",
   "@/lib/scanline-harbor/scene": "src/lib/scanline-harbor/scene.ts",
   "@/lib/scanline-harbor/engine": "src/lib/scanline-harbor/engine.ts",
+  "@/lib/pinched-rail/covers": "src/lib/pinched-rail/covers.ts",
+  "@/lib/pinched-rail/lens": "src/lib/pinched-rail/lens.ts",
+  "@/lib/pinched-rail/renderer": "src/lib/pinched-rail/renderer.ts",
+  "@/lib/pinched-rail/shader.glsl": "src/lib/pinched-rail/shader.glsl.ts",
 };
 
 const UTILS_PACKAGES = ["clsx", "tailwind-merge"];

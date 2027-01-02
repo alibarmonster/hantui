@@ -330,4 +330,5 @@ export const demoLoaders: Record<string, () => Promise<Record<string, unknown>>>
   "ghost-flight-panel": () => import("@/components/ui/ghost-flight-panel/demo"),
   "mosaic-bloom-hero": () => import("@/components/ui/mosaic-bloom-hero/demo"),
   "scanline-harbor-hero": () => import("@/components/ui/scanline-harbor-hero/demo"),
+  "pinched-cover-rail": () => import("@/components/ui/pinched-cover-rail/demo"),
 };

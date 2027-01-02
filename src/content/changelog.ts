@@ -22,6 +22,7 @@ export const releases: Release[] = [
       {
         type: "Added",
         items: [
+          "Pinched Cover Rail: covers pass flat through the middle and flare into split color at both edges.",
           "Scanline Harbor Hero: follow one container through a port drawn entirely in horizontal lines.",
           "Mosaic Bloom Hero: a flower of countable marks that grows with your answers, one petal per theme.",
           "Ghost Flight Panel: a flight that explains itself, one dotted wing beat at a time.",

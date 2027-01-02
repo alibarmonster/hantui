@@ -329,4 +329,5 @@ export const docsLoaders: Record<string, () => Promise<{ docs: ComponentDocs }>>
   "ghost-flight-panel": () => import("@/components/ui/ghost-flight-panel/docs"),
   "mosaic-bloom-hero": () => import("@/components/ui/mosaic-bloom-hero/docs"),
   "scanline-harbor-hero": () => import("@/components/ui/scanline-harbor-hero/docs"),
+  "pinched-cover-rail": () => import("@/components/ui/pinched-cover-rail/docs"),
 };
