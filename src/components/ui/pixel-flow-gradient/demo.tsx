@@ -51,7 +51,7 @@ export function ValleyHero() {
         look="valley"
         loop={18}
         clear={clearBoxRef}
-        className="flex min-h-[540px] flex-col justify-between rounded-2xl border border-border bg-background text-foreground"
+        className="flex min-h-[600px] flex-col justify-between rounded-2xl border border-border bg-background text-foreground"
       >
         <header className="flex items-center justify-between gap-4 border-b border-border/60 px-5 py-4 @md:px-8">
           <PlaceholderLogo brand={nimbra} className="text-base text-foreground" />
@@ -74,63 +74,63 @@ export function ValleyHero() {
           </button>
         </header>
 
-        <div className="mx-auto flex w-full max-w-2xl flex-1 flex-col items-center justify-center px-4 py-10 text-center @md:px-8">
-          <p className="mb-3 text-xs font-medium tracking-[0.14em] text-muted-foreground uppercase">
-            Plans, notes and schedules
-          </p>
-          <h2 className="text-3xl font-semibold tracking-tight text-foreground @md:text-5xl">
-            Keep every release
-            <span className="block text-muted-foreground">in one steady stream</span>
-          </h2>
-          <p className="mt-3 max-w-md text-sm text-muted-foreground">
-            Describe what Nimbra should set up. Boards, checklists and team milestones assemble in one calm space.
-          </p>
+        <div className="mx-auto flex w-full max-w-2xl flex-1 flex-col items-center justify-start px-4 pt-10 pb-24 text-center @md:px-8">
+          <div ref={clearBoxRef} className="flex w-full flex-col items-center">
+            <p className="mb-3 text-xs font-medium tracking-[0.14em] text-muted-foreground uppercase">
+              Plans, notes and schedules
+            </p>
+            <h2 className="text-3xl font-semibold tracking-tight text-foreground @md:text-5xl">
+              Keep every release
+              <span className="block text-muted-foreground">in one steady stream</span>
+            </h2>
+            <p className="mt-3 max-w-md text-sm text-muted-foreground">
+              Describe what Nimbra should set up. Boards, checklists and team milestones assemble in one calm space.
+            </p>
 
-          <div
-            ref={clearBoxRef}
-            className="mt-7 w-full rounded-xl border border-border bg-card p-3.5 text-left text-card-foreground shadow-sm @md:p-4"
-          >
-            <label htmlFor="nimbra-prompt" className="sr-only">
-              Describe your project
-            </label>
-            <textarea
-              id="nimbra-prompt"
-              rows={2}
-              value={prompt}
-              onChange={(event) => {
-                setPrompt(event.target.value);
-                setSubmitted(false);
-              }}
-              className="w-full resize-none bg-transparent text-sm leading-relaxed text-card-foreground placeholder:text-muted-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:rounded-sm"
-            />
-            <div className="mt-3 flex flex-wrap items-center justify-between gap-2 border-t border-border/70 pt-3">
-              <div className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
-                <span className="inline-flex items-center gap-1 rounded-md bg-secondary px-2 py-1 text-secondary-foreground">
-                  <Layers className="size-3.5" aria-hidden="true" />
-                  Board
-                </span>
-                <span className="inline-flex items-center gap-1 px-1.5 py-1">
-                  <Calendar className="size-3.5" aria-hidden="true" />
-                  Timeline
-                </span>
-                <span className="inline-flex items-center gap-1 px-1.5 py-1">
-                  <Users className="size-3.5" aria-hidden="true" />
-                  5 people
-                </span>
+            <div
+              className="mt-7 w-full rounded-xl border border-border bg-card p-3.5 text-left text-card-foreground shadow-sm @md:p-4"
+            >
+              <label htmlFor="nimbra-prompt" className="sr-only">
+                Describe your project
+              </label>
+              <textarea
+                id="nimbra-prompt"
+                rows={2}
+                value={prompt}
+                onChange={(event) => {
+                  setPrompt(event.target.value);
+                  setSubmitted(false);
+                }}
+                className="w-full resize-none bg-transparent text-sm leading-relaxed text-card-foreground placeholder:text-muted-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:rounded-sm"
+              />
+              <div className="mt-3 flex flex-wrap items-center justify-between gap-2 border-t border-border/70 pt-3">
+                <div className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
+                  <span className="inline-flex items-center gap-1 rounded-md bg-secondary px-2 py-1 text-secondary-foreground">
+                    <Layers className="size-3.5" aria-hidden="true" />
+                    Board
+                  </span>
+                  <span className="inline-flex items-center gap-1 px-1.5 py-1">
+                    <Calendar className="size-3.5" aria-hidden="true" />
+                    Timeline
+                  </span>
+                  <span className="inline-flex items-center gap-1 px-1.5 py-1">
+                    <Users className="size-3.5" aria-hidden="true" />
+                    5 people
+                  </span>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setSubmitted(true)}
+                  className="inline-flex min-h-11 items-center gap-2 rounded-md bg-foreground px-4 text-xs font-medium text-background transition-opacity hover:opacity-90 focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
+                >
+                  {submitted ? "Plan queued" : "Build my plan"}
+                  <ArrowRight className="size-3.5" aria-hidden="true" />
+                </button>
               </div>
-              <button
-                type="button"
-                onClick={() => setSubmitted(true)}
-                className="inline-flex min-h-11 items-center gap-2 rounded-md bg-foreground px-4 text-xs font-medium text-background transition-opacity hover:opacity-90 focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
-              >
-                {submitted ? "Plan queued" : "Build my plan"}
-                <ArrowRight className="size-3.5" aria-hidden="true" />
-              </button>
             </div>
           </div>
-
-          <p className="mt-4 text-xs text-muted-foreground" aria-live="polite">
-            {submitted ? "Sample workspace ready for Nimbra." : "Click anywhere in the valley rim to launch a pixel splash."}
+          <p className="sr-only" aria-live="polite">
+            {submitted ? "Sample workspace ready for Nimbra." : ""}
           </p>
         </div>
       </PixelFlowGradient>
