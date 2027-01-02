@@ -4,10 +4,11 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ## [Unreleased]
 
-Work toward 0.6.0: 15 new components, all in existing categories. No breaking changes.
+Work toward 0.6.0: 16 new components, all in existing categories. No breaking changes.
 
 ### Added
 
+- **Marketing Sections & Logo Clouds**: Dot Capacity Plans (#296), pricing cards that draw each plan's limit as dots in the same grid. One slider marks your number in every card, turns the overflow into rings and lifts the cheapest plan that fits.
 - **Loaders, AI & Widgets**: Dot Critter Loaders (#304), twelve dotted animals that each act out a job, play an ending when it resolves and look at you when it fails, with a terminal window that runs a list of tasks.
 - **Loaders, AI & Widgets**: Dot Space Loaders (#305), six dotted space scenes where the picture itself is the progress: a moon that fills, an eclipse, a ringed planet, a black hole, a comet and a landing rocket. Each plays an ending at 100%, and a terminal window runs several at once.
 - **Marketing Sections & Logo Clouds**: Keycap CTA (#301), a closing call to action in two scenes. Board is the corner of a soft isometric keyboard that answers your own typing while named cursors wander over it; lamp is one glowing key in the light of a hanging lamp that swings with the pointer. KeycapWord puts a small key inside the headline.

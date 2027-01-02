@@ -308,4 +308,5 @@ export const docsLoaders: Record<string, () => Promise<{ docs: ComponentDocs }>>
   "keycap-cta": () => import("@/components/ui/keycap-cta/docs"),
   "dot-space-loaders": () => import("@/components/ui/dot-space-loaders/docs"),
   "dot-critter-loaders": () => import("@/components/ui/dot-critter-loaders/docs"),
+  "dot-capacity-plans": () => import("@/components/ui/dot-capacity-plans/docs"),
 };
