@@ -690,7 +690,6 @@ export function HotspotSpecimenHero({
       aria-labelledby={headingId}
       className={cn(
         "@container relative isolate w-full overflow-hidden rounded-2xl border select-none",
-        "min-h-[620px] @sm:min-h-[640px] @lg:min-h-[700px]",
         className,
       )}
       style={{
