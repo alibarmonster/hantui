@@ -21,7 +21,7 @@ const METER_PRESETS = [12, 24, 36] as const;
 /** Brightloom embroidery showcase: valley hero with prompt, interactive meter, bars card and stitched wordmark. */
 export function Default() {
   const clearBoxRef = useRef<HTMLDivElement>(null);
-  const [prompt, setPrompt] = useState("Prepare our winter studio handbook with editorial and craft teams by November 18");
+  const [prompt, setPrompt] = useState("A table runner for twelve, indigo on linen, done before the first snow");
   const [queued, setQueued] = useState(false);
   const [minutes, setMinutes] = useState<number>(12);
   const brightloom = getPlaceholderBrand("Brightloom");
@@ -38,7 +38,7 @@ export function Default() {
         <header className="flex items-center justify-between gap-4 border-b border-border/50 px-5 py-4 @md:px-8">
           <PlaceholderLogo brand={brightloom} className="text-base text-foreground" />
           <nav aria-label="Primary" className="hidden items-center gap-1.5 @md:flex">
-            {["About", "Studio", "Templates"].map((item) => (
+            {["Patterns", "Threads", "Classes"].map((item) => (
               <span
                 key={item}
                 className="rounded-md bg-card/85 px-2.5 py-1 text-xs font-medium text-card-foreground"
@@ -59,14 +59,14 @@ export function Default() {
         <div className="mx-auto flex w-full max-w-2xl flex-1 flex-col items-center justify-start px-4 pt-10 pb-24 text-center @md:px-8">
           <div ref={clearBoxRef} className="flex w-full flex-col items-center">
             <p className="mb-2.5 text-xs font-medium tracking-[0.14em] text-muted-foreground uppercase">
-              Threads, notes and schedules
+              Patterns for patient people
             </p>
             <h2 className="font-serif text-3xl font-medium tracking-tight text-foreground @md:text-5xl">
-              Every small step
-              <span className="block text-muted-foreground">stitched into one place</span>
+              One small cross
+              <span className="block text-muted-foreground">ends up a picture</span>
             </h2>
             <p className="mt-3 max-w-md text-sm text-muted-foreground">
-              Tell Brightloom what your crew is weaving next. Boards, calendars and shared briefs line up automatically.
+              Say what you want to make. Brightloom draws the pattern and counts the thread for you.
             </p>
 
             <div
@@ -89,15 +89,15 @@ export function Default() {
                 <div className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
                   <span className="inline-flex items-center gap-1 rounded-md bg-secondary px-2 py-1 text-secondary-foreground">
                     <Layers className="size-3.5" aria-hidden="true" />
-                    Board
+                    Linen
                   </span>
                   <span className="inline-flex items-center gap-1 px-1.5 py-1">
                     <Calendar className="size-3.5" aria-hidden="true" />
-                    Timeline
+                    Six weeks
                   </span>
                   <span className="inline-flex items-center gap-1 px-1.5 py-1">
                     <Users className="size-3.5" aria-hidden="true" />
-                    4 people
+                    For twelve
                   </span>
                 </div>
                 <button
@@ -105,14 +105,14 @@ export function Default() {
                   onClick={() => setQueued(true)}
                   className="inline-flex min-h-11 items-center gap-2 rounded-md bg-primary px-4 text-xs font-medium text-primary-foreground transition-opacity hover:opacity-90 focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
                 >
-                  {queued ? "Draft stitched" : "Build my plan"}
+                  {queued ? "Pattern drawn" : "Draw the pattern"}
                   <ArrowRight className="size-3.5" aria-hidden="true" />
                 </button>
               </div>
             </div>
           </div>
           <p className="sr-only" aria-live="polite">
-            {queued ? "Brightloom workspace outline ready." : ""}
+            {queued ? "Your pattern is ready." : ""}
           </p>
         </div>
       </CrossStitchField>
@@ -213,12 +213,12 @@ export function ArchAndGather() {
         shape="arch"
         className="flex min-h-72 flex-col items-center justify-end rounded-2xl border border-[#24344d] px-6 pt-24 pb-10 text-center text-[#f4ede0]"
       >
-        <p className="text-xs font-medium tracking-[0.14em] text-[#9eb4cc] uppercase">Get started</p>
+        <p className="text-xs font-medium tracking-[0.14em] text-[#9eb4cc] uppercase">Stitch evening</p>
         <h3 className="mt-2 font-serif text-3xl font-medium tracking-tight text-[#f4ede0] @md:text-4xl">
-          Bring the whole studio into one thread
+          Pull up a chair, bring a needle
         </h3>
         <p className="mt-2 max-w-md text-sm text-[#b7c8db]">
-          Free for groups up to five. Set up in an afternoon with zero migration fuss.
+          Thursdays at seven in the old weaving hall. Tea is on the stove.
         </p>
       </CrossStitchField>
 

@@ -41,7 +41,7 @@ export function Default() {
 /** `valley` look as a full hero for Nimbra, carving a clear calm pocket around the prompt box. */
 export function ValleyHero() {
   const clearBoxRef = useRef<HTMLDivElement>(null);
-  const [prompt, setPrompt] = useState("Map out the autumn studio release with design and engineering by October 14");
+  const [prompt, setPrompt] = useState("A quiet week: two mornings for drawing, Thursday at the lake");
   const [submitted, setSubmitted] = useState(false);
   const nimbra = getPlaceholderBrand("Nimbra");
 
@@ -56,7 +56,7 @@ export function ValleyHero() {
         <header className="flex items-center justify-between gap-4 border-b border-border/60 px-5 py-4 @md:px-8">
           <PlaceholderLogo brand={nimbra} className="text-base text-foreground" />
           <nav aria-label="Primary" className="hidden items-center gap-1.5 @md:flex">
-            {["Overview", "Workflows", "Docs"].map((item) => (
+            {["Week", "Tides", "Journal"].map((item) => (
               <span
                 key={item}
                 className="rounded-md bg-secondary px-2.5 py-1 text-xs font-medium text-secondary-foreground"
@@ -77,14 +77,14 @@ export function ValleyHero() {
         <div className="mx-auto flex w-full max-w-2xl flex-1 flex-col items-center justify-start px-4 pt-10 pb-24 text-center @md:px-8">
           <div ref={clearBoxRef} className="flex w-full flex-col items-center">
             <p className="mb-3 text-xs font-medium tracking-[0.14em] text-muted-foreground uppercase">
-              Plans, notes and schedules
+              Weather for your week
             </p>
             <h2 className="text-3xl font-semibold tracking-tight text-foreground @md:text-5xl">
-              Keep every release
-              <span className="block text-muted-foreground">in one steady stream</span>
+              Let the week settle
+              <span className="block text-muted-foreground">at the bottom</span>
             </h2>
             <p className="mt-3 max-w-md text-sm text-muted-foreground">
-              Describe what Nimbra should set up. Boards, checklists and team milestones assemble in one calm space.
+              Write down what matters. Nimbra lets the rest sink out of sight until you ask for it.
             </p>
 
             <div
@@ -107,15 +107,15 @@ export function ValleyHero() {
                 <div className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
                   <span className="inline-flex items-center gap-1 rounded-md bg-secondary px-2 py-1 text-secondary-foreground">
                     <Layers className="size-3.5" aria-hidden="true" />
-                    Board
+                    Calm
                   </span>
                   <span className="inline-flex items-center gap-1 px-1.5 py-1">
                     <Calendar className="size-3.5" aria-hidden="true" />
-                    Timeline
+                    Seven days
                   </span>
                   <span className="inline-flex items-center gap-1 px-1.5 py-1">
                     <Users className="size-3.5" aria-hidden="true" />
-                    5 people
+                    Just me
                   </span>
                 </div>
                 <button
@@ -123,14 +123,14 @@ export function ValleyHero() {
                   onClick={() => setSubmitted(true)}
                   className="inline-flex min-h-11 items-center gap-2 rounded-md bg-foreground px-4 text-xs font-medium text-background transition-opacity hover:opacity-90 focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
                 >
-                  {submitted ? "Plan queued" : "Build my plan"}
+                  {submitted ? "Plan queued" : "Let it settle"}
                   <ArrowRight className="size-3.5" aria-hidden="true" />
                 </button>
               </div>
             </div>
           </div>
           <p className="sr-only" aria-live="polite">
-            {submitted ? "Sample workspace ready for Nimbra." : ""}
+            {submitted ? "Your week has settled." : ""}
           </p>
         </div>
       </PixelFlowGradient>
