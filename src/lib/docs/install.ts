@@ -187,6 +187,8 @@ const LIB_FILES: Record<string, string> = {
   "@/lib/outlier-strands/labels": "src/lib/outlier-strands/labels.ts",
   "@/lib/meadow": "src/lib/meadow/index.ts",
   "@/lib/ghost-flight/scene": "src/lib/ghost-flight/scene.ts",
+  "@/lib/mosaic-bloom/flower": "src/lib/mosaic-bloom/flower.ts",
+  "@/lib/mosaic-bloom/engine": "src/lib/mosaic-bloom/engine.ts",
 };
 
 const UTILS_PACKAGES = ["clsx", "tailwind-merge"];

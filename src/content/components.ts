@@ -383,6 +383,7 @@ const rows: Record<CategoryId, Row[]> = {
     ["dot-bird-sign-in", "Dot Bird Sign-in", "A sign-in page where a bird of square dots keeps flying as you type and carries you in when it works.", "ready", V060],
     ["sinking-wordmark-footer", "Sinking Wordmark Footer", "A footer whose giant wordmark sinks behind hills, into fog or into the dark and rises as you reach the end.", "ready", V060],
     ["grain-meadow-hero", "Grain Meadow Hero", "A hero like a page from a picture book: a grainy painted landscape, tumbling tiles and your product in the field.", "ready", V060],
+    ["mosaic-bloom-hero", "Mosaic Bloom Hero", "Answers arrive as loose marks and grow into one mosaic flower, a petal for each theme.", "ready", V060],
   ],
   shaders: [
     ["cloud-shader", "Cloud Shader", "Soft procedural clouds drifting across a sky gradient.", "ready", V020],

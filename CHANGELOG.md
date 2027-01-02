@@ -4,10 +4,11 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ## [Unreleased]
 
-Work toward 0.6.0: 34 new components, all in existing categories. No breaking changes.
+Work toward 0.6.0: 35 new components, all in existing categories. No breaking changes.
 
 ### Added
 
+- **Marketing Sections & Logo Clouds**: Mosaic Bloom Hero (#312), a hero where a six-petaled or bell-shaped flower grows from five kinds of marks as answers come in. Pointing at a petal or theme lifts it and moves a line to a card with that theme's share and quote. BloomLetter turns letters of the headline into small flowers.
 - **Studio Pieces & Glyph Art**: Ghost Flight Panel (#326), a dove flying over dusk ridges that leaves a white dotted copy of each wing beat, a curve through its wing tips and small formulas that write themselves and fall apart into dots. The pointer steers the bird, and a ghost can be hovered for its details or clicked to go back to that moment.
 - **Marketing Sections & Logo Clouds**: Grain Meadow Hero (#310), a hero in a painted, grainy landscape whose layers rise into place, with a drifting cloud and wind in the field. TumbleTiles drop three little pictures into the headline that can be thrown about and come back, and a window for your product stands in the field. Six scenes, and three times of day.
 - **Numbers & Data Display**: Outlier Strand Chart (#292), a fan of dotted strands (rows on narrow screens) where the item that fell furthest leans away in the alert color. Pick strands by hover or arrow keys, drag through time, and mark it recovered.
