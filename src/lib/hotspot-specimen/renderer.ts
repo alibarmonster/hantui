@@ -83,6 +83,8 @@ export interface SpecimenRenderFrame {
 }
 
 const MIN_FRAME_SEC = 1 / 31;
+/** Dots are drawn once at this scale and shrunk, so they stay round on dense screens. */
+const DOT_TILE_SCALE = 4;
 const LENS_STAGGER_SEC = 0.5;
 const LENS_WIPE_SEC = 0.42;
 const HOVER_GROWTH = 0.12;
@@ -142,6 +144,12 @@ export class SpecimenRenderer {
   private nextExtraDirtyRows = new Uint8Array(0);
   private forceFull = true;
   private owed = 0;
+
+  /** One pixel per cell: where a base dot sits. Scaled up and cut with `dotTile`, so all dots cost a few blits. */
+  private mask: HTMLCanvasElement | null = null;
+  private layer: HTMLCanvasElement | null = null;
+  private dotTile: HTMLCanvasElement | null = null;
+  private dotTileKey = "";
 
   private lensBufCap = 0;
   private lensBuf = new Float32Array(0);
@@ -215,6 +223,59 @@ export class SpecimenRenderer {
     return { width: w, height: h, data: this.lensBuf.subarray(0, need) };
   }
 
+  /** Stamps every base dot of the frame in one go. Returns false when offscreen canvases aren't available. */
+  private paintBaseDots(ctx: CanvasRenderingContext2D, geom: StageGeometry, dpr: number, ink: string): boolean {
+    const { cols, rows, cell: pitch } = geom;
+    const mask = (this.mask ??= document.createElement("canvas"));
+    const layer = (this.layer ??= document.createElement("canvas"));
+    const tile = (this.dotTile ??= document.createElement("canvas"));
+    const maskCtx = mask.getContext("2d");
+    const layerCtx = layer.getContext("2d");
+    const tileCtx = tile.getContext("2d");
+    if (!maskCtx || !layerCtx || !tileCtx) return false;
+
+    if (mask.width !== cols || mask.height !== rows) {
+      mask.width = cols;
+      mask.height = rows;
+    }
+    const image = maskCtx.createImageData(cols, rows);
+    const alpha = new Uint32Array(image.data.buffer);
+    const cells = this.currCells;
+    for (let i = 0; i < alpha.length; i++) {
+      if (((cells[i] >> 8) & 0xff) === 1 && ((cells[i] >> 16) & 0x0f) === 1) alpha[i] = 0xff000000;
+    }
+    maskCtx.putImageData(image, 0, 0);
+
+    const key = `${pitch}:${ink}`;
+    if (this.dotTileKey !== key) {
+      this.dotTileKey = key;
+      const size = pitch * DOT_TILE_SCALE;
+      tile.width = size;
+      tile.height = size;
+      tileCtx.fillStyle = ink;
+      tileCtx.beginPath();
+      tileCtx.arc(size / 2, size / 2, size * 0.43, 0, TAU);
+      tileCtx.fill();
+    }
+    const dots = layerCtx.createPattern(tile, "repeat");
+    if (!dots) return false;
+    dots.setTransform(new DOMMatrix().scale(1 / DOT_TILE_SCALE));
+
+    if (layer.width !== ctx.canvas.width || layer.height !== ctx.canvas.height) {
+      layer.width = ctx.canvas.width;
+      layer.height = ctx.canvas.height;
+    }
+    layerCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    layerCtx.globalCompositeOperation = "copy";
+    layerCtx.imageSmoothingEnabled = false;
+    layerCtx.drawImage(mask, 0, 0, cols * pitch, rows * pitch);
+    layerCtx.globalCompositeOperation = "source-in";
+    layerCtx.fillStyle = dots;
+    layerCtx.fillRect(0, 0, cols * pitch, rows * pitch);
+    ctx.drawImage(layer, 0, 0, layer.width / dpr, layer.height / dpr);
+    return true;
+  }
+
   private markExtraRows(y0: number, y1: number, rows: number): void {
     const lo = Math.max(0, y0);
     const hi = Math.min(rows - 1, y1);
@@ -223,7 +284,7 @@ export class SpecimenRenderer {
     }
   }
 
-  /** Renders one frame, updating only rows whose cell state or overlay strokes changed. */
+  /** Renders one frame, and nothing at all while no cell or overlay stroke changed. */
   render(ctx: CanvasRenderingContext2D, input: SpecimenRenderFrame): void {
     // The wings open over seconds, so 30 redraws a second look the same as 60 at half the work.
     this.owed += input.dt;
@@ -563,7 +624,7 @@ export class SpecimenRenderer {
       }
     }
 
-    // 4. Differential row check: find only rows whose cells or overlay strokes changed.
+    // 4. Skip the frame when no cell and no overlay stroke changed.
     const prev = this.prevCells;
     const dirty = this.dirtyRows;
     let anyDirty = this.forceFull;
@@ -595,26 +656,20 @@ export class SpecimenRenderer {
 
     if (!anyDirty) return;
 
-    // 5. Paint ONLY dirty rows, batched by color per row.
+    // 5. Repaint: ground, lens grounds, all base dots at once, then the marks inside the lenses.
+    dirty.fill(1);
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     const dotR = pitch * 0.43;
     const sqSize = Math.max(1.5, pitch - 0.85);
     const sqOff = (pitch - sqSize) * 0.5;
 
-    if (this.forceFull) {
-      ctx.fillStyle = groundCss;
-      ctx.fillRect(0, 0, geom.width, geom.height);
-    }
+    ctx.fillStyle = groundCss;
+    ctx.fillRect(0, 0, geom.width, geom.height);
+    const stamped = this.paintBaseDots(ctx, geom, dpr, inkCss);
 
     for (let gy = 0; gy < rows; gy++) {
-      if (!dirty[gy]) continue;
       const rowY = gy * pitch;
       const rowOff = gy * cols;
-
-      if (!this.forceFull) {
-        ctx.fillStyle = groundCss;
-        ctx.fillRect(0, rowY, geom.width, pitch);
-      }
 
       // Contiguous lens background runs.
       let gx = 0;
@@ -632,7 +687,7 @@ export class SpecimenRenderer {
       }
 
       // Color-batched marks for this row.
-      for (let colorId = 1; colorId < frameColors.length; colorId++) {
+      for (let colorId = stamped ? 2 : 1; colorId < frameColors.length; colorId++) {
         let started = false;
         for (let x = 0; x < cols; x++) {
           const packed = curr[rowOff + x];
