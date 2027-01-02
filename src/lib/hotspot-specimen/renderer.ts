@@ -82,6 +82,7 @@ export interface SpecimenRenderFrame {
   pointerPalette: LensPalette;
 }
 
+const MIN_FRAME_SEC = 1 / 31;
 const LENS_STAGGER_SEC = 0.5;
 const LENS_WIPE_SEC = 0.42;
 const HOVER_GROWTH = 0.12;
@@ -140,6 +141,7 @@ export class SpecimenRenderer {
   private prevExtraDirtyRows = new Uint8Array(0);
   private nextExtraDirtyRows = new Uint8Array(0);
   private forceFull = true;
+  private owed = 0;
 
   private lensBufCap = 0;
   private lensBuf = new Float32Array(0);
@@ -223,8 +225,12 @@ export class SpecimenRenderer {
 
   /** Renders one frame, updating only rows whose cell state or overlay strokes changed. */
   render(ctx: CanvasRenderingContext2D, input: SpecimenRenderFrame): void {
+    // The wings open over seconds, so 30 redraws a second look the same as 60 at half the work.
+    this.owed += input.dt;
+    if (!input.still && input.dt > 0 && !this.forceFull && this.owed < MIN_FRAME_SEC) return;
+    const dt = this.owed;
+    this.owed = 0;
     const {
-      dt,
       time,
       still,
       dpr,
