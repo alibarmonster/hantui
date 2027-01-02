@@ -4,7 +4,56 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ## [Unreleased]
 
-Work toward 0.5.0: 48 new components (#244–291), all in existing categories, and three new website templates. No breaking changes.
+Work toward 0.6.0: 40 new components (#292–331), all in existing categories. No breaking changes.
+
+### Added
+
+- **Loaders, AI & Widgets**: Call Agent Stage (#298), a dark video call stage where an AI note taker swims between the tiles as a fish, ray or moth made of striped dots, and shows listening, noting, speaking, idle or leaving by how it moves. A name tag rides on it with Pause and Remove, and it keeps clear of faces.
+- **Marketing Sections & Logo Clouds**: Storybook Sections (#311), five landing-page blocks in one painted world: SceneSplit, SceneBanner, QuoteRow, ScenePlans and PlaneFooter. Scenes drift with scroll and answer hover, the banner's trees part, quote cards drag, plan sheets lift, and a little plane underlines the brand in the footer once per view.
+- **Shaders & Backgrounds**: Fold Layer Map (#322), layers with bright torn rims and soft shadows that move outward as a bloom, slope or cliff, with labeled places that ride along them and center the view when chosen. It can cut the picture into shifted upright strips that line up on scroll, drag or a slider, and draws an SVG version without WebGL.
+- **3D Galleries & Carousels**: Pinched Cover Rail (#307), a looping rail of 16:9 covers behind a lens that stretches, blurs and splits the color of whatever nears either edge, more the faster it moves. It drags with momentum, snaps, moves by itself with a pause button, opens the middle cover large and falls back to flat cards without WebGL.
+- **Marketing Sections & Logo Clouds**: Scanline Harbor Hero (#313), a harbor in one ink where a crane carries the highlighted box between river, quay, stack and road. A box search slides the view to its stack, and the tiled water border ripples under the pointer.
+- **Marketing Sections & Logo Clouds**: Mosaic Bloom Hero (#312), a hero where a six-petaled or bell-shaped flower grows from five kinds of marks as answers come in. Pointing at a petal or theme lifts it and moves a line to a card with that theme's share and quote. BloomLetter turns letters of the headline into small flowers.
+- **Studio Pieces & Glyph Art**: Ghost Flight Panel (#326), a slender bird flying over dusk ridges that leaves a white dotted copy of each wing beat, a curve through its wing tips and small formulas that write themselves and fall apart into dots. The pointer steers the bird, and a ghost can be hovered for its details or clicked to go back to that moment.
+- **Marketing Sections & Logo Clouds**: Grain Meadow Hero (#310), a hero in a painted, grainy landscape whose layers rise into place, with a drifting cloud and wind in the field. TumbleTiles drop three little pictures into the headline that can be thrown about and come back, and a window for your product stands in the field. Six scenes, and three times of day.
+- **Numbers & Data Display**: Outlier Strand Chart (#292), a fan of dotted strands (rows on narrow screens) where the item that fell furthest leans away in the alert color. Pick strands by hover or arrow keys, drag through time, and mark it recovered.
+- **Loaders, AI & Widgets**: Night Lamp Row (#314), a row of dot-drawn desk lamps, one per agent, whose light and moving work show working, waiting, done, off or error. Pull a cord to pause one, and dawn turns their lamps off and yours on.
+- **Studio Pieces & Glyph Art**: Facet Morph (#299), a low-poly solid of 64 flat triangles that turns slowly, goes thin as a line and comes back as the next of six shapes: a hare, a whale, a balloon, a bear, a boat or a crane. Measuring boxes follow its parts with hatched overlaps, two broken rings of text circle behind it, and you can drag it or step with the arrow keys.
+- **Overlays & Feedback**: Coin Connect Sheet (#308), a bottom sheet (a centered dialog on desktop) that walks through choosing, explaining and connecting with spinning 3D coins that gather into one badge. It asks once before closing mid-connection, and a coin falls over when connecting fails.
+- **Usage, Billing & Agent Commerce**: Agent Deck Paywall (#309), a fan of agent cards with moving pixel signs that turns every three seconds, by swipe or by arrow keys, and flips to list abilities. The plan and its terms sit above the trial button, and the card locks open in turn once the trial starts.
+- **Navigation**: Melt Type Toolbar (#330), a toolbar drawn with its names and panels as one outline that slides from icon to icon. It holds option, toggle and custom panels, opens downward without room above and can float by selected text.
+- **Inputs & Forms**: Melt Price Range (#331), a two-handle range filter with a histogram, a band that thins with distance, handles that melt into one pill with a dash, and push, step or bar snapping.
+- **Inputs & Forms**: Melt Code Input (#329), a one-time-code field whose digits melt into one shape, turns into shaking beads on a string when wrong, carries a bump while checking and contracts into a "Verified" pill. One real input underneath takes typing, paste and phone codes.
+- **Studio Pieces & Glyph Art**: Redline Agreement (#293), a contract card where named cursors strike and type changes, each with Accept and Reject, ending in a drawn signature. A review mode holds still for your own data.
+- **Loaders, AI & Widgets**: Sourced Answer Cards (#315), a question bar over three cards where sources tick off before the answer is written. Hovering a source underlines its phrases and lights its bars, a follow-up moves up into the bar, and an unsure answer says what is missing.
+- **Marketing Sections & Logo Clouds**: Sinking Wordmark Footer (#300), a footer with four endings (hills, fog, torch and ground) whose fitted wordmark rises letter by letter over the last 300 px of scroll, nudges under the pointer and scrolls back to the top when clicked. The hills turn to dusk on a dark theme.
+- **Media, Scroll & Backgrounds**: Stepped Mask Frame (#321), a window or solid sign built from a coarse grid with rounded corners. It opens from one cell, flips to another shape in a wave and can crumble into pixels at its edge; ShapeField lays the signs out as a radio group.
+- **Marketing Sections & Logo Clouds**: Dot Bird Sign-in (#327), a split sign-in screen where a dove of square dots beats its wings among drifting clouds. It looks away while you type a password, peeks when you show it, breaks apart on errors and flies over the card on success. The form stores and sends nothing by itself.
+- **Marketing Sections & Logo Clouds**: Hotspot Specimen Hero (#294), a hero nearly filled by a moth or a beetle in fine dots whose wings open slowly on a fixed grid. Lenses print the spots you choose in another style with a label, the pointer is a free magnifier, and submitting the input sends the lenses over the whole picture.
+- **Inputs & Forms**: Melt Calendar (#328), a calendar whose picked days melt into one island with round inner corners, and tear apart again when one is removed. Click, drag or Shift+click to pick days or a range; the count rolls, disabled days push back and holidays carry a dot.
+- **Cards & Layout**: Prism Dot Cards (#316), cards with shaded dotted forms (a wing, a horizon, an arch, rings, a knot and a fern) that turn prismatic around a shared pointer, fray into a trail and split red and blue at the rim. PrismDots puts one form in any box.
+- **Marketing Sections & Logo Clouds**: Dot Capacity Plans (#296), pricing cards that draw each plan's limit as dots in the same grid. One slider marks your number in every card, turns the overflow into rings and lifts the cheapest plan that fits.
+- **Loaders, AI & Widgets**: Dot Critter Loaders (#304), twelve dotted animals that each act out a job, play an ending when it resolves and look at you when it fails, with a terminal window that runs a list of tasks.
+- **Loaders, AI & Widgets**: Dot Space Loaders (#305), six dotted space scenes where the picture itself is the progress: a moon that fills, an eclipse, a ringed planet, a black hole, a comet and a landing rocket. Each plays an ending at 100%, and a terminal window runs several at once.
+- **Marketing Sections & Logo Clouds**: Keycap CTA (#301), a closing call to action in two scenes. Board is the corner of a soft isometric keyboard that answers your own typing while named cursors wander over it; lamp is one glowing key in the light of a hanging lamp that swings with the pointer. KeycapWord puts a small key inside the headline.
+- **Orbits, Beams & Illustrations**: Voxel Garden Layers (#320), five isometric slabs of beds, paper, stairs, cubes and a lawn with voxel flowers. Hovering a layer slides it out and wakes its parts, choosing a flower traces its path down to the soil, and a weak layer makes its flowers droop.
+- **Shaders & Backgrounds**: Cross Stitch Field (#325), one small stitch used for art and for data: landscapes as backgrounds, meters, bar charts, a word and loose stitches that gather toward a mark. Everything is sewn in two strokes, row by row, and the pointer lifts stitches as it passes.
+- **Shaders & Backgrounds**: Pixel Flow Gradient (#297), a seamless looping gradient cut into hard color steps, in five looks: strata, ember, dune, cells and valley. Drops of another color open, get dragged along and break into loose pixels, a click adds one, and valley keeps a box of calm ground for your text.
+- **Marketing Sections & Logo Clouds**: Diamond Team Rail (#317), a team section where picking a name slides that person into a diamond, head and shoulders standing above it, with a question and a button to write to them. Autoplay takes turns until someone is chosen.
+- **Media, Scroll & Backgrounds**: Comb Fringe Edge (#318), a section divider of broken 1-2 px lines in 8 px steps, long in the corners, with a traveling wave. The pointer combs the lines toward it, level and values drive their length, and it can frame all four sides.
+- **Studio Pieces & Glyph Art**: Dither Mode Plate (#302), a tall poster that prints one drawn creature (a heron, a carp, a stag beetle or a sea serpent) as dots, grain, solids, blocks, outlines and lines, cutting to the next style in shifted bands. The swatches in front copy their values and can lend the ground their color.
+- **Orbits, Beams & Illustrations**: Iso Pulse Blocks (#319), isometric feature art with state: blocks that rise one after another, a colored one that waits for approval and lowers its neighbors when it gets it, and a wire cube whose floor icons send light up its edges.
+- **Numbers & Data Display**: Swatch Drawer Board (#303), a board of color cards that open like drawers to show tints, with click-to-copy Hex, RGB and CMYK. A faceted resident somersaults to the open card, changing color and shape in mid-air, and sleeps behind the last card.
+- **Buttons & Actions**: Pixel Trail Swipe (#306), a swipe-to-confirm button whose handle pulls a wave, patch or streak pixel trail behind it. It stamps black from the middle, flows while a promise is pending and shuffles away on reset.
+- **Orbits, Beams & Illustrations**: Dot Pictograms (#295), twelve illustrations in round dots (padlock, safe, stamp, alarm clock, a pointing hound and more) at 16×16, 40×32 and 120×60, with live text and time; changing the picture makes the dots travel to the next one.
+- **Marketing Sections & Logo Clouds**: Dollar Split Pricing (#324), upright strips that show what the customer keeps and what you take, split one strip for odd percentages, turn over at fee tiers and recompute from a typed or dragged amount in any currency.
+- **Text Animations**: Sentence Chip Headline (#323), a large serif sentence with typed color chips that show details, open menus and recompute amounts while the words slide to fit; it also comes as rows and inline text, and can cycle through stories.
+- **Shared helpers**: `melt.ts` turns cells, pills and panels into one outline with round inner corners; `dot-grid` draws and animates grids of round, square, ring, cross and hole marks; `render-modes.ts` prints a grayscale picture as dots, grain, solids, blocks, edges or lines; `iso-solid.ts` adds filled isometric solids next to `iso-line.ts`; `flight.ts` is a bird with a 24-step wing beat; `meadow` holds six painted landscapes in layers; `terminal-window.tsx` is the window the loaders run in.
+- **Checks**: `bun run lab:verify` also runs the assertion scripts in `scripts/checks` for these helpers.
+
+## [0.5.0] - 2026-12-27
+
+48 new components (#244–291), all in existing categories, and three new website templates. No breaking changes.
 
 ### Added
 
@@ -245,7 +294,8 @@ Work toward 0.5.0: 48 new components (#244–291), all in existing categories, a
 - SEO metadata, a sitemap, `robots.txt` and generated Open Graph images for the site and every component.
 - An experimental WebGL2 playground at `/lab`.
 
-[Unreleased]: https://github.com/alibarmonster/hantui/compare/v0.4.0...HEAD
+[Unreleased]: https://github.com/alibarmonster/hantui/compare/v0.5.0...HEAD
+[0.5.0]: https://github.com/alibarmonster/hantui/compare/v0.4.0...v0.5.0
 [0.4.0]: https://github.com/alibarmonster/hantui/compare/v0.3.0...v0.4.0
 [0.3.0]: https://github.com/alibarmonster/hantui/compare/v0.2.0...v0.3.0
 [0.2.0]: https://github.com/alibarmonster/hantui/compare/v0.1.0...v0.2.0
