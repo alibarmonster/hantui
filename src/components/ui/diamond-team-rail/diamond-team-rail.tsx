@@ -143,7 +143,8 @@ function Slot({ person, broken, look, index, total, position, trail, clip }: Slo
   const lit = useTransform(offset, (o) => round(Math.max(0, 1 - Math.abs(o))));
   // Only the people near the middle stand out of their diamonds.
   const out = useTransform(offset, (o) => round(Math.min(1, Math.max(0, (1 - Math.abs(o)) * 3))));
-  const lag = useTransform(() => round((position.get() - trail.get()) * PITCH * 1000));
+  // A short pull, never so long that the diamond stands empty.
+  const lag = useTransform(() => round(Math.max(-0.12, Math.min(0.12, position.get() - trail.get())) * PITCH * 1000));
   const inside = `${clip}-in-${index}`;
   const above = `${clip}-up-${index}`;
   const figure =
