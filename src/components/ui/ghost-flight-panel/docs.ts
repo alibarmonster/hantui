@@ -5,7 +5,7 @@ export const docs: ComponentDocs = {
 
 <GhostFlightPanel
   title="/Reading the air."
-  description="Pylonix wind sensors map subtle ridge currents in real time, turning shifting crosswinds into a steady climb."
+  description="Twelve sensors sit on the ridge and wait for weather."
   readings={[
     { label: "GUST", value: "4.2 M/S" },
     { label: "DRIFT", value: "2°" },
