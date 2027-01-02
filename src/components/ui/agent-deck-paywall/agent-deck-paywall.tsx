@@ -124,10 +124,10 @@ const PLANS: Plan[] = [
     id: "pro",
     name: "Pro",
     badge: "Pro",
-    description: "All five agents, no limits",
-    price: { amount: 9.99, currency: "USD", period: "a month" },
+    description: "The five of them, every day",
+    price: { amount: 12, currency: "USD", period: "a month" },
     features: [],
-    cta: { label: "Start 3-day free trial" },
+    cta: { label: "Try them for five days" },
   },
 ];
 
@@ -366,7 +366,7 @@ export function AgentDeckPaywall({
   onPlanChange,
   onStart = () => Promise.resolve(),
   onSkip,
-  terms = "3 days free, then $9.99 a month until you cancel. Cancel any time in Settings. Sample data.",
+  terms = "5 days free, then $12 a month until you cancel. Cancel any time in Settings. Sample data.",
   links = LINKS,
   className,
 }: AgentDeckPaywallProps) {

@@ -10,10 +10,10 @@ const monthly: Plan = {
   id: "monthly",
   name: "Monthly",
   badge: "Quorvex Pro",
-  description: "All five agents, no limits",
-  price: { amount: 9.99, currency: "USD", period: "a month" },
+  description: "The five of them, every day",
+  price: { amount: 12, currency: "USD", period: "a month" },
   features: [],
-  cta: { label: "Start 3-day free trial" },
+  cta: { label: "Try them for five days" },
 };
 
 const yearly: Plan = {
@@ -21,13 +21,13 @@ const yearly: Plan = {
   id: "yearly",
   name: "Yearly",
   description: "Two months on us",
-  price: { amount: 99, currency: "USD", period: "a year" },
-  cta: { label: "Start 7-day free trial" },
+  price: { amount: 120, currency: "USD", period: "a year" },
+  cta: { label: "Try them for a week" },
 };
 
 const TERMS: Record<string, string> = {
-  monthly: "3 days free, then $9.99 a month until you cancel. Cancel any time in Settings. Sample data.",
-  yearly: "7 days free, then $99 a year until you cancel. Cancel any time in Settings. Sample data.",
+  monthly: "5 days free, then $12 a month until you cancel. Cancel any time in Settings. Sample data.",
+  yearly: "7 days free, then $120 a year until you cancel. Cancel any time in Settings. Sample data.",
 };
 
 /** Quorvex offers its five agents on one plan. Swipe the deck, tap the front card, start the trial. */

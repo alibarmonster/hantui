@@ -8,9 +8,9 @@ export const docs: ComponentDocs = {
     { id: "pip", name: "Pip", description: "Sorts the post", color: "#2563eb", pattern: "walk", abilities: ["Groups mail", "Drafts replies", "Holds newsletters"] },
   ]}
   plans={[
-    { id: "pro", name: "Pro", price: { amount: 9.99, currency: "USD", period: "a month" }, features: [], cta: { label: "Start 3-day free trial" } },
+    { id: "pro", name: "Pro", price: { amount: 12, currency: "USD", period: "a month" }, features: [], cta: { label: "Try them for five days" } },
   ]}
-  terms="3 days free, then $9.99 a month until you cancel. Cancel any time in Settings."
+  terms="5 days free, then $12 a month until you cancel. Cancel any time in Settings."
   onStart={() => startTrial()}
   onSkip={() => router.back()}
 />`,
