@@ -304,4 +304,5 @@ export const docsLoaders: Record<string, () => Promise<{ docs: ComponentDocs }>>
   "diamond-team-rail": () => import("@/components/ui/diamond-team-rail/docs"),
   "pixel-flow-gradient": () => import("@/components/ui/pixel-flow-gradient/docs"),
   "cross-stitch-field": () => import("@/components/ui/cross-stitch-field/docs"),
+  "voxel-garden-layers": () => import("@/components/ui/voxel-garden-layers/docs"),
 };

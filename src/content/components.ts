@@ -410,6 +410,7 @@ const rows: Record<CategoryId, Row[]> = {
     ["exploded-layers", "Exploded Layers", "A line-drawn product that comes apart as you scroll so every layer can be named and inspected.", "ready", V050],
     ["dot-pictograms", "Dot Pictograms", "Twelve round-dot pictures that act out what they mean and turn into one another.", "ready", V060],
     ["iso-pulse-blocks", "Iso Pulse Blocks", "Isometric blocks that rise in turn, wait for your approval or receive pulses from the tools around them.", "ready", V060],
+    ["voxel-garden-layers", "Voxel Garden Layers", "A system diagram of five stacked layers, from soil to flowers that bloom only when everything below is healthy.", "ready", V060],
   ],
   galleries: [
     ["sleeve-rail", "Sleeve Rail", "A fanned rail of album sleeves; the focused record slides out and spins.", "ready", V030],

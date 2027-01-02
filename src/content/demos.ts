@@ -305,4 +305,5 @@ export const demoLoaders: Record<string, () => Promise<Record<string, unknown>>>
   "diamond-team-rail": () => import("@/components/ui/diamond-team-rail/demo"),
   "pixel-flow-gradient": () => import("@/components/ui/pixel-flow-gradient/demo"),
   "cross-stitch-field": () => import("@/components/ui/cross-stitch-field/demo"),
+  "voxel-garden-layers": () => import("@/components/ui/voxel-garden-layers/demo"),
 };

@@ -22,6 +22,7 @@ export const releases: Release[] = [
       {
         type: "Added",
         items: [
+          "Voxel Garden Layers: a diagram that grows, where every flower can show what it stands on.",
           "Cross Stitch Field: landscapes, meters, charts and words embroidered in one small stitch.",
           "Pixel Flow Gradient: five looping gradients made of pixel steps, with drops that open, stretch and dissolve.",
           "Diamond Team Rail: pick a name and that person steps out of a diamond, ready for your question.",

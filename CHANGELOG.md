@@ -4,10 +4,11 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ## [Unreleased]
 
-Work toward 0.6.0: 11 new components, all in existing categories. No breaking changes.
+Work toward 0.6.0: 12 new components, all in existing categories. No breaking changes.
 
 ### Added
 
+- **Orbits, Beams & Illustrations**: Voxel Garden Layers (#320), five isometric slabs of beds, paper, stairs, cubes and a lawn with voxel flowers. Hovering a layer slides it out and wakes its parts, choosing a flower traces its path down to the soil, and a weak layer makes its flowers droop.
 - **Shaders & Backgrounds**: Cross Stitch Field (#325), one small stitch used for art and for data: landscapes as backgrounds, meters, bar charts, a word and loose stitches that gather toward a mark. Everything is sewn in two strokes, row by row, and the pointer lifts stitches as it passes.
 - **Shaders & Backgrounds**: Pixel Flow Gradient (#297), a seamless looping gradient cut into hard color steps, in five looks: strata, ember, dune, cells and valley. Drops of another color open, get dragged along and break into loose pixels, a click adds one, and valley keeps a box of calm ground for your text.
 - **Marketing Sections & Logo Clouds**: Diamond Team Rail (#317), a team section where picking a name slides that person into a diamond, head and shoulders standing above it, with a question and a button to write to them. Autoplay takes turns until someone is chosen.
