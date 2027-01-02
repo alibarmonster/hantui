@@ -33,7 +33,7 @@ export function Default() {
         mode="field"
         shape="valley"
         clear={clearBoxRef}
-        className="flex min-h-[520px] flex-col justify-between rounded-2xl border border-border text-foreground"
+        className="flex min-h-[600px] flex-col justify-between rounded-2xl border border-border text-foreground"
       >
         <header className="flex items-center justify-between gap-4 border-b border-border/50 px-5 py-4 @md:px-8">
           <PlaceholderLogo brand={brightloom} className="text-base text-foreground" />
@@ -56,63 +56,63 @@ export function Default() {
           </button>
         </header>
 
-        <div className="mx-auto flex w-full max-w-2xl flex-1 flex-col items-center justify-center px-4 py-8 text-center @md:px-8">
-          <p className="mb-2.5 text-xs font-medium tracking-[0.14em] text-muted-foreground uppercase">
-            Threads, notes and schedules
-          </p>
-          <h2 className="font-serif text-3xl font-medium tracking-tight text-foreground @md:text-5xl">
-            Every small step
-            <span className="block text-muted-foreground">stitched into one place</span>
-          </h2>
-          <p className="mt-3 max-w-md text-sm text-muted-foreground">
-            Tell Brightloom what your crew is weaving next. Boards, calendars and shared briefs line up automatically.
-          </p>
+        <div className="mx-auto flex w-full max-w-2xl flex-1 flex-col items-center justify-start px-4 pt-10 pb-24 text-center @md:px-8">
+          <div ref={clearBoxRef} className="flex w-full flex-col items-center">
+            <p className="mb-2.5 text-xs font-medium tracking-[0.14em] text-muted-foreground uppercase">
+              Threads, notes and schedules
+            </p>
+            <h2 className="font-serif text-3xl font-medium tracking-tight text-foreground @md:text-5xl">
+              Every small step
+              <span className="block text-muted-foreground">stitched into one place</span>
+            </h2>
+            <p className="mt-3 max-w-md text-sm text-muted-foreground">
+              Tell Brightloom what your crew is weaving next. Boards, calendars and shared briefs line up automatically.
+            </p>
 
-          <div
-            ref={clearBoxRef}
-            className="mt-6 w-full rounded-xl border border-border bg-card p-3.5 text-left text-card-foreground shadow-sm @md:p-4"
-          >
-            <label htmlFor="brightloom-prompt" className="sr-only">
-              Describe your project
-            </label>
-            <textarea
-              id="brightloom-prompt"
-              rows={2}
-              value={prompt}
-              onChange={(event) => {
-                setPrompt(event.target.value);
-                setQueued(false);
-              }}
-              className="w-full resize-none bg-transparent text-sm leading-relaxed text-card-foreground placeholder:text-muted-foreground focus-visible:rounded-sm focus-visible:ring-2 focus-visible:ring-ring"
-            />
-            <div className="mt-3 flex flex-wrap items-center justify-between gap-2 border-t border-border/70 pt-3">
-              <div className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
-                <span className="inline-flex items-center gap-1 rounded-md bg-secondary px-2 py-1 text-secondary-foreground">
-                  <Layers className="size-3.5" aria-hidden="true" />
-                  Board
-                </span>
-                <span className="inline-flex items-center gap-1 px-1.5 py-1">
-                  <Calendar className="size-3.5" aria-hidden="true" />
-                  Timeline
-                </span>
-                <span className="inline-flex items-center gap-1 px-1.5 py-1">
-                  <Users className="size-3.5" aria-hidden="true" />
-                  4 people
-                </span>
+            <div
+              className="mt-6 w-full rounded-xl border border-border bg-card p-3.5 text-left text-card-foreground shadow-sm @md:p-4"
+            >
+              <label htmlFor="brightloom-prompt" className="sr-only">
+                Describe your project
+              </label>
+              <textarea
+                id="brightloom-prompt"
+                rows={2}
+                value={prompt}
+                onChange={(event) => {
+                  setPrompt(event.target.value);
+                  setQueued(false);
+                }}
+                className="w-full resize-none bg-transparent text-sm leading-relaxed text-card-foreground placeholder:text-muted-foreground focus-visible:rounded-sm focus-visible:ring-2 focus-visible:ring-ring"
+              />
+              <div className="mt-3 flex flex-wrap items-center justify-between gap-2 border-t border-border/70 pt-3">
+                <div className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
+                  <span className="inline-flex items-center gap-1 rounded-md bg-secondary px-2 py-1 text-secondary-foreground">
+                    <Layers className="size-3.5" aria-hidden="true" />
+                    Board
+                  </span>
+                  <span className="inline-flex items-center gap-1 px-1.5 py-1">
+                    <Calendar className="size-3.5" aria-hidden="true" />
+                    Timeline
+                  </span>
+                  <span className="inline-flex items-center gap-1 px-1.5 py-1">
+                    <Users className="size-3.5" aria-hidden="true" />
+                    4 people
+                  </span>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setQueued(true)}
+                  className="inline-flex min-h-11 items-center gap-2 rounded-md bg-primary px-4 text-xs font-medium text-primary-foreground transition-opacity hover:opacity-90 focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
+                >
+                  {queued ? "Draft stitched" : "Build my plan"}
+                  <ArrowRight className="size-3.5" aria-hidden="true" />
+                </button>
               </div>
-              <button
-                type="button"
-                onClick={() => setQueued(true)}
-                className="inline-flex min-h-11 items-center gap-2 rounded-md bg-primary px-4 text-xs font-medium text-primary-foreground transition-opacity hover:opacity-90 focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
-              >
-                {queued ? "Draft stitched" : "Build my plan"}
-                <ArrowRight className="size-3.5" aria-hidden="true" />
-              </button>
             </div>
           </div>
-
-          <p className="mt-3.5 text-xs text-muted-foreground" aria-live="polite">
-            {queued ? "Brightloom workspace outline ready." : "Move your pointer across the stitches to pull them into plus marks."}
+          <p className="sr-only" aria-live="polite">
+            {queued ? "Brightloom workspace outline ready." : ""}
           </p>
         </div>
       </CrossStitchField>
@@ -152,8 +152,9 @@ export function Default() {
             mode="meter"
             value={minutes}
             total={60}
+            cell={24}
             label={`${minutes} minutes now, ${60 - minutes} minutes back out of 60`}
-            className="h-24 w-full rounded-xl border border-border"
+            className="h-32 w-full rounded-xl border border-border"
           />
 
           <p className="text-xs text-muted-foreground">
@@ -175,8 +176,9 @@ export function Default() {
           <CrossStitchField
             mode="bars"
             data={WEEKLY_HOURS}
+            cell={20}
             label="Weekly tasks wrapped: Mon 18, Tue 34, Wed 26, Thu 48, Fri 39"
-            className="h-44 w-full rounded-xl border border-border"
+            className="h-56 w-full rounded-xl border border-border"
           />
 
           <div className="grid grid-cols-5 text-center text-xs text-muted-foreground">

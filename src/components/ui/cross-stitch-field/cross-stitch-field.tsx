@@ -509,7 +509,7 @@ function GridSurface({
     const rebuildGrid = (width: number, height: number, isTransition: boolean) => {
       const s = latestRef.current;
       const narrow = width < 640;
-      const baseCell = clamp(
+      const baseCell: number = clamp(
         s.cellProp ?? (narrow ? CROSS_STITCH_CONSTANTS.mobileCell : CROSS_STITCH_CONSTANTS.defaultCell),
         6,
         28,
