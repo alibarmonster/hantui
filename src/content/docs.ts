@@ -318,4 +318,5 @@ export const docsLoaders: Record<string, () => Promise<{ docs: ComponentDocs }>>
   "sourced-answer-cards": () => import("@/components/ui/sourced-answer-cards/docs"),
   "redline-agreement": () => import("@/components/ui/redline-agreement/docs"),
   "melt-code-input": () => import("@/components/ui/melt-code-input/docs"),
+  "melt-price-range": () => import("@/components/ui/melt-price-range/docs"),
 };

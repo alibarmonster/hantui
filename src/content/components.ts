@@ -162,6 +162,7 @@ const rows: Record<CategoryId, Row[]> = {
     ["notch-datetime-picker", "Notch DateTime Picker", "Two dark pills joined by a stem to a popover that morphs between a calendar and time slots.", "ready", V040],
     ["melt-calendar", "Melt Calendar", "A calendar where chosen days flow together into one shape, like drops of ink.", "ready", V060],
     ["melt-code-input", "Melt Code Input", "A code field as one drop of ink that shakes into beads when wrong and pulls into a check when right.", "ready", V060],
+    ["melt-price-range", "Melt Price Range", "A price filter whose two handles are drops on a thread that melt into one pill when close.", "ready", V060],
   ],
   toggles: [
     ["spring-switch", "Spring Switch", "A thumb with squash, stretch and a double bounce.", "ready"],
