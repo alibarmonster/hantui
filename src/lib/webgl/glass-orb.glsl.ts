@@ -76,9 +76,9 @@ void main() {
     col = glowing + deep * clear;
     // Light bent through the ball pools along the edge opposite the key.
     float pool = pow(max(dot(n, normalize(vec3(-STUDIO_KEY.xy, 0.25))), 0.0), 3.0) * smoothstep(0.45, 0.95, length(q));
-    col += mix(u_inner, vec3(1.0), 0.35) * pool * 0.55;
-    // A darker band just inside the outline gives the glass its thickness.
-    col *= 1.0 - 0.38 * smoothstep(0.72, 0.97, length(q)) * (1.0 - pool);
+    col += mix(u_inner, vec3(1.0), 0.15) * pool * 0.36;
+    // A darker band just inside the outline gives the glass its thickness, on light pages too.
+    col *= 1.0 - 0.4 * smoothstep(0.76, 1.0, length(q)) * (1.0 - 0.45 * pool);
     col += studio(reflect(-v, skin), 0.05) * fresnel(0.05, cosine) * vec3(0.95, 0.98, 1.0);
     col *= 1.0 + u_level * 0.25;
     col = shoulder(col);
