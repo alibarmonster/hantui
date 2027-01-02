@@ -4,10 +4,11 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ## [Unreleased]
 
-Work toward 0.6.0: 14 new components, all in existing categories. No breaking changes.
+Work toward 0.6.0: 15 new components, all in existing categories. No breaking changes.
 
 ### Added
 
+- **Loaders, AI & Widgets**: Dot Critter Loaders (#304), twelve dotted animals that each act out a job, play an ending when it resolves and look at you when it fails, with a terminal window that runs a list of tasks.
 - **Loaders, AI & Widgets**: Dot Space Loaders (#305), six dotted space scenes where the picture itself is the progress: a moon that fills, an eclipse, a ringed planet, a black hole, a comet and a landing rocket. Each plays an ending at 100%, and a terminal window runs several at once.
 - **Marketing Sections & Logo Clouds**: Keycap CTA (#301), a closing call to action in two scenes. Board is the corner of a soft isometric keyboard that answers your own typing while named cursors wander over it; lamp is one glowing key in the light of a hanging lamp that swings with the pointer. KeycapWord puts a small key inside the headline.
 - **Orbits, Beams & Illustrations**: Voxel Garden Layers (#320), five isometric slabs of beds, paper, stairs, cubes and a lawn with voxel flowers. Hovering a layer slides it out and wakes its parts, choosing a flower traces its path down to the soil, and a weak layer makes its flowers droop.

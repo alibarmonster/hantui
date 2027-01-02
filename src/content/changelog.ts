@@ -22,6 +22,7 @@ export const releases: Release[] = [
       {
         type: "Added",
         items: [
+          "Dot Critter Loaders: twelve dotted animals act out your tasks and finish them when your promise does.",
           "Dot Space Loaders: six dotted space scenes fill with your progress and play an ending at 100%.",
           "Keycap CTA: type and the keys go down, or swing a lamp over the one key that matters.",
           "Voxel Garden Layers: a diagram that grows, where every flower can show what it stands on.",

@@ -164,6 +164,12 @@ const LIB_FILES: Record<string, string> = {
   "@/lib/keycaps/scene": "src/lib/keycaps/scene.ts",
   "@/lib/space-scenes/scenes": "src/lib/space-scenes/scenes.ts",
   "@/lib/terminal-window": "src/lib/terminal-window.tsx",
+  "@/lib/critters": "src/lib/critters/index.ts",
+  "@/lib/critters/stage": "src/lib/critters/stage.ts",
+  "@/lib/critters/land": "src/lib/critters/land.ts",
+  "@/lib/critters/water": "src/lib/critters/water.ts",
+  "@/lib/critters/more": "src/lib/critters/more.ts",
+  "@/lib/critters/player": "src/lib/critters/player.ts",
 };
 
 const UTILS_PACKAGES = ["clsx", "tailwind-merge"];

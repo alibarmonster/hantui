@@ -308,4 +308,5 @@ export const demoLoaders: Record<string, () => Promise<Record<string, unknown>>>
   "voxel-garden-layers": () => import("@/components/ui/voxel-garden-layers/demo"),
   "keycap-cta": () => import("@/components/ui/keycap-cta/demo"),
   "dot-space-loaders": () => import("@/components/ui/dot-space-loaders/demo"),
+  "dot-critter-loaders": () => import("@/components/ui/dot-critter-loaders/demo"),
 };
