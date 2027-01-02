@@ -21,6 +21,7 @@ export const docs: ComponentDocs = {
   ],
   notes: [
     "The strap is a Verlet rope of 8 points and the badge a heavier ninth, stepped at a fixed 120 Hz so it behaves the same on any screen. It stretches at most 6%. One animation loop writes the transforms and stops when the badge is at rest, offscreen or in a hidden tab.",
+    "The strap and the metal are one WebGL2 canvas (src/lib/lanyard/rig.ts): a ribbon mesh with woven threads, and ray-marched hardware whose link passes through the card's slot. The card stays DOM, with a 4 px thick core and a glossy coat that reflects the same studio as it swings. Without hardware WebGL2 a drawn strap and hook take their place.",
     "A press that moves less than 6 px flips the card; anything longer is a drag. Quick pointer movement nearby adds a little wind.",
     "The portrait is turned into one-ink halftone once, on a canvas, at the screen's pixel ratio. Use a grayscale picture with a dark background and the head in the upper middle. A cross-origin image without CORS headers is shown tinted instead.",
     "Without an image the portrait front falls back to the dot pattern. Text on the card color is white, so pick a dark color.",

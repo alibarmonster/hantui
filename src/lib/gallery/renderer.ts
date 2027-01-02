@@ -1,4 +1,5 @@
 import { clamp, compose, createMat4, invert, lookAt, multiply, perspective, transform, type Mat4 } from "@/lib/gallery/math";
+import { GLSL_STUDIO } from "@/lib/webgl/studio.glsl";
 
 /**
  * One textured card in world space. Units are CSS pixels: with the default camera, a card at
@@ -37,6 +38,8 @@ export interface GalleryCard {
   ring?: number;
   /** Paper border in px around the image (print look). @default 0 */
   border?: number;
+  /** Board thickness in px. @default 3% of the longer side, 9 at most */
+  thickness?: number;
   /** Shifts the cover crop, -1 to 1 per axis (parallax drift inside the frame). @default 0 */
   panX?: number;
   panY?: number;
@@ -60,6 +63,8 @@ export interface GalleryScene {
   shadowBlur?: number;
   /** Shadow opacity at strength 1. @default 0.28 */
   shadowOpacity?: number;
+  /** Strength of the studio light: shading, reflections and edge highlights (0–1). @default 1 */
+  light?: number;
   /** Fades everything toward the left/right and top/bottom edges, as a fraction of the size. */
   edgeFade?: readonly [number, number];
   /** Colors as [r, g, b] in 0–1. */
@@ -93,6 +98,8 @@ uniform mat4 u_viewProj;
 uniform float u_floorY;
 uniform float u_shadowOffset;
 uniform float u_shadowBlur;
+uniform mat4 u_view;
+uniform vec3 u_eye;
 out vec2 v_local;
 out vec2 v_uv;
 out float v_worldY;
@@ -102,11 +109,14 @@ flat out vec4 v_extra;
 flat out vec4 v_meta;
 flat out vec4 v_uvRect;
 flat out vec4 v_fill;
+flat out vec3 v_eye;
+flat out mat3 v_turn;
 void main() {
   float kind = a_meta.x;
   bool shadow = kind > 0.5 && kind < 1.5;
-  // Grow the quad past the card so edges antialias fully and shadows have room to blur.
-  float margin = shadow ? u_shadowBlur * 2.0 : 2.0;
+  // Grow the quad past the card so edges antialias fully, shadows have room to blur and the board's
+  // side walls fit when it turns away.
+  float margin = shadow ? u_shadowBlur * 2.0 : 2.0 + a_meta.z * 6.0;
   vec2 local = a_corner * (a_size.xy + margin * 2.0);
   vec4 world = a_model * vec4(local, 0.0, 1.0);
   if (shadow) { world.y -= u_shadowOffset; world.z -= 0.5; }
@@ -120,6 +130,10 @@ void main() {
   v_meta = a_meta;
   v_uvRect = a_uv;
   v_fill = a_fill;
+  // The camera in the card's own space, and the card's turn in view space, for lighting.
+  v_eye = (inverse(a_model) * vec4(u_eye, 1.0)).xyz;
+  mat3 turn = mat3(u_view) * mat3(a_model);
+  v_turn = mat3(normalize(turn[0]), normalize(turn[1]), normalize(turn[2]));
   gl_Position = u_viewProj * world;
 }`;
 
@@ -136,16 +150,20 @@ uniform float u_floorY;
 uniform float u_reflectFade;
 uniform float u_shadowBlur;
 uniform float u_shadowOpacity;
+uniform float u_light;
 in vec2 v_local;
 in vec2 v_uv;
 in float v_worldY;
 flat in vec4 v_size;   // width, height, radius, round
 flat in vec4 v_look;   // opacity, dim, tone, ring
 flat in vec4 v_extra;  // layer, loaded, border, shadow
-flat in vec4 v_meta;   // kind, reflection
+flat in vec4 v_meta;   // kind, reflection, thickness
 flat in vec4 v_uvRect; // u0, v0, u1, v1 inside the texture layer
 flat in vec4 v_fill;   // r, g, b, amount
+flat in vec3 v_eye;    // camera in card space
+flat in mat3 v_turn;   // card space to view space
 out vec4 fragColor;
+${GLSL_STUDIO}
 
 float roundRect(vec2 p, vec2 halfSize, float r) {
   vec2 q = abs(p) - halfSize + r;
@@ -167,13 +185,36 @@ void main() {
   if (kind > 0.5 && kind < 1.5) {
     float blur = max(u_shadowBlur, 1.0);
     float a = 1.0 - smoothstep(-blur, blur, d);
-    a *= a * v_extra.w * u_shadowOpacity * v_look.x * fade;
+    // A wide soft shadow plus a tighter, darker one where the card is close to the wall.
+    float contact = 1.0 - smoothstep(-blur * 0.3, blur * 0.45, d + blur * 0.3);
+    a = a * a + contact * 0.45;
+    a *= v_extra.w * u_shadowOpacity * v_look.x * fade;
     fragColor = vec4(0.0, 0.0, 0.0, a);
     return;
   }
 
   float aa = max(fwidth(d), 1e-3);
-  float coverage = 1.0 - smoothstep(-aa * 0.5, aa * 0.5, d);
+  float front = 1.0 - smoothstep(-aa * 0.5, aa * 0.5, d);
+  float coverage = front;
+  bool lit = u_light > 0.0 && kind < 0.5;
+
+  // The board has a body behind its face. Following the line of sight through that depth, the distance
+  // to the outline is convex, so a few thirds find where the ray comes closest to the side wall.
+  vec2 wall = v_local;
+  if (kind < 0.5 && v_meta.z > 0.0 && front < 1.0) {
+    vec2 slide = (v_local - v_eye.xy) / max(abs(v_eye.z), 1.0) * v_meta.z;
+    float lo = 0.0;
+    float hi = 1.0;
+    for (int i = 0; i < 7; i++) {
+      float m1 = mix(lo, hi, 0.3333);
+      float m2 = mix(lo, hi, 0.6667);
+      if (roundRect(v_local + slide * m1, halfSize, radius) < roundRect(v_local + slide * m2, halfSize, radius)) hi = m2;
+      else lo = m1;
+    }
+    wall = v_local + slide * (lo + hi) * 0.5;
+    float side = roundRect(wall, halfSize, radius);
+    coverage = max(front, 1.0 - smoothstep(-aa * 0.5, aa * 0.5, side));
+  }
   if (coverage <= 0.0) discard;
 
   float border = v_extra.z;
@@ -205,6 +246,27 @@ void main() {
   color = mix(color, v_fill.rgb, v_fill.a);
   color *= 1.0 - v_look.y;
   if (v_look.w > 0.0) color = mix(color, u_ring, smoothstep(-2.0 - aa, -2.0, d) * v_look.w);
+
+  if (lit) {
+    vec2 e = vec2(0.75, 0.0);
+    vec2 out2 = vec2(roundRect(wall + e.xy, halfSize, radius) - roundRect(wall - e.xy, halfSize, radius), roundRect(wall + e.yx, halfSize, radius) - roundRect(wall - e.yx, halfSize, radius));
+    out2 /= max(length(out2), 1e-3);
+    float facing = v_eye.z < 0.0 ? -1.0 : 1.0;
+    // The face rounds over into the side wall in its last couple of pixels.
+    float bevel = smoothstep(-max(1.6, v_meta.z * 0.45), 0.0, d);
+    // A slight bow, as in any real print, bends the softbox across the face.
+    vec3 n = normalize(v_turn * vec3(out2 * bevel * 0.95 + v_local / max(v_size.x, v_size.y) * 0.24 * (1.0 - v_size.w), facing));
+    vec3 v = normalize(v_turn * (v_eye - vec3(v_local, 0.0)));
+    float cosine = max(dot(n, v), 0.0);
+    float f = fresnel(0.075, cosine);
+    vec3 face = color * mix(1.0, studioShade(n), 0.62) * (1.0 - f * 0.6) + max(studio(reflect(-v, n), 0.16) - 0.3, 0.0) * f * (1.0 - 0.6 * v_look.y);
+    // Cut edge of the board: the paper core, darker where it turns away from the key light.
+    vec3 wn = normalize(v_turn * vec3(out2, 0.0));
+    vec3 core = mix(u_paper * 0.9, color, 0.18) * (1.0 - v_look.y) * (0.5 + 0.55 * studioShade(wn));
+    core += studio(reflect(-v, wn), 0.7) * 0.03;
+    vec3 shaded = shoulder(mix(core, face, front));
+    color = mix(color, shaded, u_light);
+  }
 
   float alpha = coverage * v_look.x * fade * texAlpha;
   if (kind > 1.5) {
@@ -276,6 +338,7 @@ export class GalleryRenderer {
   private mipsDirty = false;
   private frame = 0;
   private images: string[] = [];
+  private eye = [0, 0, 1];
   private view = createMat4();
   private projection = createMat4();
   private viewProj = createMat4();
@@ -328,7 +391,7 @@ export class GalleryRenderer {
 
   private setup() {
     const { gl } = this;
-    for (const name of ["u_viewProj", "u_floorY", "u_shadowOffset", "u_shadowBlur", "u_shadowOpacity", "u_images", "u_resolution", "u_edgeFade", "u_placeholder", "u_paper", "u_ring", "u_reflectFade"]) {
+    for (const name of ["u_viewProj", "u_floorY", "u_shadowOffset", "u_shadowBlur", "u_shadowOpacity", "u_images", "u_resolution", "u_edgeFade", "u_placeholder", "u_paper", "u_ring", "u_reflectFade", "u_view", "u_eye", "u_light"]) {
       this.uniforms[name] = gl.getUniformLocation(this.program, name);
     }
     gl.bindVertexArray(this.vao);
@@ -488,6 +551,7 @@ export class GalleryRenderer {
     const distance = this.cssHeight / 2 / Math.tan(fov / 2);
     const c = scene.camera ?? {};
     const eye = [c.x ?? 0, c.y ?? 0, distance + (c.z ?? 0)];
+    this.eye = eye;
     lookAt(this.view, eye, [c.targetX ?? 0, c.targetY ?? 0, c.targetZ ?? 0]);
     perspective(this.projection, fov, this.cssWidth / this.cssHeight, Math.max(1, distance * 0.02), distance * 20);
     multiply(this.viewProj, this.projection, this.view);
@@ -553,7 +617,7 @@ export class GalleryRenderer {
       d[o + 27] = card.shadow ?? 0;
       d[o + 28] = kind;
       d[o + 29] = card.reflection ?? 0;
-      d[o + 30] = 0;
+      d[o + 30] = Math.max(0, card.thickness ?? Math.min(9, Math.max(card.width, card.height) * 0.03));
       d[o + 31] = 0;
       if (ready) this.coverUv(entry, card.width - (card.border ?? 0) * 2, card.height - (card.border ?? 0) * 2, card.panX ?? 0, card.panY ?? 0, d, o + 32);
       else d.fill(0, o + 32, o + 36);
@@ -583,6 +647,9 @@ export class GalleryRenderer {
       gl.useProgram(this.program);
       const u = this.uniforms;
       gl.uniformMatrix4fv(u.u_viewProj, false, this.viewProj);
+      gl.uniformMatrix4fv(u.u_view, false, this.view);
+      gl.uniform3fv(u.u_eye, this.eye);
+      gl.uniform1f(u.u_light, clamp(scene.light ?? 1, 0, 1));
       gl.uniform1f(u.u_floorY, scene.floorY ?? -1e6);
       gl.uniform1f(u.u_reflectFade, scene.reflectionFade ?? 160);
       gl.uniform1f(u.u_shadowOffset, scene.shadowOffset ?? 14);

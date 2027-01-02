@@ -12,13 +12,13 @@ export function CreditCard() {
   );
 }`,
   a11y: [
-    "Purely decorative: the card's content and semantics are untouched, and the glare layer is aria-hidden.",
+    "Purely decorative: the card's content and semantics are untouched, and the light layer is aria-hidden.",
     "Tilt follows a mouse only; touch and pen input never tilt, so scrolling a page of cards stays smooth.",
-    "With reduced motion enabled, the card doesn't tilt, scale or show glare.",
+    "With reduced motion enabled, the card doesn't tilt or scale. It rests, still lit.",
   ],
   notes: [
     "Uses transformPerspective on the card itself, so no wrapper element is needed. Children with translateZ get real depth thanks to preserve-3d.",
     "Pointer math uses the bounding box's center (which doesn't move while tilting) and offset sizes (which ignore transforms), so the tilt never wobbles.",
-    "The glare is a radial highlight on a layer twice the card's size, moved with transforms and blended with soft-light. It shows best on dark or saturated cards.",
+    "The light is a small studio drawn in WebGL2 (src/lib/webgl/surface-light.tsx): a softbox slides across the surface as the card tilts, its edges catch a bright line and the far side darkens. finish picks gloss, satin, metal or foil. Every lit surface on a page shares one WebGL context, and without WebGL2 the card simply shows no light.",
   ],
 };

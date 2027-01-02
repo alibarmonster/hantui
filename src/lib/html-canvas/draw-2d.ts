@@ -1,3 +1,4 @@
+import { markDrawable, reportDraw, requestCanvasPaint } from "@/lib/html-canvas/setup";
 import { getHtmlCanvasSupport } from "@/lib/html-canvas/support";
 
 /* eslint-disable @typescript-eslint/no-explicit-any -- the API is not in lib.dom yet */
@@ -24,20 +25,24 @@ export function drawElement2D(ctx: CanvasRenderingContext2D, element: Element, x
   const canvas = ctx.canvas as HTMLCanvasElement;
   const ratio = canvas.clientWidth ? canvas.width / canvas.clientWidth : 1;
   const support = getHtmlCanvasSupport();
+  if (markDrawable(element, support)) {
+    requestCanvasPaint(canvas);
+    return false;
+  }
   ctx.save();
   ctx.translate(x, y);
   ctx.scale(1 / ratio, 1 / ratio);
   try {
     if (support.version === "155+") {
       c.drawElementImage(element, 0, 0, options.preserveElementGeometry ? { preserveElementGeometry: true } : undefined);
-      return true;
+      return reportDraw(canvas, true);
     }
     const matrix: DOMMatrix | undefined = c.drawElementImage(element, 0, 0);
     if (matrix && !options.preserveElementGeometry && element instanceof HTMLElement) element.style.transform = matrix.toString();
-    return true;
+    return reportDraw(canvas, true);
   } catch {
     // Not painted yet ("No cached paint record"): the canvas fires a paint event once it is.
-    return false;
+    return reportDraw(canvas, false);
   } finally {
     ctx.restore();
   }

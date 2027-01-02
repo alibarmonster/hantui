@@ -1,8 +1,9 @@
 "use client";
 
 import { useState, type ComponentProps, type MouseEvent, type ReactNode } from "react";
-import { motion, useReducedMotion } from "motion/react";
+import { motion, useMotionValue, useReducedMotion, useTransform } from "motion/react";
 import { cn } from "@/lib/utils";
+import { SurfaceLight } from "@/lib/webgl/surface-light";
 import { duration } from "@/lib/motion";
 
 export interface FlipCardProps
@@ -39,6 +40,10 @@ export function FlipCard({
   const isFlipped = flipped ?? internal;
   const rotate = axis === "y" ? "rotateY" : "rotateX";
 
+  // The turn drives both the card and the light on its faces.
+  const turn = useMotionValue(defaultFlipped || flipped ? 180 : 0);
+  const backTurn = useTransform(turn, (v) => v - 180);
+
   const toggle = (event: MouseEvent<HTMLButtonElement>) => {
     onClick?.(event);
     if (event.defaultPrevented) return;
@@ -63,6 +68,7 @@ export function FlipCard({
       {/* Switching variants replays every key, so the mid-turn dip in scale happens on each flip. */}
       <motion.span
         className="grid [transform-style:preserve-3d]"
+        style={{ [rotate]: turn }}
         initial={false}
         variants={{
           front: { [rotate]: 0, scale: [1, 0.94, 1] },
@@ -72,24 +78,26 @@ export function FlipCard({
         transition={{ ...FLIP, scale: { duration: 0.55, times: [0, 0.5, 1], ease: "easeInOut" } }}
       >
         <motion.span
-          className={cn(face, "block")}
+          className={cn(face, "relative block")}
           aria-hidden={isFlipped}
           initial={false}
           animate={reduceMotion ? { opacity: isFlipped ? 0 : 1 } : undefined}
           transition={{ duration: duration.base }}
         >
           {front}
+          {axis === "y" ? <SurfaceLight rotateY={turn} perspective={1400} /> : <SurfaceLight rotateX={turn} perspective={1400} />}
         </motion.span>
         {/* The back starts turned away. Its rotation is a Motion value rather than a class, so server markup
             never depends on the reduced-motion setting; with reduced motion it faces front and crossfades. */}
         <motion.span
-          className={cn(face, "block")}
+          className={cn(face, "relative block")}
           aria-hidden={!isFlipped}
           initial={false}
           animate={reduceMotion ? { [rotate]: 0, opacity: isFlipped ? 1 : 0 } : { [rotate]: 180, opacity: 1 }}
           transition={{ duration: duration.base, [rotate]: { duration: 0 } }}
         >
           {back}
+          {axis === "y" ? <SurfaceLight rotateY={backTurn} perspective={1400} /> : <SurfaceLight rotateX={backTurn} perspective={1400} />}
         </motion.span>
       </motion.span>
       <span className="sr-only">{isFlipped ? ", showing the back. Press to show the front." : ". Press to show the back."}</span>

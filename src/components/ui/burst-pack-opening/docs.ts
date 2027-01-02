@@ -30,7 +30,7 @@ export function Packs() {
     "Drag from either top corner to tear: the strip peels with the pointer and finishes by itself past halfway. A click or key press runs the same tear in half a second.",
     "The pack and the cards are DOM with CSS 3D, driven by Motion values. Rays and confetti are one low-res canvas between them, drawn at 4 screen pixels per pixel with smoothing off; its loop runs only while the burst is on screen.",
     "Card order, landing angles and confetti come from seed, the pack and how many packs have been opened, so server and client agree and a pack that comes around again deals a new order.",
-    "Cards with rarity \"holo\" get the foil from Foil Card Drift, here following the pointer. Hover lifts and tilts a card up to 8°.",
+    "Cards with rarity \"holo\" have a foil finish that splits the studio light into color as they tilt; the pouch and the other cards are lit by the same shader (src/lib/webgl/surface-light.tsx). Hover lifts and tilts a card up to 8°.",
     "art can be a React node (SVG scales cleanly) or an image URL. All demo art is original SVG drawn in code.",
     "In narrow containers the five cards wrap into two rows. The stage has a fixed height of 400px.",
   ],

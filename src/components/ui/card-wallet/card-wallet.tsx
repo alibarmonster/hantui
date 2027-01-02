@@ -14,6 +14,7 @@ import {
 } from "motion/react";
 import { RollingDigits } from "@/components/ui/rolling-digits/rolling-digits";
 import { cn } from "@/lib/utils";
+import { SurfaceLight, type SurfaceFinish } from "@/lib/webgl/surface-light";
 
 export interface WalletTransaction {
   id: string;
@@ -87,20 +88,22 @@ const GUILLOCHE = Array.from({ length: 9 }, (_, k) => {
   return `${d}Z`;
 });
 
-const FINISH: Record<NonNullable<WalletCard["material"]>, { surface: string; text: string; dark: boolean }> = {
+const FINISH: Record<NonNullable<WalletCard["material"]>, { surface: string; text: string; dark: boolean; light: SurfaceFinish }> = {
   metal: {
     surface:
       "bg-[repeating-linear-gradient(90deg,rgba(255,255,255,0.14)_0_1px,rgba(0,0,0,0.05)_1px_3px),linear-gradient(135deg,#ECEDF0,#B7BBC2_42%,#F5F6F8_60%,#A4A8B0)]",
     text: "text-zinc-800",
     dark: false,
+    light: "metal",
   },
-  black: { surface: "bg-[radial-gradient(120%_90%_at_20%_0%,#24262D,#0B0C10)]", text: "text-zinc-100", dark: true },
+  black: { surface: "bg-[radial-gradient(120%_90%_at_20%_0%,#24262D,#0B0C10)]", text: "text-zinc-100", dark: true, light: "satin" },
   glass: {
     surface: "border border-white/50 bg-[linear-gradient(135deg,rgba(255,255,255,0.62),rgba(219,234,254,0.32))] backdrop-blur-xl backdrop-saturate-150",
     text: "text-zinc-900",
     dark: false,
+    light: "gloss",
   },
-  color: { surface: "bg-[linear-gradient(150deg,rgba(255,255,255,0.18),rgba(255,255,255,0)_45%,rgba(0,0,0,0.25))]", text: "text-white", dark: true },
+  color: { surface: "bg-[linear-gradient(150deg,rgba(255,255,255,0.18),rgba(255,255,255,0)_45%,rgba(0,0,0,0.25))]", text: "text-white", dark: true, light: "gloss" },
 };
 
 function Chip() {
@@ -140,7 +143,7 @@ function KinnetMark() {
   );
 }
 
-function CardFace({ card, light }: { card: WalletCard; light: { x: MotionValue<string>; y: MotionValue<string> } }) {
+function CardFace({ card, rotateX, rotateY }: { card: WalletCard; rotateX: MotionValue<number>; rotateY: MotionValue<number> }) {
   const material = card.material ?? "color";
   const finish = FINISH[material];
   const emboss = finish.dark ? "[text-shadow:0_1px_0_rgba(255,255,255,0.22),0_-1px_0_rgba(0,0,0,0.5)]" : "[text-shadow:0_1px_0_rgba(255,255,255,0.85),0_-1px_0_rgba(0,0,0,0.22)]";
@@ -161,11 +164,6 @@ function CardFace({ card, light }: { card: WalletCard; light: { x: MotionValue<s
           ))}
         </svg>
       ) : null}
-      {/* Pre-painted specular highlight; only its position moves. */}
-      <motion.div
-        className="pointer-events-none absolute -inset-1/2 bg-[radial-gradient(circle_at_center,rgba(255,255,255,0.55),rgba(255,255,255,0)_38%)] mix-blend-soft-light"
-        style={{ x: light.x, y: light.y }}
-      />
       <div className="relative flex size-full flex-col justify-between p-[6cqw]">
         <div className="flex items-start justify-between">
           <div className="min-w-0">
@@ -191,6 +189,8 @@ function CardFace({ card, light }: { card: WalletCard; light: { x: MotionValue<s
           </div>
         </div>
       </div>
+      {/* The coat over the print reflects the room as the card tilts. */}
+      <SurfaceLight rotateX={rotateX} rotateY={rotateY} finish={finish.light} className="rounded-[inherit]" />
     </div>
   );
 }
@@ -203,7 +203,6 @@ interface CardMotion {
   tiltX: MotionValue<number>;
   tiltY: MotionValue<number>;
   reduced: MotionValue<number>;
-  light: { x: MotionValue<string>; y: MotionValue<string> };
 }
 
 function WalletCardButton({
@@ -227,7 +226,7 @@ function WalletCardButton({
   onActivate: (index: number) => void;
   buttonRef: (element: HTMLButtonElement | null) => void;
 }) {
-  const { cycle, fan, open, selected, tiltX, tiltY, reduced, light } = motionValues;
+  const { cycle, fan, open, selected, tiltX, tiltY, reduced } = motionValues;
   const rise = useMotionValue(0);
   // Every visual is a pure function of a few continuous values, so springs, drags and
   // interruptions always move the same shape and React never re-renders mid-gesture.
@@ -246,6 +245,9 @@ function WalletCardButton({
   const weight = (c: number, o: number, sel: number, still: number) => (still ? 0 : Math.max(0, 1 - Math.abs(index - c)) * (1 - o) + (sel === index ? o : 0));
   const rotateX = useTransform([cycle, open, selected, tiltY, reduced], ([c, o, sel, ty, rd]: number[]) => -ty * 5 * weight(c, o, sel, rd));
   const rotateY = useTransform([cycle, open, selected, tiltX, reduced], ([c, o, sel, tx, rd]: number[]) => tx * 5 * weight(c, o, sel, rd));
+  // The card itself moves only a little; the reflection travels further, as it does on a real one.
+  const lightTurnX = useTransform(rotateX, (v) => v * 2.4);
+  const lightTurnY = useTransform(rotateY, (v) => v * 2.4);
   const shade = useTransform(cycle, (c) => Math.min(Math.max(0, index - c), 3) * 0.12);
   const shadow = useTransform([rise, fan], ([ri, f]: number[]) => 0.32 + ri * f * 0.4);
 
@@ -268,7 +270,7 @@ function WalletCardButton({
         {card.issuer} {card.product}, ending in {card.lastFour}, card {index + 1} of {total}, {card.balanceLabel} {balance}
       </span>
       <motion.span aria-hidden="true" className="absolute inset-x-[6%] -bottom-[4%] h-[18%] rounded-[50%] bg-black blur-[3cqw]" style={{ opacity: shadow }} />
-      <CardFace card={card} light={light} />
+      <CardFace card={card} rotateX={lightTurnX} rotateY={lightTurnY} />
       <motion.span aria-hidden="true" className="absolute inset-0 rounded-[inherit] bg-black" style={{ opacity: shade }} />
     </motion.button>
   );
@@ -289,8 +291,6 @@ export function CardWallet({ cards, label = "Wallet", currency = "USD", locale =
   const tiltTargetY = useMotionValue(0);
   const tiltX = useSpring(tiltTargetX, { stiffness: 180, damping: 26 });
   const tiltY = useSpring(tiltTargetY, { stiffness: 180, damping: 26 });
-  const lightX = useTransform(tiltX, (v) => `${v * 22}%`);
-  const lightY = useTransform(tiltY, (v) => `${v * 22}%`);
   const sleeveY = useTransform(open, (o) => `${o * 1.05 * CARD}cqw`);
   const reduceMotion = useReducedMotion();
   const hintId = useId();
@@ -460,7 +460,7 @@ export function CardWallet({ cards, label = "Wallet", currency = "USD", locale =
     goTo(next, velocity);
   };
 
-  const motionValues: CardMotion = { cycle, fan, open, selected: selectedValue, tiltX, tiltY, reduced, light: { x: lightX, y: lightY } };
+  const motionValues: CardMotion = { cycle, fan, open, selected: selectedValue, tiltX, tiltY, reduced };
   const openCard = selected !== null ? cards[selected] : null;
   const shownCard = openCard ?? cards[front];
 
