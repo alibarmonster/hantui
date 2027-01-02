@@ -289,6 +289,7 @@ const rows: Record<CategoryId, Row[]> = {
     ["video-time-block", "Video Time Block", "A video as a solid block of time: the front shows the current frame, the depth holds every other moment, and tracks run along the top.", "ready", V050],
     ["cable-spool-scroll", "Cable Spool Scroll", "A reading progress bar drawn as a cable spool that pays out down the page and clips to each stop.", "ready", V050],
     ["comb-fringe-edge", "Comb Fringe Edge", "A section edge cut into thin broken lines with a slow wave running through them.", "ready", V060],
+    ["stepped-mask-frame", "Stepped Mask Frame", "A frame that cuts a picture into big soft-cornered pixel shapes that can change from one to another.", "ready", V060],
   ],
   ai: [
     ["skeleton-reveal", "Skeleton to Content", "A pulsing skeleton cross-fades into content.", "ready"],

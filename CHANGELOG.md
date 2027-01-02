@@ -4,10 +4,11 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ## [Unreleased]
 
-Work toward 0.6.0: 20 new components, all in existing categories. No breaking changes.
+Work toward 0.6.0: 21 new components, all in existing categories. No breaking changes.
 
 ### Added
 
+- **Media, Scroll & Backgrounds**: Stepped Mask Frame (#321), a window or solid sign built from a coarse grid with rounded corners. It opens from one cell, flips to another shape in a wave and can crumble into pixels at its edge; ShapeField lays the signs out as a radio group.
 - **Marketing Sections & Logo Clouds**: Dot Bird Sign-in (#327), a split sign-in screen where a dove of square dots beats its wings among drifting clouds. It looks away while you type a password, peeks when you show it, breaks apart on errors and flies over the card on success. The form stores and sends nothing by itself.
 - **Marketing Sections & Logo Clouds**: Hotspot Specimen Hero (#294), a hero nearly filled by a moth or a beetle in fine dots whose wings open slowly on a fixed grid. Lenses print the spots you choose in another style with a label, the pointer is a free magnifier, and submitting the input sends the lenses over the whole picture.
 - **Inputs & Forms**: Melt Calendar (#328), a calendar whose picked days melt into one island with round inner corners, and tear apart again when one is removed. Click, drag or Shift+click to pick days or a range; the count rolls, disabled days push back and holidays carry a dot.
