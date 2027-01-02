@@ -3,6 +3,7 @@
 import type { ComponentProps, PointerEvent } from "react";
 import { motion, useMotionValue, useReducedMotion, useSpring, useTransform } from "motion/react";
 import { cn } from "@/lib/utils";
+import { SurfaceLight, type SurfaceFinish } from "@/lib/webgl/surface-light";
 
 export interface TiltCardProps
   extends Omit<ComponentProps<"div">, "onAnimationStart" | "onDrag" | "onDragStart" | "onDragEnd"> {
@@ -12,10 +13,12 @@ export interface TiltCardProps
   perspective?: number;
   /** Scale while the pointer is over the card. @default 1.02 */
   hoverScale?: number;
-  /** Show a soft highlight that follows the cursor. @default true */
+  /** Light the card: reflections slide across it and its edges catch the light as it tilts. @default true */
   glare?: boolean;
-  /** Peak opacity of the glare. @default 0.3 */
+  /** Strength of the light, from 0 to 0.5. @default 0.3 */
   glareOpacity?: number;
+  /** What the surface is made of. @default "gloss" */
+  finish?: SurfaceFinish;
 }
 
 const FOLLOW = { stiffness: 260, damping: 24, mass: 0.6 };
@@ -26,6 +29,7 @@ export function TiltCard({
   hoverScale = 1.02,
   glare = true,
   glareOpacity = 0.3,
+  finish = "gloss",
   className,
   style,
   children,
@@ -44,10 +48,6 @@ export function TiltCard({
   const rotateY = useTransform(x, (v) => v * maxTilt * 2);
   const rotateX = useTransform(y, (v) => -v * maxTilt * 2);
   const scale = useTransform(h, (v) => 1 + (hoverScale - 1) * v);
-  // The glare layer is twice the card's size; shifting it by half the pointer offset puts its center under the cursor.
-  const glareX = useTransform(x, (v) => `${v * 50}%`);
-  const glareY = useTransform(y, (v) => `${v * 50}%`);
-  const glareAlpha = useTransform(h, (v) => v * glareOpacity);
 
   const handleMove = (event: PointerEvent<HTMLDivElement>) => {
     onPointerMove?.(event);
@@ -77,20 +77,8 @@ export function TiltCard({
       {...props}
     >
       {children}
-      {/* Always rendered (server and client match); under reduced motion it simply stays at opacity 0. */}
-      {glare ? (
-        <span aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden rounded-[inherit]">
-          <motion.span
-            className="absolute inset-[-50%] mix-blend-soft-light"
-            style={{
-              x: glareX,
-              y: glareY,
-              opacity: glareAlpha,
-              background: "radial-gradient(circle at center, rgb(255 255 255 / 0.95), rgb(255 255 255 / 0.25) 22%, transparent 48%)",
-            }}
-          />
-        </span>
-      ) : null}
+      {/* Studio light on the card's own surface; under reduced motion the card rests, still lit. */}
+      {glare ? <SurfaceLight rotateX={rotateX} rotateY={rotateY} finish={finish} perspective={perspective} strength={Math.min(1.4, glareOpacity / 0.3)} className="rounded-[inherit]" /> : null}
     </motion.div>
   );
 }
