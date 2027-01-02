@@ -15,7 +15,7 @@ export const docs: ComponentDocs = {
       note: "Missed three sessions\\nPayment card expires soon",
     },
   ]}
-  onActiveChange={(id) => console.log(id)}
+  onActiveChange={setActive}
 />`,
   a11y: [
     "A hidden summary names the drifting strand, and a list gives every item with its score, trend and note. The beads, tags and cards are decoration over it.",

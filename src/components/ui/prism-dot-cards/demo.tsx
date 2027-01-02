@@ -12,8 +12,8 @@ export function Default() {
 }
 
 const PAPER: readonly PrismItem[] = [
-  { id: "knot", title: "Ties it together", description: "One place for every queue and model.", shape: "knot", href: "#ties-it-together" },
-  { id: "fern", title: "Grows quietly", description: "New regions appear as you need them.", shape: "fern", href: "#grows-quietly" },
+  { id: "knot", title: "Ties it together", description: "Loose ends, one neat bow.", shape: "knot", href: "#ties-it-together" },
+  { id: "fern", title: "Grows quietly", description: "A new leaf whenever there is light.", shape: "fern", href: "#grows-quietly" },
 ];
 
 /** The paper tone with the other two forms. */

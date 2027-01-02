@@ -45,8 +45,8 @@ const PLANS: readonly CapacityPlan[] = [
     id: "bench",
     name: "Bench",
     capacity: 5,
-    price: { amount: 0, currency: "USD", period: "for good" },
-    features: ["Pattern library", "Weave alerts by email", "7 days of loom history"],
+    price: { amount: 0, currency: "USD", period: "always" },
+    features: ["Forty patterns to start from", "A note when a thread snaps", "Last week, loom by loom"],
     cta: { label: "Start on the bench", href: "#bench" },
   },
   {
@@ -54,16 +54,16 @@ const PLANS: readonly CapacityPlan[] = [
     name: "Floor",
     capacity: 40,
     price: { amount: { monthly: 12, yearly: 10 }, currency: "USD", period: "per loom, a month" },
-    features: ["Everything in Bench", "Shift handover notes", "A year of loom history"],
-    cta: { label: "Try Floor for 14 days", href: "#floor" },
+    features: ["All of Bench", "Notes that pass between shifts", "Every season since you joined"],
+    cta: { label: "Try a fortnight on Floor", href: "#floor" },
   },
   {
     id: "mill",
     name: "Mill",
     capacity: 400,
     customPrice: "Ask us",
-    features: ["Everything in Floor", "Runs on your own servers", "Single sign-on and audit log"],
-    cta: { label: "Book a walkthrough", href: "#mill" },
+    features: ["All of Floor", "Kept in your own building", "Keys for every foreman"],
+    cta: { label: "Come and see it run", href: "#mill" },
   },
 ];
 

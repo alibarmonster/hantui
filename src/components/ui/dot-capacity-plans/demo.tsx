@@ -13,7 +13,7 @@ export function Default() {
           not for weavers.
         </h2>
         <p className="max-w-[34ch] text-sm leading-relaxed text-muted-foreground">
-          Brightloom counts the looms you run. Put the whole shift on it, apprentices too. The price stays where it is.
+          Count the machines, not the hands. Slide to the number on your floor and see which plan has room for it.
         </p>
       </div>
       <DotCapacityPlans />

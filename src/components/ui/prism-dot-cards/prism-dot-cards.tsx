@@ -56,10 +56,10 @@ export interface PrismDotCardsProps {
 }
 
 const ITEMS: readonly PrismItem[] = [
-  { id: "lighter", title: "Runs lighter", description: "The same answers on less hardware.", shape: "wing", href: "#runs-lighter" },
-  { id: "grows", title: "Grows on cue", description: "More room when the queue fills up.", shape: "horizon", href: "#grows-on-cue" },
-  { id: "quiet", title: "Keeps its mouth shut", description: "Your records stay yours, and sealed.", shape: "arch", href: "#keeps-quiet" },
-  { id: "way", title: "Knows the way", description: "Each request goes where it belongs.", shape: "rings", href: "#knows-the-way" },
+  { id: "lighter", title: "Runs lighter", description: "Sips power, even on a busy Monday.", shape: "wing", href: "#runs-lighter" },
+  { id: "grows", title: "Grows on cue", description: "Puts out another chair when guests arrive.", shape: "horizon", href: "#grows-on-cue" },
+  { id: "quiet", title: "Keeps its mouth shut", description: "What you tell it stays in the room.", shape: "arch", href: "#keeps-quiet" },
+  { id: "way", title: "Knows the way", description: "Finds the right desk without asking twice.", shape: "rings", href: "#knows-the-way" },
 ];
 
 // Both the ground and the text are fixed colors, so a card looks the same on either page theme.
