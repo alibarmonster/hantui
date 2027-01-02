@@ -326,4 +326,5 @@ export const docsLoaders: Record<string, () => Promise<{ docs: ComponentDocs }>>
   "night-lamp-row": () => import("@/components/ui/night-lamp-row/docs"),
   "outlier-strand-chart": () => import("@/components/ui/outlier-strand-chart/docs"),
   "grain-meadow-hero": () => import("@/components/ui/grain-meadow-hero/docs"),
+  "ghost-flight-panel": () => import("@/components/ui/ghost-flight-panel/docs"),
 };

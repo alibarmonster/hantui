@@ -22,6 +22,7 @@ export const releases: Release[] = [
       {
         type: "Added",
         items: [
+          "Ghost Flight Panel: a flight that explains itself, one dotted wing beat at a time.",
           "Grain Meadow Hero: a painted landscape, tumbling headline tiles and your product standing in the field.",
           "Outlier Strand Chart: spot the one account, member or series that is drifting from the rest.",
           "Night Lamp Row: see every agent at a glance as a lit or dark desk.",

@@ -499,6 +499,7 @@ const rows: Record<CategoryId, Row[]> = {
     ["dither-mode-plate", "Dither Mode Plate", "A poster whose drawing keeps jumping between print styles behind a calm plate of color swatches.", "ready", V060],
     ["redline-agreement", "Redline Agreement", "Two named cursors strike and rewrite a contract until both sides can sign.", "ready", V060],
     ["facet-morph", "Facet Morph", "A folded-paper solid that turns, goes flat as a line and unfolds as something else.", "ready", V060],
+    ["ghost-flight-panel", "Ghost Flight Panel", "A bird at dusk whose every wing beat stays in the air as a dotted ghost, beside a calm panel of readings.", "ready", V060],
   ],
 };
 

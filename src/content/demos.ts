@@ -327,4 +327,5 @@ export const demoLoaders: Record<string, () => Promise<Record<string, unknown>>>
   "night-lamp-row": () => import("@/components/ui/night-lamp-row/demo"),
   "outlier-strand-chart": () => import("@/components/ui/outlier-strand-chart/demo"),
   "grain-meadow-hero": () => import("@/components/ui/grain-meadow-hero/demo"),
+  "ghost-flight-panel": () => import("@/components/ui/ghost-flight-panel/demo"),
 };
