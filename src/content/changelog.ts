@@ -22,6 +22,7 @@ export const releases: Release[] = [
       {
         type: "Added",
         items: [
+          "Cross Stitch Field: landscapes, meters, charts and words embroidered in one small stitch.",
           "Pixel Flow Gradient: five looping gradients made of pixel steps, with drops that open, stretch and dissolve.",
           "Diamond Team Rail: pick a name and that person steps out of a diamond, ready for your question.",
           "Comb Fringe Edge: hundreds of thin broken lines hang into a section and hum as a slow wave passes through.",

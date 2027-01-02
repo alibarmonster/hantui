@@ -304,4 +304,5 @@ export const demoLoaders: Record<string, () => Promise<Record<string, unknown>>>
   "comb-fringe-edge": () => import("@/components/ui/comb-fringe-edge/demo"),
   "diamond-team-rail": () => import("@/components/ui/diamond-team-rail/demo"),
   "pixel-flow-gradient": () => import("@/components/ui/pixel-flow-gradient/demo"),
+  "cross-stitch-field": () => import("@/components/ui/cross-stitch-field/demo"),
 };

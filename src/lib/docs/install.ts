@@ -157,6 +157,9 @@ const LIB_FILES: Record<string, string> = {
   "@/lib/pixel-flow/palettes": "src/lib/pixel-flow/palettes.ts",
   "@/lib/pixel-flow/field": "src/lib/pixel-flow/field.ts",
   "@/lib/pixel-flow/shader.glsl": "src/lib/pixel-flow/shader.glsl.ts",
+  "@/lib/cross-stitch/palettes": "src/lib/cross-stitch/palettes.ts",
+  "@/lib/cross-stitch/field": "src/lib/cross-stitch/field.ts",
+  "@/lib/cross-stitch/shader.glsl": "src/lib/cross-stitch/shader.glsl.ts",
 };
 
 const UTILS_PACKAGES = ["clsx", "tailwind-merge"];

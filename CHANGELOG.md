@@ -4,10 +4,11 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ## [Unreleased]
 
-Work toward 0.6.0: 10 new components, all in existing categories. No breaking changes.
+Work toward 0.6.0: 11 new components, all in existing categories. No breaking changes.
 
 ### Added
 
+- **Shaders & Backgrounds**: Cross Stitch Field (#325), one small stitch used for art and for data: landscapes as backgrounds, meters, bar charts, a word and loose stitches that gather toward a mark. Everything is sewn in two strokes, row by row, and the pointer lifts stitches as it passes.
 - **Shaders & Backgrounds**: Pixel Flow Gradient (#297), a seamless looping gradient cut into hard color steps, in five looks: strata, ember, dune, cells and valley. Drops of another color open, get dragged along and break into loose pixels, a click adds one, and valley keeps a box of calm ground for your text.
 - **Marketing Sections & Logo Clouds**: Diamond Team Rail (#317), a team section where picking a name slides that person into a diamond, head and shoulders standing above it, with a question and a button to write to them. Autoplay takes turns until someone is chosen.
 - **Media, Scroll & Backgrounds**: Comb Fringe Edge (#318), a section divider of broken 1-2 px lines in 8 px steps, long in the corners, with a traveling wave. The pointer combs the lines toward it, level and values drive their length, and it can frame all four sides.
