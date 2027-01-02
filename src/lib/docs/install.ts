@@ -185,6 +185,7 @@ const LIB_FILES: Record<string, string> = {
   "@/lib/outlier-strands/geometry": "src/lib/outlier-strands/geometry.ts",
   "@/lib/outlier-strands/draw": "src/lib/outlier-strands/draw.ts",
   "@/lib/outlier-strands/labels": "src/lib/outlier-strands/labels.ts",
+  "@/lib/meadow": "src/lib/meadow/index.ts",
 };
 
 const UTILS_PACKAGES = ["clsx", "tailwind-merge"];

@@ -4,10 +4,11 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ## [Unreleased]
 
-Work toward 0.6.0: 32 new components, all in existing categories. No breaking changes.
+Work toward 0.6.0: 33 new components, all in existing categories. No breaking changes.
 
 ### Added
 
+- **Marketing Sections & Logo Clouds**: Grain Meadow Hero (#310), a hero in a painted, grainy landscape whose layers rise into place, with a drifting cloud and wind in the field. TumbleTiles drop three little pictures into the headline that can be thrown about and come back, and a window for your product stands in the field. Six scenes, and three times of day.
 - **Numbers & Data Display**: Outlier Strand Chart (#292), a fan of dotted strands (rows on narrow screens) where the item that fell furthest leans away in the alert color. Pick strands by hover or arrow keys, drag through time, and mark it recovered.
 - **Loaders, AI & Widgets**: Night Lamp Row (#314), a row of dot-drawn desk lamps, one per agent, whose light and moving work show working, waiting, done, off or error. Pull a cord to pause one, and dawn turns their lamps off and yours on.
 - **Studio Pieces & Glyph Art**: Facet Morph (#299), a low-poly solid of 64 flat triangles that turns slowly, goes thin as a line and comes back as the next of six shapes: a hare, a whale, a balloon, a bear, a boat or a crane. Measuring boxes follow its parts with hatched overlaps, two broken rings of text circle behind it, and you can drag it or step with the arrow keys.
