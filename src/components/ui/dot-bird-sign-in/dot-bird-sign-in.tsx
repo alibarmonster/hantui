@@ -412,6 +412,15 @@ interface LiveState {
 
 /* -------------------------------------------------------------------------- component */
 
+/** Neutral mark that stands in until you pass your own brand. */
+function DefaultMark({ className }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 20 20" aria-hidden="true" className={className} fill="currentColor">
+      <path d="M2 11.5 9 9l3-6.5L13.5 9 18 10.5l-5 1.8L8.5 17l-.8-4.4z" />
+    </svg>
+  );
+}
+
 /**
  * A split sign-in screen backed by a deep blue sky of drifting square dots where an articulated
  * bird beats its wings, turns its head away while you type a password, peeks when you reveal it,
@@ -1066,7 +1075,7 @@ export function DotBirdSignIn({
         pulseTriggerRef.current(event.clientX, event.clientY);
       }}
       className={cn(
-        "@container relative isolate flex min-h-[40rem] w-full flex-col overflow-hidden rounded-2xl @[52rem]:min-h-[42rem] @[52rem]:flex-row",
+        "@container relative isolate w-full overflow-hidden rounded-2xl",
         className,
       )}
       style={
@@ -1083,317 +1092,320 @@ export function DotBirdSignIn({
       }
       {...props}
     >
-      {/* Animated square-dot sky and articulated bird (strictly decorative; rises above card on success fly-out) */}
-      <canvas
-        ref={canvasRef}
-        aria-hidden="true"
-        className={cn("pointer-events-none absolute inset-0 size-full", isSuccess ? "z-20" : "-z-10")}
-      />
+      {/* The container cannot query itself, so the layout that depends on its width sits one level in. */}
+      <div className="relative flex min-h-[40rem] w-full flex-col @[52rem]:min-h-[42rem] @[52rem]:flex-row">
+        {/* Animated square-dot sky and articulated bird (strictly decorative; rises above card on success fly-out) */}
+        <canvas
+          ref={canvasRef}
+          aria-hidden="true"
+          className={cn("pointer-events-none absolute inset-0 size-full", isSuccess ? "z-20" : "-z-10")}
+        />
 
-      {/* Corner brackets, measuring lines and numbered tags (updated via refs, never React state) */}
-      <div aria-hidden="true" className="pointer-events-none absolute inset-0 -z-10 hidden overflow-hidden @[52rem]:block">
-        <svg className="absolute inset-0 size-full" fill="none" strokeWidth="1">
-          <path ref={frameRef} stroke="#ffffff" strokeOpacity="0.5" opacity="0" />
-          <path ref={leaderRef} stroke="#ffffff" strokeOpacity="0.42" opacity="0" />
-        </svg>
-        <span ref={tagBeakRef} className={tagClass}>
-          01
-        </span>
-        <span ref={tagWingRef} className={tagClass}>
-          02
-        </span>
-        <span ref={tagTailRef} className={tagClass}>
-          03
-        </span>
-      </div>
+        {/* Corner brackets, measuring lines and numbered tags (updated via refs, never React state) */}
+        <div aria-hidden="true" className="pointer-events-none absolute inset-0 -z-10 hidden overflow-hidden @[52rem]:block">
+          <svg className="absolute inset-0 size-full" fill="none" strokeWidth="1">
+            <path ref={frameRef} stroke="#ffffff" strokeOpacity="0.5" opacity="0" />
+            <path ref={leaderRef} stroke="#ffffff" strokeOpacity="0.42" opacity="0" />
+          </svg>
+          <span ref={tagBeakRef} className={tagClass}>
+            01
+          </span>
+          <span ref={tagWingRef} className={tagClass}>
+            02
+          </span>
+          <span ref={tagTailRef} className={tagClass}>
+            03
+          </span>
+        </div>
 
-      {/* Form card FIRST in DOM order so keyboard Tab enters the sign-in form immediately */}
-      <div
-        data-bird-card=""
-        className={cn(
-          "order-2 z-10 flex w-full shrink-0 flex-col p-3 @[52rem]:order-2 @[52rem]:w-[min(25rem,44%)] @[52rem]:p-4",
-          "transition-[opacity,transform] duration-500 motion-reduce:transition-none",
-          isSuccess && "opacity-92 @[52rem]:translate-x-1 @[52rem]:opacity-85",
-        )}
-      >
+        {/* Form card FIRST in DOM order so keyboard Tab enters the sign-in form immediately */}
         <div
-          className="flex flex-1 flex-col justify-between rounded-xl px-5 py-5 shadow-lg ring-1 ring-black/8 @[52rem]:px-7 @[52rem]:py-6"
-          style={{ backgroundColor: mergedColors.card, color: mergedColors.cardInk }}
+          data-bird-card=""
+          className={cn(
+            "order-2 z-10 flex w-full shrink-0 flex-col p-3 @[52rem]:order-2 @[52rem]:w-[min(25rem,44%)] @[52rem]:p-4",
+            "transition-[opacity,transform] duration-500 motion-reduce:transition-none",
+            isSuccess && "opacity-92 @[52rem]:translate-x-1 @[52rem]:opacity-85",
+          )}
         >
-          {hasCustomForm ? (
-            children
-          ) : (
-            <>
-              <div>
-                {links.signUp ? (
-                  <div className="mb-4 flex items-center justify-end gap-1.5 text-xs text-[#475569]">
-                    {links.signUp.prompt ? <span>{links.signUp.prompt}</span> : null}
-                    <a
-                      href={links.signUp.href}
+          <div
+            className="flex flex-1 flex-col justify-between rounded-xl px-5 py-5 shadow-lg ring-1 ring-black/8 @[52rem]:px-7 @[52rem]:py-6"
+            style={{ backgroundColor: mergedColors.card, color: mergedColors.cardInk }}
+          >
+            {hasCustomForm ? (
+              children
+            ) : (
+              <>
+                <div>
+                  {links.signUp ? (
+                    <div className="mb-4 flex items-center justify-end gap-1.5 text-xs text-[#475569]">
+                      {links.signUp.prompt ? <span>{links.signUp.prompt}</span> : null}
+                      <a
+                        href={links.signUp.href}
+                        className={cn(
+                          "inline-flex min-h-10 items-center rounded px-1 font-semibold text-[#0f172a] underline-offset-4 hover:underline",
+                          cardFocusRing,
+                        )}
+                      >
+                        {links.signUp.label}
+                      </a>
+                    </div>
+                  ) : null}
+
+                  <div className="flex flex-col items-center text-center">
+                    <div
+                      aria-hidden="true"
+                      className="mb-3 inline-flex h-10 min-w-10 max-w-full items-center justify-center rounded-xl border border-black/8 bg-white px-3 text-sm font-semibold text-[#143fa3] shadow-2xs"
+                    >
+                      {brand ?? <DefaultMark className="size-5" />}
+                    </div>
+                    <h2 className="text-xl font-semibold tracking-tight text-balance">{t.cardTitle}</h2>
+                    <p className="mt-1 text-xs leading-relaxed text-[#475569]">{t.cardSubtitle}</p>
+                  </div>
+
+                  {/* Neutral work-account button */}
+                  <div className="mt-5">
+                    <button
+                      type="button"
+                      disabled={isPending || isSuccess}
+                      onClick={handleAccountPress}
                       className={cn(
-                        "inline-flex min-h-10 items-center rounded px-1 font-semibold text-[#0f172a] underline-offset-4 hover:underline",
+                        "inline-flex min-h-11 w-full cursor-pointer items-center justify-center gap-2 rounded-lg border border-black/12 bg-white px-4 text-sm font-medium text-[#0f172a] shadow-2xs transition-transform duration-150 hover:bg-[#f1f5f9] active:scale-[0.99] disabled:cursor-default disabled:opacity-60 motion-reduce:transition-none",
                         cardFocusRing,
                       )}
                     >
-                      {links.signUp.label}
-                    </a>
-                  </div>
-                ) : null}
-
-                <div className="flex flex-col items-center text-center">
-                  <div
-                    aria-hidden="true"
-                    className="mb-3 inline-flex h-10 min-w-10 max-w-full items-center justify-center rounded-xl border border-black/8 bg-white px-3 text-sm font-semibold text-[#143fa3] shadow-2xs"
-                  >
-                    {brand ?? <DefaultMark className="size-5" />}
-                  </div>
-                  <h2 className="text-xl font-semibold tracking-tight text-balance">{t.cardTitle}</h2>
-                  <p className="mt-1 text-xs leading-relaxed text-[#475569]">{t.cardSubtitle}</p>
-                </div>
-
-                {/* Neutral work-account button */}
-                <div className="mt-5">
-                  <button
-                    type="button"
-                    disabled={isPending || isSuccess}
-                    onClick={handleAccountPress}
-                    className={cn(
-                      "inline-flex min-h-11 w-full cursor-pointer items-center justify-center gap-2 rounded-lg border border-black/12 bg-white px-4 text-sm font-medium text-[#0f172a] shadow-2xs transition-transform duration-150 hover:bg-[#f1f5f9] active:scale-[0.99] disabled:cursor-default disabled:opacity-60 motion-reduce:transition-none",
-                      cardFocusRing,
-                    )}
-                  >
-                    <Building2 aria-hidden="true" className="size-4 text-[#334155]" />
-                    <span>{t.accountButton}</span>
-                  </button>
-                </div>
-
-                <div className="my-4 flex items-center gap-3 text-xs text-[#475569]" aria-hidden="true">
-                  <span className="h-px flex-1 bg-black/10" />
-                  <span>{t.divider}</span>
-                  <span className="h-px flex-1 bg-black/10" />
-                </div>
-
-                {/* Form-level error banner */}
-                {formHasError && activeError ? (
-                  <div
-                    ref={formAlertRef}
-                    id={formErrorId}
-                    role="alert"
-                    tabIndex={-1}
-                    className="mb-4 flex items-start gap-2 rounded-lg border border-[#b91c1c]/25 bg-[#fef2f2] px-3 py-2.5 text-xs font-medium text-[#991b1b] focus-visible:ring-2 focus-visible:ring-[#b91c1c]"
-                  >
-                    <AlertCircle aria-hidden="true" className="mt-0.5 size-4 shrink-0" />
-                    <span>{activeError.message}</span>
-                  </div>
-                ) : null}
-
-                {/* Success confirmation banner */}
-                {isSuccess ? (
-                  <div
-                    id={statusId}
-                    role="status"
-                    aria-live="polite"
-                    className="mb-4 flex items-center gap-2 rounded-lg border border-[#15803d]/25 bg-[#f0fdf4] px-3 py-2.5 text-xs font-medium text-[#166534]"
-                  >
-                    <Check aria-hidden="true" className="size-4 shrink-0" />
-                    <span>{t.successMessage}</span>
-                  </div>
-                ) : null}
-
-                <form noValidate onSubmit={handleFormSubmit} className="space-y-3.5">
-                  <div>
-                    <label htmlFor={emailId} className="mb-1.5 block text-xs font-medium text-[#334155]">
-                      {t.emailLabel}
-                    </label>
-                    <div className="relative">
-                      <Mail
-                        aria-hidden="true"
-                        className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-[#64748b]"
-                      />
-                      <input
-                        ref={emailRef}
-                        id={emailId}
-                        name="email"
-                        type="email"
-                        inputMode="email"
-                        autoComplete="email"
-                        value={email}
-                        disabled={isPending || isSuccess}
-                        placeholder={t.emailPlaceholder}
-                        aria-invalid={emailHasError || undefined}
-                        aria-describedby={emailHasError ? emailErrorId : formHasError ? formErrorId : undefined}
-                        onFocus={() => setFocusedField("email")}
-                        onBlur={() => setFocusedField((prev) => (prev === "email" ? "none" : prev))}
-                        onChange={(e) => {
-                          setEmail(e.target.value);
-                          if (localError?.field === "email") {
-                            setLocalError(null);
-                            if (state === undefined && currentState === "error") commitState("idle");
-                          }
-                        }}
-                        className={cn(
-                          "min-h-11 w-full rounded-lg border bg-white py-2 pr-3 pl-9 text-sm text-[#0f172a] placeholder:text-[#526074] transition-colors disabled:opacity-60",
-                          emailHasError ? "border-[#b91c1c]" : "border-black/14 hover:border-black/25",
-                          cardFocusRing,
-                        )}
-                      />
-                    </div>
-                    {emailHasError && activeError ? (
-                      <p id={emailErrorId} role="alert" className="mt-1.5 flex items-center gap-1.5 text-xs font-medium text-[#b91c1c]">
-                        <AlertCircle aria-hidden="true" className="size-3.5 shrink-0" />
-                        <span>{activeError.message}</span>
-                      </p>
-                    ) : null}
+                      <Building2 aria-hidden="true" className="size-4 text-[#334155]" />
+                      <span>{t.accountButton}</span>
+                    </button>
                   </div>
 
-                  <div>
-                    <label htmlFor={passwordId} className="mb-1.5 block text-xs font-medium text-[#334155]">
-                      {t.passwordLabel}
-                    </label>
-                    <div className="relative">
-                      <Lock
-                        aria-hidden="true"
-                        className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-[#64748b]"
-                      />
-                      <input
-                        ref={passwordRef}
-                        id={passwordId}
-                        name="password"
-                        type={showPassword ? "text" : "password"}
-                        autoComplete="current-password"
-                        value={password}
-                        disabled={isPending || isSuccess}
-                        placeholder={t.passwordPlaceholder}
-                        aria-invalid={passwordHasError || undefined}
-                        aria-describedby={passwordHasError ? passwordErrorId : formHasError ? formErrorId : undefined}
-                        onFocus={() => setFocusedField("password")}
-                        onBlur={() => setFocusedField((prev) => (prev === "password" ? "none" : prev))}
-                        onChange={(e) => {
-                          setPassword(e.target.value);
-                          if (localError?.field === "password") {
-                            setLocalError(null);
-                            if (state === undefined && currentState === "error") commitState("idle");
-                          }
-                        }}
-                        className={cn(
-                          "min-h-11 w-full rounded-lg border bg-white py-2 pr-12 pl-9 text-sm text-[#0f172a] placeholder:text-[#526074] transition-colors disabled:opacity-60",
-                          passwordHasError ? "border-[#b91c1c]" : "border-black/14 hover:border-black/25",
-                          cardFocusRing,
-                        )}
-                      />
-                      <button
-                        type="button"
-                        aria-label={showPassword ? t.hidePassword : t.showPassword}
-                        aria-pressed={showPassword}
-                        disabled={isPending || isSuccess}
-                        onClick={() => setShowPassword((prev) => !prev)}
-                        className={cn(
-                          "absolute top-1/2 right-0.5 inline-flex size-11 -translate-y-1/2 cursor-pointer items-center justify-center rounded-md text-[#475569] hover:text-[#0f172a] disabled:cursor-default disabled:opacity-50",
-                          cardFocusRing,
-                        )}
-                      >
-                        {showPassword ? <EyeOff aria-hidden="true" className="size-4" /> : <Eye aria-hidden="true" className="size-4" />}
-                      </button>
-                    </div>
-                    {passwordHasError && activeError ? (
-                      <p id={passwordErrorId} role="alert" className="mt-1.5 flex items-center gap-1.5 text-xs font-medium text-[#b91c1c]">
-                        <AlertCircle aria-hidden="true" className="size-3.5 shrink-0" />
-                        <span>{activeError.message}</span>
-                      </p>
-                    ) : null}
+                  <div className="my-4 flex items-center gap-3 text-xs text-[#475569]" aria-hidden="true">
+                    <span className="h-px flex-1 bg-black/10" />
+                    <span>{t.divider}</span>
+                    <span className="h-px flex-1 bg-black/10" />
                   </div>
 
-                  <div className="flex flex-wrap items-center justify-between gap-2 pt-0.5">
-                    <label
-                      htmlFor={rememberId}
-                      className="inline-flex min-h-11 cursor-pointer items-center gap-2 text-xs text-[#334155] select-none"
+                  {/* Form-level error banner */}
+                  {formHasError && activeError ? (
+                    <div
+                      ref={formAlertRef}
+                      id={formErrorId}
+                      role="alert"
+                      tabIndex={-1}
+                      className="mb-4 flex items-start gap-2 rounded-lg border border-[#b91c1c]/25 bg-[#fef2f2] px-3 py-2.5 text-xs font-medium text-[#991b1b] focus-visible:ring-2 focus-visible:ring-[#b91c1c]"
                     >
-                      <input
-                        id={rememberId}
-                        name="remember"
-                        type="checkbox"
-                        checked={remember}
-                        disabled={isPending || isSuccess}
-                        onChange={(e) => setRemember(e.target.checked)}
-                        className={cn(
-                          "size-4 cursor-pointer rounded border border-black/25 accent-[#1646b6]",
-                          cardFocusRing,
-                        )}
-                      />
-                      <span>{t.rememberLabel}</span>
-                    </label>
+                      <AlertCircle aria-hidden="true" className="mt-0.5 size-4 shrink-0" />
+                      <span>{activeError.message}</span>
+                    </div>
+                  ) : null}
 
-                    {links.forgot ? (
-                      <a
-                        href={links.forgot.href}
-                        className={cn(
-                          "inline-flex min-h-11 items-center rounded px-1 text-xs font-medium text-[#143fa3] underline-offset-4 hover:underline",
-                          cardFocusRing,
-                        )}
+                  {/* Success confirmation banner */}
+                  {isSuccess ? (
+                    <div
+                      id={statusId}
+                      role="status"
+                      aria-live="polite"
+                      className="mb-4 flex items-center gap-2 rounded-lg border border-[#15803d]/25 bg-[#f0fdf4] px-3 py-2.5 text-xs font-medium text-[#166534]"
+                    >
+                      <Check aria-hidden="true" className="size-4 shrink-0" />
+                      <span>{t.successMessage}</span>
+                    </div>
+                  ) : null}
+
+                  <form noValidate onSubmit={handleFormSubmit} className="space-y-3.5">
+                    <div>
+                      <label htmlFor={emailId} className="mb-1.5 block text-xs font-medium text-[#334155]">
+                        {t.emailLabel}
+                      </label>
+                      <div className="relative">
+                        <Mail
+                          aria-hidden="true"
+                          className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-[#64748b]"
+                        />
+                        <input
+                          ref={emailRef}
+                          id={emailId}
+                          name="email"
+                          type="email"
+                          inputMode="email"
+                          autoComplete="email"
+                          value={email}
+                          disabled={isPending || isSuccess}
+                          placeholder={t.emailPlaceholder}
+                          aria-invalid={emailHasError || undefined}
+                          aria-describedby={emailHasError ? emailErrorId : formHasError ? formErrorId : undefined}
+                          onFocus={() => setFocusedField("email")}
+                          onBlur={() => setFocusedField((prev) => (prev === "email" ? "none" : prev))}
+                          onChange={(e) => {
+                            setEmail(e.target.value);
+                            if (localError?.field === "email") {
+                              setLocalError(null);
+                              if (state === undefined && currentState === "error") commitState("idle");
+                            }
+                          }}
+                          className={cn(
+                            "min-h-11 w-full rounded-lg border bg-white py-2 pr-3 pl-9 text-sm text-[#0f172a] placeholder:text-[#526074] transition-colors disabled:opacity-60",
+                            emailHasError ? "border-[#b91c1c]" : "border-black/14 hover:border-black/25",
+                            cardFocusRing,
+                          )}
+                        />
+                      </div>
+                      {emailHasError && activeError ? (
+                        <p id={emailErrorId} role="alert" className="mt-1.5 flex items-center gap-1.5 text-xs font-medium text-[#b91c1c]">
+                          <AlertCircle aria-hidden="true" className="size-3.5 shrink-0" />
+                          <span>{activeError.message}</span>
+                        </p>
+                      ) : null}
+                    </div>
+
+                    <div>
+                      <label htmlFor={passwordId} className="mb-1.5 block text-xs font-medium text-[#334155]">
+                        {t.passwordLabel}
+                      </label>
+                      <div className="relative">
+                        <Lock
+                          aria-hidden="true"
+                          className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-[#64748b]"
+                        />
+                        <input
+                          ref={passwordRef}
+                          id={passwordId}
+                          name="password"
+                          type={showPassword ? "text" : "password"}
+                          autoComplete="current-password"
+                          value={password}
+                          disabled={isPending || isSuccess}
+                          placeholder={t.passwordPlaceholder}
+                          aria-invalid={passwordHasError || undefined}
+                          aria-describedby={passwordHasError ? passwordErrorId : formHasError ? formErrorId : undefined}
+                          onFocus={() => setFocusedField("password")}
+                          onBlur={() => setFocusedField((prev) => (prev === "password" ? "none" : prev))}
+                          onChange={(e) => {
+                            setPassword(e.target.value);
+                            if (localError?.field === "password") {
+                              setLocalError(null);
+                              if (state === undefined && currentState === "error") commitState("idle");
+                            }
+                          }}
+                          className={cn(
+                            "min-h-11 w-full rounded-lg border bg-white py-2 pr-12 pl-9 text-sm text-[#0f172a] placeholder:text-[#526074] transition-colors disabled:opacity-60",
+                            passwordHasError ? "border-[#b91c1c]" : "border-black/14 hover:border-black/25",
+                            cardFocusRing,
+                          )}
+                        />
+                        <button
+                          type="button"
+                          aria-label={showPassword ? t.hidePassword : t.showPassword}
+                          aria-pressed={showPassword}
+                          disabled={isPending || isSuccess}
+                          onClick={() => setShowPassword((prev) => !prev)}
+                          className={cn(
+                            "absolute top-1/2 right-0.5 inline-flex size-11 -translate-y-1/2 cursor-pointer items-center justify-center rounded-md text-[#475569] hover:text-[#0f172a] disabled:cursor-default disabled:opacity-50",
+                            cardFocusRing,
+                          )}
+                        >
+                          {showPassword ? <EyeOff aria-hidden="true" className="size-4" /> : <Eye aria-hidden="true" className="size-4" />}
+                        </button>
+                      </div>
+                      {passwordHasError && activeError ? (
+                        <p id={passwordErrorId} role="alert" className="mt-1.5 flex items-center gap-1.5 text-xs font-medium text-[#b91c1c]">
+                          <AlertCircle aria-hidden="true" className="size-3.5 shrink-0" />
+                          <span>{activeError.message}</span>
+                        </p>
+                      ) : null}
+                    </div>
+
+                    <div className="flex flex-wrap items-center justify-between gap-2 pt-0.5">
+                      <label
+                        htmlFor={rememberId}
+                        className="inline-flex min-h-11 cursor-pointer items-center gap-2 text-xs text-[#334155] select-none"
                       >
-                        {links.forgot.label}
-                      </a>
-                    ) : null}
-                  </div>
+                        <input
+                          id={rememberId}
+                          name="remember"
+                          type="checkbox"
+                          checked={remember}
+                          disabled={isPending || isSuccess}
+                          onChange={(e) => setRemember(e.target.checked)}
+                          className={cn(
+                            "size-4 cursor-pointer rounded border border-black/25 accent-[#1646b6]",
+                            cardFocusRing,
+                          )}
+                        />
+                        <span>{t.rememberLabel}</span>
+                      </label>
 
-                  <button
-                    type="submit"
-                    disabled={isPending || isSuccess}
-                    aria-busy={isPending || undefined}
-                    className={cn(
-                      "inline-flex min-h-11 w-full cursor-pointer items-center justify-center rounded-lg px-4 text-sm font-medium shadow-xs transition-transform duration-150 active:scale-[0.99] disabled:cursor-default disabled:opacity-75 motion-reduce:transition-none",
-                      cardFocusRing,
-                    )}
-                    style={{ backgroundColor: mergedColors.accent, color: mergedColors.accentInk }}
-                  >
-                    {isPending ? t.pendingLabel : isSuccess ? t.successMessage : t.submitLabel}
-                  </button>
-                </form>
-              </div>
+                      {links.forgot ? (
+                        <a
+                          href={links.forgot.href}
+                          className={cn(
+                            "inline-flex min-h-11 items-center rounded px-1 text-xs font-medium text-[#143fa3] underline-offset-4 hover:underline",
+                            cardFocusRing,
+                          )}
+                        >
+                          {links.forgot.label}
+                        </a>
+                      ) : null}
+                    </div>
 
-              {footerLinks.length > 0 ? (
-                <p className="mt-5 text-center text-[11px] leading-relaxed text-[#475569]">
-                  By continuing, you agree to our{" "}
-                  {footerLinks.map((item, index) => (
-                    <span key={item.label}>
-                      {index > 0 ? (index === footerLinks.length - 1 ? " and " : ", ") : null}
-                      <a
-                        href={item.href}
-                        className={cn(
-                          "inline-flex min-h-10 items-center rounded px-0.5 font-medium text-[#0f172a] underline underline-offset-2",
-                          cardFocusRing,
-                        )}
-                      >
-                        {item.label}
-                      </a>
-                    </span>
-                  ))}
-                  .
-                </p>
-              ) : null}
-            </>
-          )}
+                    <button
+                      type="submit"
+                      disabled={isPending || isSuccess}
+                      aria-busy={isPending || undefined}
+                      className={cn(
+                        "inline-flex min-h-11 w-full cursor-pointer items-center justify-center rounded-lg px-4 text-sm font-medium shadow-xs transition-transform duration-150 active:scale-[0.99] disabled:cursor-default disabled:opacity-75 motion-reduce:transition-none",
+                        cardFocusRing,
+                      )}
+                      style={{ backgroundColor: mergedColors.accent, color: mergedColors.accentInk }}
+                    >
+                      {isPending ? t.pendingLabel : isSuccess ? t.successMessage : t.submitLabel}
+                    </button>
+                  </form>
+                </div>
+
+                {footerLinks.length > 0 ? (
+                  <p className="mt-5 text-center text-[11px] leading-relaxed text-[#475569]">
+                    By continuing, you agree to our{" "}
+                    {footerLinks.map((item, index) => (
+                      <span key={item.label}>
+                        {index > 0 ? (index === footerLinks.length - 1 ? " and " : ", ") : null}
+                        <a
+                          href={item.href}
+                          className={cn(
+                            "inline-flex min-h-10 items-center rounded px-0.5 font-medium text-[#0f172a] underline underline-offset-2",
+                            cardFocusRing,
+                          )}
+                        >
+                          {item.label}
+                        </a>
+                      </span>
+                    ))}
+                    .
+                  </p>
+                ) : null}
+              </>
+            )}
+          </div>
         </div>
-      </div>
 
-      {/* Sky panel with brand & display headline (visually first/left, second in DOM for form-first tab order) */}
-      <div className="order-1 relative flex h-[220px] shrink-0 flex-col justify-between p-5 @[52rem]:order-1 @[52rem]:h-auto @[52rem]:flex-1 @[52rem]:p-8">
-        <div ref={brandRef} className="flex items-center gap-2 self-start text-sm font-semibold text-white">
-          {brand ?? <DefaultMark className="size-5" />}
-        </div>
+        {/* Sky panel with brand & display headline (visually first/left, second in DOM for form-first tab order) */}
+        <div className="order-1 relative flex h-[220px] shrink-0 flex-col justify-between p-5 @[52rem]:order-1 @[52rem]:h-auto @[52rem]:flex-1 @[52rem]:p-8">
+          <div ref={brandRef} className="flex items-center gap-2 self-start text-sm font-semibold text-white">
+            {brand ?? <DefaultMark className="size-5" />}
+          </div>
 
-        <div
-          ref={headlineRef}
-          className="w-fit max-w-[26rem] rounded-xl bg-gradient-to-t from-[#0d2a7a]/70 via-[#0d2a7a]/35 to-transparent p-1 @[52rem]:bg-none @[52rem]:p-0">
-          <h1 className="text-[clamp(1.65rem,4.6cqw,3rem)] leading-[1.06] font-medium tracking-[-0.025em] text-white text-balance">
-            <span className="block">{title}</span>
-            {emphasis ? <em className="block font-serif font-normal italic text-white/95">{emphasis}</em> : null}
-          </h1>
-          {description ? (
-            <p className="mt-2.5 hidden max-w-[36ch] text-xs leading-relaxed text-[#e8f1ff] @[52rem]:block">
-              {description}
-            </p>
-          ) : null}
+          <div
+            ref={headlineRef}
+            className="w-fit max-w-[26rem] rounded-xl bg-gradient-to-t from-[#0d2a7a]/70 via-[#0d2a7a]/35 to-transparent p-1 @[52rem]:bg-none @[52rem]:p-0">
+            <h1 className="text-[clamp(1.65rem,4.6cqw,3rem)] leading-[1.06] font-medium tracking-[-0.025em] text-white text-balance">
+              <span className="block">{title}</span>
+              {emphasis ? <em className="block font-serif font-normal italic text-white/95">{emphasis}</em> : null}
+            </h1>
+            {description ? (
+              <p className="mt-2.5 hidden max-w-[36ch] text-xs leading-relaxed text-[#e8f1ff] @[52rem]:block">
+                {description}
+              </p>
+            ) : null}
+          </div>
         </div>
       </div>
     </section>
