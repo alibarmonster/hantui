@@ -3,6 +3,7 @@ import { SiteLink } from "@/components/site/site-link";
 import { notFound } from "next/navigation";
 import { CodeBlock, InstallTabs } from "@/components/site/code-block";
 import { ComponentPreview } from "@/components/site/component-preview";
+import { DemoCss } from "@/components/site/demo-css";
 import { Callout, PageHeader, Pager, PropsTable, SectionHeading, Step, Steps } from "@/components/site/docs-blocks";
 import { DocsPage } from "@/components/site/docs-layout";
 import { HtmlCanvasNotice } from "@/components/site/html-canvas-status";
@@ -93,6 +94,7 @@ export default async function ComponentPage({ params }: Params) {
 
       {entry.category === "html-canvas" ? <HtmlCanvasNotice className="mb-6" /> : null}
 
+      <DemoCss slug={slug} />
       <ComponentPreview
         slug={slug}
         variants={variants}

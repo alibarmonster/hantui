@@ -1,5 +1,5 @@
 /* Every class in the project. Templates, previews and the lab load it up front; site pages load it with their first demo. */
-@layer theme, base, components, site, utilities;
+@layer theme, base, components, site, demo, utilities;
 
 @import "tailwindcss";
 @import "./globals.css";

@@ -60,7 +60,7 @@ function WhenVisible({ children }: { children: React.ReactNode }) {
 /** A gallery card: every card the same size (it's an index), a 4:3 live preview, the name and category. */
 function ReadyCard({ entry, preview }: { entry: ComponentEntry; preview?: string }) {
   return (
-    <article className="group [contain-intrinsic-size:auto_22rem] flex [content-visibility:auto] min-w-0 flex-col overflow-hidden rounded-lg border border-border bg-surface transition-[translate,box-shadow] duration-200 ease-out [@media(hover:hover)_and_(pointer:fine)]:hover:-translate-y-0.5 [@media(hover:hover)_and_(pointer:fine)]:hover:shadow-md">
+    <article className="group [contain-intrinsic-size:auto_20.5rem] flex [content-visibility:auto] min-w-0 flex-col overflow-hidden rounded-lg border border-border bg-surface transition-[translate,box-shadow] duration-200 ease-out [@media(hover:hover)_and_(pointer:fine)]:hover:-translate-y-0.5 [@media(hover:hover)_and_(pointer:fine)]:hover:shadow-md">
       <PreviewStage className="aspect-[4/3] rounded-none border-0 border-b">
         {preview ? (
           <WhenVisible>

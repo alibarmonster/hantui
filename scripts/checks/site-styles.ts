@@ -23,6 +23,6 @@ export function run(): void {
       assert.ok(css.includes(`../${target}`), `${file} renders ${target}, so src/app/site.css needs: @source "../${target}.tsx";`);
     }
   }
-  const order = /^@layer theme, base, components, site, utilities;$/m;
-  for (const file of ["src/app/site.css", "src/app/full.css"]) assert.match(read(file), order, `${file} must declare the layers in the shared order`);
+  const order = /^@layer theme, base, components, site, demo, utilities;$/m;
+  for (const file of ["src/app/site.css", "src/app/full.css", "src/lib/docs/demo-css.ts"]) assert.match(read(file), order, `${file} must declare the layers in the shared order`);
 }

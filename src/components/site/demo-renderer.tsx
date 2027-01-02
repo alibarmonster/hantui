@@ -43,7 +43,7 @@ export function DemoFallback() {
 export function DemoRenderer({ slug, name }: { slug: string; name: string }) {
   return (
     <>
-      {/* site.css shows the dots and hides the server-rendered demo; full.css swaps them once the demo's classes are in. */}
+      {/* site.css shows the dots and hides the demo; DemoCss on the page, or full.css, swaps them once the demo's classes are in. */}
       <div className="demo-wait">
         <DemoFallback />
       </div>

@@ -1,6 +1,7 @@
 import { SiteLink } from "@/components/site/site-link";
 import { ArrowRight } from "lucide-react";
 import { InstallTabs } from "@/components/site/code-block";
+import { DemoCss } from "@/components/site/demo-css";
 import { Anatomy } from "@/components/site/landing/anatomy";
 import { CategoryIndex, type IndexCategory } from "@/components/site/landing/category-index";
 import { LandingHero } from "@/components/site/landing/hero";
@@ -81,6 +82,7 @@ export default async function HomePage() {
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }} />
 
+      <DemoCss slug="lens-tab-bar" />
       <LandingHero
         headline={HEADLINE}
         subhead={`${readyComponents.length} React components with motion, keyboard support and a reduced-motion fallback. Copy the source or install with the shadcn CLI.`}
