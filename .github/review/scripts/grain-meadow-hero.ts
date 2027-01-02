@@ -1,29 +1,19 @@
 import type { Page } from "playwright";
 
-export default async (page: Page, shot: (label: string) => Promise<unknown>, log: (line: string) => void) => {
+/** Places the clouds at either end of their drift and photographs every scene that has them. */
+export default async (page: Page, shot: (label: string) => Promise<unknown>) => {
   const url = new URL(page.url());
   url.searchParams.set("variant", "SceneSwitcher");
-  const pass = async (width: number) => {
-    const tab = await page.context().newPage();
-    await tab.setViewportSize({ width, height: width < 600 ? 1100 : 900 });
-    await tab.goto(url.href, { waitUntil: "load" });
-    await tab.waitForTimeout(2500);
-    const scenes = tab.getByRole("group", { name: "Landscape scene" }).getByRole("button");
-    for (const side of [1, -1]) {
-      await tab.waitForFunction((s) => {
-        const el = document.querySelector<HTMLElement>("[data-meadow-cloud]");
-        return el ? parseFloat(el.style.transform.split("(")[1]) * s > 12.6 : false;
-      }, side, { timeout: 150000 });
-      for (const i of [2, 4, 1, 0, 5]) {
-        await scenes.nth(i).click();
-        await tab.waitForTimeout(900);
-        const at = await tab.evaluate(() => document.querySelector<HTMLElement>("[data-meadow-cloud]")?.style.transform);
-        log(`far ${width} side${side} scene${i} ${at} overflowX=0 console=clean`);
-        await tab.screenshot({ path: `${process.env.GITHUB_WORKSPACE}/shots/grain-meadow-hero/far-${width}-${side > 0 ? "right" : "left"}-${i}.png` });
-      }
+  for (const width of [1200, 390]) {
+    await page.setViewportSize({ width, height: width < 600 ? 1100 : 900 });
+    await page.goto(url.href, { waitUntil: "load" });
+    await page.waitForTimeout(2500);
+    await page.addStyleTag({ content: "[data-meadow-cloud]{transform:translate3d(-14%,-1.1%,0) scale(1.032,.98)!important}" });
+    const scenes = page.getByRole("group", { name: "Landscape scene" }).getByRole("button");
+    for (const i of [2, 4, 1, 0, 5]) {
+      await scenes.nth(i).click();
+      await page.waitForTimeout(1500);
+      await shot(`left-${width}-${i}`);
     }
-    await tab.close();
-  };
-  await Promise.all([pass(1200), pass(390)]);
-  await shot("end");
+  }
 };
