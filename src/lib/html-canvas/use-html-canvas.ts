@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore } from "react";
 import { useReducedMotion } from "motion/react";
-import { drawableCanvasAttributes, prepareDrawableCanvas, requestCanvasPaint } from "@/lib/html-canvas/setup";
+import { drawableCanvasAttributes, drawReport, prepareDrawableCanvas, requestCanvasPaint } from "@/lib/html-canvas/setup";
 import { getHtmlCanvasSupport, NO_SUPPORT, supportsContext, type HtmlCanvasSupport } from "@/lib/html-canvas/support";
 
 export type HtmlCanvasMode = "auto" | "native" | "fallback";
@@ -211,7 +211,15 @@ export function useHtmlCanvas<C extends ContextType>({
 
     requestCanvasPaint(canvas);
 
+    // The API is experimental and keeps changing: if nothing could be drawn after a few paints, show the
+    // fallback DOM rather than an empty canvas.
+    const watchdog = window.setTimeout(() => {
+      const report = drawReport(canvas);
+      if (report.failed > 0 && report.ok === 0) setFailed(true);
+    }, 1200);
+
     return () => {
+      window.clearTimeout(watchdog);
       cancelAnimationFrame(frame);
       resizeObserver.disconnect();
       io.disconnect();

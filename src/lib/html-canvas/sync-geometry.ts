@@ -5,8 +5,8 @@ import { getHtmlCanvasSupport } from "@/lib/html-canvas/support";
 /**
  * Tells the browser where an element is drawn, so clicks, text selection, focus rings and screen
  * reader focus land on the drawn pixels. `canvasTransform` maps the element's own CSS px (origin at
- * its top-left) to the canvas's CSS px, and may include perspective; it is converted to the device
- * pixels the API expects.
+ * its top-left) to the canvas's CSS px, and may include perspective. 155+ takes it as is; the 150–154
+ * call works in device pixels, so it is converted there.
  *
  * Canvas children are laid out at the canvas's top-left corner (they do not stack), so the transform
  * is the element's whole position.
@@ -17,17 +17,24 @@ import { getHtmlCanvasSupport } from "@/lib/html-canvas/support";
 export function syncElementGeometry(canvas: HTMLCanvasElement, element: HTMLElement, canvasTransform: DOMMatrix) {
   const c = canvas as any;
   const support = getHtmlCanvasSupport();
+  // 155+ works in CSS px. A CSS transform here would be baked into the element's snapshot, so the
+  // manual mapping below is never a fallback for it.
+  if (support.version === "155+" && typeof c.updateElementGeometry === "function") {
+    if (element.style.transform) element.style.transform = "";
+    try {
+      c.updateElementGeometry(element, { canvasTransform });
+    } catch {
+      // No snapshot yet: the next paint event syncs again.
+    }
+    return;
+  }
   const cssWidth = canvas.clientWidth || canvas.width;
   const cssHeight = canvas.clientHeight || canvas.height;
-  // The API works in device pixels on both sides (the element's rendered image and the canvas's backing
+  // 150–154 work in device pixels on both sides (the element's rendered image and the canvas's backing
   // store), so the CSS-px matrix is conjugated by the pixel ratio: S · M · S⁻¹.
   const toBackingStore = new DOMMatrix().scale(canvas.width / cssWidth, canvas.height / cssHeight, 1);
   const pixels = toBackingStore.multiply(canvasTransform).multiply(toBackingStore.inverse());
   try {
-    if (support.version === "155+" && typeof c.updateElementGeometry === "function") {
-      c.updateElementGeometry(element, { canvasTransform: pixels });
-      return;
-    }
     if (typeof c.getElementTransform === "function") {
       element.style.transform = c.getElementTransform(element, pixels).toString();
       return;

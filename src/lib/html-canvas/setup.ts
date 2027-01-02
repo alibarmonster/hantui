@@ -12,11 +12,38 @@ export function drawableCanvasAttributes(support: HtmlCanvasSupport): Record<str
   return { layoutsubtree: "" };
 }
 
+/**
+ * Marks an element the canvas draws on its own. On 155+ the snapshot calls throw without `drawable`,
+ * so every adapter marks what it draws. Returns true when the attribute was just added: the element
+ * has no snapshot until the next `paint` event.
+ */
+export function markDrawable(element: Element, support: HtmlCanvasSupport) {
+  if (support.version !== "155+" || element.hasAttribute("drawable")) return false;
+  element.setAttribute("drawable", "");
+  return true;
+}
+
+const drawn = new WeakMap<HTMLCanvasElement, { ok: number; failed: number }>();
+
+/** Records whether an element made it onto the canvas, so `useHtmlCanvas` can fall back instead of showing a blank one. */
+export function reportDraw(canvas: HTMLCanvasElement, ok: boolean) {
+  const entry = drawn.get(canvas) ?? { ok: 0, failed: 0 };
+  entry[ok ? "ok" : "failed"] += 1;
+  drawn.set(canvas, entry);
+  return ok;
+}
+
+/** What `reportDraw` has seen for a canvas so far. */
+export function drawReport(canvas: HTMLCanvasElement) {
+  return drawn.get(canvas) ?? { ok: 0, failed: 0 };
+}
+
 /** Makes a canvas drawable after the fact (idempotent). */
 export function prepareDrawableCanvas(canvas: HTMLCanvasElement) {
   const c = canvas as any;
   if ("content" in HTMLCanvasElement.prototype) {
     if (canvas.getAttribute("content") !== "drawable") canvas.setAttribute("content", "drawable");
+    for (const child of canvas.children) if (!child.hasAttribute("drawable")) child.setAttribute("drawable", "");
   } else if (!canvas.hasAttribute("layoutsubtree")) {
     canvas.setAttribute("layoutsubtree", "");
     if ("layoutSubtree" in c) c.layoutSubtree = true;
