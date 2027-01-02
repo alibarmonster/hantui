@@ -93,6 +93,9 @@ function FollowRouter() {
 /** Height of the header and the search field stuck under it. */
 const STICKY = 144;
 
+/** Tiles added at a time. */
+const PAGE = 24;
+
 const installCommand = (slug: string) => `npx shadcn@latest add ${installTarget(slug)}`;
 const versionNumber = (v: string) => v.split(".").reduce((n, part) => n * 1000 + Number(part), 0);
 
@@ -206,6 +209,20 @@ export function Gallery({ previews, techniques }: { previews: Record<string, str
     else if (!searching) inCategory.sort((a, b) => rank(a) - rank(b));
     return { list: inCategory, counts: byCategory, pool: matched.length };
   }, [query, filters, techniques]);
+
+  // Tiles are added as you reach them, so typing never waits on hundreds of them at once.
+  const [page, setPage] = useState({ list, shown: PAGE });
+  if (page.list !== list) setPage({ list, shown: PAGE });
+  const shown = filters.view === "list" ? list : list.slice(0, page.list === list ? page.shown : PAGE);
+  const more = useRef<HTMLDivElement>(null);
+  const hasMore = shown.length < list.length;
+  useEffect(() => {
+    const el = more.current;
+    if (!el || !hasMore) return;
+    const observer = new IntersectionObserver(([entry]) => entry.isIntersecting && setPage((p) => ({ ...p, shown: p.shown + PAGE })), { rootMargin: "1200px 0px" });
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, [hasMore, shown.length]);
 
   const closest = useMemo(() => (list.length === 0 ? closestComponents(query, 3) : []), [list.length, query]);
   const filtered = filters.category !== null || filters.isNew || filters.tech.length > 0;
@@ -329,7 +346,7 @@ export function Gallery({ previews, techniques }: { previews: Record<string, str
         <div className="min-w-0">
           <div className="mb-6 flex flex-wrap items-center gap-x-6 gap-y-3">
             <h2 role="status" className="mr-auto text-[20px] leading-tight font-semibold tracking-[-0.01em] text-foreground">
-              {`${list.length} `}
+              {list.length ? `${list.length} ` : "No "}
               {query.trim() ? (list.length === 1 ? "match" : "matches") : list.length === 1 ? "component" : "components"}
               {query.trim() ? <> for &ldquo;{query.trim()}&rdquo;</> : null}
               {categoryName ? ` in ${categoryName}` : null}
@@ -427,11 +444,14 @@ export function Gallery({ previews, techniques }: { previews: Record<string, str
               ))}
             </ul>
           ) : (
-            <ul className="grid grid-cols-1 gap-x-5 gap-y-8 sm:grid-cols-2 xl:grid-cols-3">
-              {list.map((entry) => (
-                <Tile key={entry.slug} entry={entry} variant={previews[entry.slug]} query={query} />
-              ))}
-            </ul>
+            <>
+              <ul className="grid grid-cols-1 gap-x-5 gap-y-8 sm:grid-cols-2 xl:grid-cols-3">
+                {shown.map((entry) => (
+                  <Tile key={entry.slug} entry={entry} variant={previews[entry.slug]} query={query} />
+                ))}
+              </ul>
+              {hasMore ? <div ref={more} aria-hidden="true" className="h-px" /> : null}
+            </>
           )}
         </div>
       </div>

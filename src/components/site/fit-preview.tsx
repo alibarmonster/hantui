@@ -40,6 +40,7 @@ const FIT: Record<CategoryId, { width: number; cover?: boolean; plate: number }>
 /** Components whose demo is a different size from the rest of their category. */
 const OVERRIDES: Record<string, { width?: number; cover?: boolean; plate?: number }> = {
   dock: { width: 420 },
+  "icon-headline": { width: 1040, cover: false },
   "foil-ticket-reel": { width: 560 },
 };
 

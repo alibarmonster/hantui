@@ -177,9 +177,10 @@ export function closestComponents(query: string, limit = 3): ComponentEntry[] {
 
 /** Splits a label into matched and unmatched runs, for highlighting. */
 export function splitMatches(text: string, query: string): { text: string; match: boolean }[] {
-  const tokens = queryTokens(query).map(stem).filter((t) => t.length > 1 || query.trim().length === 1);
-  if (!tokens.length) return [{ text, match: false }];
   const lower = text.toLowerCase();
+  const tokens = queryTokens(query)
+    .map((t) => (lower.includes(t) ? t : stem(t)))
+    .filter((t) => t.length > 1 || query.trim().length === 1);
   const hit = new Array<boolean>(text.length).fill(false);
   for (const token of tokens) {
     for (let at = lower.indexOf(token); at !== -1; at = lower.indexOf(token, at + token.length)) hit.fill(true, at, at + token.length);
