@@ -255,6 +255,7 @@ const rows: Record<CategoryId, Row[]> = {
     ["signal-spectrogram", "Signal Spectrogram", "A live spectrogram in square dots that finds each fault, boxes it and lets you mark your own.", "ready", V050],
     ["dither-year-landscape", "Dither Year Landscape", "A year of values drawn as a pixel landscape that you can probe month by month.", "ready", V050],
     ["swatch-drawer-board", "Swatch Drawer Board", "A color system whose cards pull open into tints while a little solid with two eyes hops over to live there.", "ready", V060],
+    ["outlier-strand-chart", "Outlier Strand Chart", "Every member as a beaded thread from one root, with the one drifting away bent against the rest.", "ready", V060],
   ],
   cards: [
     ["tilt-card", "Tilt Card", "3D perspective tilt with cursor-tracked glare.", "ready"],

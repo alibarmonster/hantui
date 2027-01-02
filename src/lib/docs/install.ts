@@ -181,6 +181,10 @@ const LIB_FILES: Record<string, string> = {
   "@/lib/facets/shapes": "src/lib/facets/shapes.ts",
   "@/lib/night-lamps/scene": "src/lib/night-lamps/scene.ts",
   "@/lib/night-lamps/objects": "src/lib/night-lamps/objects.ts",
+  "@/lib/outlier-strands/data": "src/lib/outlier-strands/data.ts",
+  "@/lib/outlier-strands/geometry": "src/lib/outlier-strands/geometry.ts",
+  "@/lib/outlier-strands/draw": "src/lib/outlier-strands/draw.ts",
+  "@/lib/outlier-strands/labels": "src/lib/outlier-strands/labels.ts",
 };
 
 const UTILS_PACKAGES = ["clsx", "tailwind-merge"];

@@ -325,4 +325,5 @@ export const demoLoaders: Record<string, () => Promise<Record<string, unknown>>>
   "coin-connect-sheet": () => import("@/components/ui/coin-connect-sheet/demo"),
   "facet-morph": () => import("@/components/ui/facet-morph/demo"),
   "night-lamp-row": () => import("@/components/ui/night-lamp-row/demo"),
+  "outlier-strand-chart": () => import("@/components/ui/outlier-strand-chart/demo"),
 };
