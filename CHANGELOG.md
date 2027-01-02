@@ -4,10 +4,11 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ## [Unreleased]
 
-Work toward 0.6.0: 37 new components, all in existing categories. No breaking changes.
+Work toward 0.6.0: 38 new components, all in existing categories. No breaking changes.
 
 ### Added
 
+- **Shaders & Backgrounds**: Fold Layer Map (#322), layers with bright torn rims and soft shadows that move outward as a bloom, slope or cliff, with labeled places that ride along them and center the view when chosen. It can cut the picture into shifted upright strips that line up on scroll, drag or a slider, and draws an SVG version without WebGL.
 - **3D Galleries & Carousels**: Pinched Cover Rail (#307), a looping rail of 16:9 covers behind a lens that stretches, blurs and splits the color of whatever nears either edge, more the faster it moves. It drags with momentum, snaps, moves by itself with a pause button, opens the middle cover large and falls back to flat cards without WebGL.
 - **Marketing Sections & Logo Clouds**: Scanline Harbor Hero (#313), a harbor in one ink where a crane carries the highlighted box between river, quay, stack and road. A box search slides the view to its stack, and the tiled water border ripples under the pointer.
 - **Marketing Sections & Logo Clouds**: Mosaic Bloom Hero (#312), a hero where a six-petaled or bell-shaped flower grows from five kinds of marks as answers come in. Pointing at a petal or theme lifts it and moves a line to a card with that theme's share and quote. BloomLetter turns letters of the headline into small flowers.

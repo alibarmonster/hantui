@@ -412,6 +412,7 @@ const rows: Record<CategoryId, Row[]> = {
     ["arrow-flock-field", "Arrow Flock Field", "Thousands of notched arrowheads streaming as one twisting ribbon that parts for the pointer and gathers toward cards.", "ready", V050],
     ["pixel-flow-gradient", "Pixel Flow Gradient", "A gradient that moves in steps of pixels, with drops of the wrong color that open, stretch and dissolve.", "ready", V060],
     ["cross-stitch-field", "Cross Stitch Field", "Embroidered landscapes, meters, bar charts and words, sewn in stitch by stitch.", "ready", V060],
+    ["fold-layer-map", "Fold Layer Map", "Torn paper layers that breathe around a flower, with your places pinned to their edges.", "ready", V060],
   ],
   orbits: [
     ["orbiting-circles", "Orbiting Circles", "Icons orbit a center element on concentric rings.", "ready", V020],
