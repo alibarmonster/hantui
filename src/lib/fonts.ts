@@ -3,7 +3,7 @@ import { Fira_Code, Playfair_Display, Source_Sans_3 } from "next/font/google";
 
 /*
  * Fonts come from next/font: Google faces are downloaded at build time and self-hosted, so pages
- * make no runtime request to Google. Only the body face is preloaded.
+ * make no runtime request to Google. The body and headline faces are preloaded.
  */
 
 /** Source Sans 3 for UI and body text (400 and 600). Preloaded: it renders almost every word. */
@@ -14,14 +14,14 @@ export const sourceSans = Source_Sans_3({
 });
 
 /**
- * Playfair Display for display type (headlines and the wordmark, 700). Not preloaded. Also stands in
+ * Playfair Display for display type (headlines and the wordmark, 700). Preloaded: it sets every page's
+ * headline, which breaks into other lines in the fallback face and would push the page down. Also stands in
  * for Geist Serif: components asking for `var(--font-geist-serif)` get it (see globals.css).
  */
 export const playfair = Playfair_Display({
   subsets: ["latin"],
   variable: "--font-playfair",
   display: "swap",
-  preload: false,
 });
 
 /** Fira Code for code, props tables and figures (`font-mono`). Ligatures are off in code (globals.css). */
