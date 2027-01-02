@@ -7,7 +7,7 @@ export default async (page: Page, shot: (label: string) => Promise<unknown>, log
   }
   const buttons = page.locator("main button");
   log(`buttons: ${(await buttons.evaluateAll((all) => all.map((el) => el.getAttribute("aria-label") ?? el.textContent))).slice(0, 8).join(" | ")}`);
-  await buttons.nth(2).hover();
+  await page.locator("main [data-plate-ui] button").nth(1).hover();
   await page.waitForTimeout(700);
   await shot("swatch-hover");
 };
