@@ -277,6 +277,29 @@ export function createHarborEngine(elements: HarborElements, read: () => HarborS
 
   /* ------------------------------------------------------------------------------ drawing */
 
+  /**
+   * The lines are drawn from the middle to both sides, bottom to top: erases what isn't there yet.
+   * One erase at the end is far cheaper than drawing everything through a clip of hundreds of strips.
+   */
+  const hideUndrawn = (width: number, height: number) => {
+    if (!ctx) return;
+    const rows = Math.ceil(height / ROW);
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    ctx.globalCompositeOperation = "destination-out";
+    ctx.fillStyle = "#000";
+    for (let k = 0; k < rows; k++) {
+      const start = ((rows - 1 - k) / rows) * REVEAL * 1.15;
+      const p = Math.max(0, Math.min(1, (clock - start) / (REVEAL * 0.4)));
+      const reach = Math.round((1 - (1 - p) ** 3) * (width / 2 + 2) * dpr);
+      const middle = Math.round((width / 2) * dpr);
+      if (reach >= middle) continue;
+      const y = k * ROW * dpr;
+      ctx.fillRect(0, y, middle - reach, ROW * dpr);
+      ctx.fillRect(middle + reach, y, canvas.width - middle - reach, ROW * dpr);
+    }
+    ctx.globalCompositeOperation = "source-over";
+  };
+
   const paintScene = () => {
     if (!ctx || !layout) return;
     if (dirty) paintBackdrop();
@@ -285,18 +308,6 @@ export function createHarborEngine(elements: HarborElements, read: () => HarborS
     ctx.save();
     ctx.setTransform(1, 0, 0, 1, 0, 0);
     ctx.clearRect(0, 0, canvas.width, canvas.height);
-    if (!isStill && clock < REVEAL) {
-      // The lines are drawn from the middle to both sides, bottom to top.
-      ctx.beginPath();
-      const rows = Math.ceil(height / ROW);
-      for (let k = 0; k < rows; k++) {
-        const start = ((rows - 1 - k) / rows) * REVEAL * 1.15;
-        const p = Math.max(0, Math.min(1, (clock - start) / (REVEAL * 0.4)));
-        const reach = (1 - (1 - p) ** 3) * (width / 2 + 2);
-        if (reach > 0) ctx.rect((width / 2 - reach) * dpr, k * ROW * dpr, reach * 2 * dpr, ROW * dpr);
-      }
-      ctx.clip();
-    }
     const shift = Math.round(pan);
     ctx.setTransform(dpr, 0, 0, dpr, -shift * dpr, 0);
     drawWater(ctx, layout, colors, time);
@@ -327,6 +338,7 @@ export function createHarborEngine(elements: HarborElements, read: () => HarborS
     // Only one box wears the highlight: the searched one, else the tracked one.
     drawBox(ctx, Math.round(now.x), Math.round(now.y), boxWidth, boxHeight, "solid", found ? colors.ink : colors.highlight, colors.paper);
     if (found) drawBox(ctx, found.box.x, found.box.y, boxWidth, boxHeight, "solid", colors.highlight, colors.paper);
+    if (!isStill && clock < REVEAL) hideUndrawn(width, height);
     ctx.restore();
 
     placeLabel(found ? found.box : now, shift);
