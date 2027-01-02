@@ -1,4 +1,5 @@
 import { SiteLink } from "@/components/site/site-link";
+import { Playfair_Display } from "next/font/google";
 import { ArrowRight } from "lucide-react";
 import { InstallTabs } from "@/components/site/code-block";
 import { DemoCss } from "@/components/site/demo-css";
@@ -12,6 +13,12 @@ import { releaseAnchor, releases } from "@/content/changelog";
 import { categories, getCategory, getComponent, readyComponents } from "@/content/components";
 import { componentFiles, extractDemoVariants, readProjectFile } from "@/lib/docs/source";
 import { highlight } from "@/lib/docs/highlight";
+
+/**
+ * The same file as `playfair` in lib/fonts, asked for again so this page alone preloads it: the landing headline
+ * runs over more lines in the fallback face, and the page used to jump when the real one arrived.
+ */
+const headlineFont = Playfair_Display({ subsets: ["latin"], variable: "--font-playfair", display: "swap" });
 
 // Structured data: the site, and the library as source code.
 const jsonLd = {
@@ -83,12 +90,14 @@ export default async function HomePage() {
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }} />
 
       <DemoCss slug="lens-tab-bar" />
-      <LandingHero
-        headline={HEADLINE}
-        subhead={`${readyComponents.length} React components with motion, keyboard support and a reduced-motion fallback. Copy the source or install with the shadcn CLI.`}
-        installCommand={`npx shadcn@latest add ${installTarget("lens-tab-bar")}`}
-        release={release}
-      />
+      <div className={headlineFont.variable}>
+        <LandingHero
+          headline={HEADLINE}
+          subhead={`${readyComponents.length} React components with motion, keyboard support and a reduced-motion fallback. Copy the source or install with the shadcn CLI.`}
+          installCommand={`npx shadcn@latest add ${installTarget("lens-tab-bar")}`}
+          release={release}
+        />
+      </div>
 
       <LandingReel items={reel} nextId="categories" />
 
