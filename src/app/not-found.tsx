@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
-import { NotFoundContent } from "@/components/site/not-found-content";
+import { NotFoundLoader } from "@/components/site/not-found-loader";
 
 export const metadata: Metadata = { title: "Page not found" };
 
 export default function NotFound() {
-  return <NotFoundContent />;
+  return <NotFoundLoader />;
 }

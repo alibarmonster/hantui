@@ -51,6 +51,10 @@ Work toward 0.6.0: 40 new components (#292–331), all in existing categories. N
 - **Shared helpers**: `melt.ts` turns cells, pills and panels into one outline with round inner corners; `dot-grid` draws and animates grids of round, square, ring, cross and hole marks; `render-modes.ts` prints a grayscale picture as dots, grain, solids, blocks, edges or lines; `iso-solid.ts` adds filled isometric solids next to `iso-line.ts`; `flight.ts` is a bird with a 24-step wing beat; `meadow` holds six painted landscapes in layers; `terminal-window.tsx` is the window the loaders run in.
 - **Checks**: `bun run lab:verify` also runs the assertion scripts in `scripts/checks` for these helpers.
 
+### Changed
+
+- **Docs site speed**: pages wait for a small stylesheet with only the site's own classes, and the demos' classes load with the first demo. Long code boxes carry their first lines and load the rest when opened or copied. Links prefetch on hover, touch or focus instead of all at once, the sidebar no longer ships every description, and the 404 page's code no longer rides along on every page. Component code and APIs are unchanged.
+
 ## [0.5.0] - 2026-12-27
 
 48 new components (#244–291), all in existing categories, and three new website templates. No breaking changes.

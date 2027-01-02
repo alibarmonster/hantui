@@ -1,5 +1,6 @@
 import Image from "next/image";
-import Link from "next/link";
+import { SiteLink } from "@/components/site/site-link";
+import { navSections } from "@/content/nav-sections";
 import { SidebarNav } from "./sidebar-nav";
 import { TableOfContents, TocSelect, type TocItem } from "./toc";
 
@@ -10,7 +11,7 @@ export function DocsLayout({ children }: { children: React.ReactNode }) {
       <div className="hidden md:block">
         <div className="sticky top-14 py-5">
           <div className="h-[calc(100dvh-6rem)] overflow-y-auto overscroll-contain rounded-2xl border border-border bg-background p-3 [scrollbar-width:thin]">
-            <SidebarNav />
+            <SidebarNav sections={navSections} />
           </div>
         </div>
       </div>
@@ -42,15 +43,15 @@ export function DocsPage({ toc, children }: { toc: TocItem[]; children: React.Re
 /** A small promo for the templates, in the right rail. */
 function TemplatesCard() {
   return (
-    <Link href="/templates" className="focus-ring group block overflow-hidden rounded-2xl border border-border bg-background">
+    <SiteLink href="/templates" className="focus-ring group block overflow-hidden rounded-2xl border border-border bg-background">
       <div className="overflow-hidden border-b border-border bg-surface">
-        <Image src="/templates/pennant.png" alt="" width={1440} height={900} className="w-full transition-transform duration-500 ease-out group-hover:scale-[1.03] motion-reduce:transition-none" />
+        <Image src="/templates/pennant.png" alt="" width={1440} height={900} sizes="17rem" className="w-full transition-transform duration-500 ease-out group-hover:scale-[1.03] motion-reduce:transition-none" />
       </div>
       <div className="p-4">
         <p className="text-sm font-semibold text-foreground">Build the whole page</p>
         <p className="mt-1 text-[13px] leading-5 text-muted-foreground">See every component working together in a complete website template.</p>
         <span className="mt-3 inline-flex h-8 items-center rounded-full bg-foreground px-3 text-[12px] font-medium text-background">Browse templates</span>
       </div>
-    </Link>
+    </SiteLink>
   );
 }

@@ -1,4 +1,4 @@
-import Link from "next/link";
+import { SiteLink } from "@/components/site/site-link";
 import { siteConfig } from "@/config/site";
 import { GitHubIcon } from "./icons";
 import { Logo } from "./logo";
@@ -16,16 +16,16 @@ export function SiteFooter() {
     <footer className="border-t border-border">
       <div className="mx-auto flex max-w-[1440px] flex-col gap-6 px-4 py-10 sm:px-6 md:flex-row md:items-center md:justify-between">
         <div className="flex flex-col gap-1.5 md:flex-row md:items-center md:gap-4">
-          <Link href="/" className="focus-ring touch-target inline-flex h-10 w-fit items-center rounded-md" aria-label={`${siteConfig.name} home`}>
+          <SiteLink href="/" className="focus-ring touch-target inline-flex h-10 w-fit items-center rounded-md" aria-label={`${siteConfig.name} home`}>
             <Logo />
-          </Link>
+          </SiteLink>
           <p className="text-[14px] text-text-secondary">Built by alibar. MIT licensed.</p>
         </div>
         <nav aria-label="Footer" className="flex flex-wrap items-center gap-x-1 gap-y-1">
           {links.map((link) => (
-            <Link key={link.href} href={link.href} className="focus-ring touch-target inline-flex h-10 items-center rounded-md px-2.5 text-[14px] text-text-secondary transition-colors duration-150 hover:text-foreground">
+            <SiteLink key={link.href} href={link.href} className="focus-ring touch-target inline-flex h-10 items-center rounded-md px-2.5 text-[14px] text-text-secondary transition-colors duration-150 hover:text-foreground">
               {link.label}
-            </Link>
+            </SiteLink>
           ))}
           <a
             href={siteConfig.github}
@@ -36,9 +36,9 @@ export function SiteFooter() {
             <GitHubIcon className="size-4" />
             GitHub
           </a>
-          <Link href="/changelog" className="focus-ring touch-target ml-1 inline-flex h-10 items-center rounded-sm px-1 font-mono text-[12px] text-muted-foreground tabular-nums hover:text-foreground">
+          <SiteLink href="/changelog" className="focus-ring touch-target ml-1 inline-flex h-10 items-center rounded-sm px-1 font-mono text-[12px] text-muted-foreground tabular-nums hover:text-foreground">
             v{siteConfig.version}
-          </Link>
+          </SiteLink>
         </nav>
       </div>
     </footer>

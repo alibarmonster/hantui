@@ -1,11 +1,12 @@
 "use client";
 
 import { useState } from "react";
-import Link from "next/link";
+import { SiteLink } from "@/components/site/site-link";
 import { LayoutGrid, Search } from "lucide-react";
 import { usePathname } from "next/navigation";
-import { categories, components } from "@/content/components";
+import type { ComponentEntry } from "@/content/components";
 import { docsPages } from "@/content/docs-nav";
+import type { NavSection } from "@/content/nav-sections";
 import { cn } from "@/lib/utils";
 
 function NavLink({
@@ -23,7 +24,7 @@ function NavLink({
 }) {
   // Used many times a day, so nothing slides: the current page gets the selected fill and a terracotta bar.
   return (
-    <Link
+    <SiteLink
       href={href}
       onClick={onNavigate}
       aria-current={active ? "page" : undefined}
@@ -35,7 +36,7 @@ function NavLink({
       {active ? <span aria-hidden="true" className="absolute inset-y-1 left-0 w-[3px] rounded-full bg-primary" /> : null}
       <span className="relative truncate">{children}</span>
       {badge}
-    </Link>
+    </SiteLink>
   );
 }
 
@@ -48,32 +49,45 @@ export function NewBadge({ className }: { className?: string }) {
   );
 }
 
-export function SidebarNav({ onNavigate }: { onNavigate?: () => void }) {
+export function SidebarNav({ sections, onNavigate }: { sections: NavSection[]; onNavigate?: () => void }) {
   const pathname = usePathname();
   const [query, setQuery] = useState("");
-  const ready = components.filter((c) => c.status === "ready");
+  // The filter also searches descriptions. They load when it is first used; until then names match.
+  const [catalog, setCatalog] = useState<ComponentEntry[] | null>(null);
+  const loadCatalog = () => {
+    if (!catalog) import("@/content/components").then((m) => setCatalog(m.readyComponents), () => {});
+  };
+  const readyCount = sections.reduce((sum, section) => sum + section.items.length, 0);
   const needle = query.trim().toLowerCase();
-  const matches = needle ? ready.filter((c) => `${c.name} ${c.description}`.toLowerCase().includes(needle)) : [];
+  const matches = !needle
+    ? []
+    : catalog
+      ? catalog.filter((c) => `${c.name} ${c.description}`.toLowerCase().includes(needle))
+      : sections.flatMap((section) => section.items.filter(([, name]) => name.toLowerCase().includes(needle)).map(([slug, name, isNew]) => ({ slug, name, isNew })));
 
   return (
     <nav aria-label="Documentation" className="space-y-7 pb-10 text-sm">
       <div className="space-y-2">
-        <Link
+        <SiteLink
           href="/components"
           onClick={onNavigate}
           className="focus-ring flex h-9 items-center gap-2 rounded-lg bg-surface-2 px-2.5 text-[13px] pointer-coarse:h-11 font-medium text-foreground transition-colors hover:bg-[color-mix(in_oklab,var(--surface-2)_80%,var(--foreground)_6%)]"
         >
           <LayoutGrid className="size-3.5 text-muted-foreground" aria-hidden="true" />
           Browse all components
-        </Link>
+        </SiteLink>
         <label className="relative block">
           <span className="sr-only">Filter components</span>
           <Search aria-hidden="true" className="pointer-events-none absolute top-1/2 left-2.5 size-3.5 -translate-y-1/2 text-muted-foreground" />
           <input
             type="search"
             value={query}
-            onChange={(e) => setQuery(e.target.value)}
-            placeholder={`Filter ${ready.length} components…`}
+            onFocus={loadCatalog}
+            onChange={(e) => {
+              setQuery(e.target.value);
+              loadCatalog();
+            }}
+            placeholder={`Filter ${readyCount} components…`}
             className="h-9 w-full rounded-lg border border-border bg-background pr-2.5 pl-8 text-[13px] pointer-coarse:h-11 pointer-coarse:text-[16px] text-foreground outline-none placeholder:text-muted-foreground focus-visible:ring-2 focus-visible:ring-ring"
           />
         </label>
@@ -113,36 +127,29 @@ export function SidebarNav({ onNavigate }: { onNavigate?: () => void }) {
         </ul>
       </div>
 
-      {categories.map((category, index) => {
-        const items = components.filter((c) => c.category === category.id);
-        const ready = items.filter((c) => c.status === "ready");
-        const planned = items.length - ready.length;
-        const startsGroup = category.group !== undefined && category.group !== categories[index - 1]?.group;
+      {sections.map((section) => {
+        const ready = section.items.length;
+        const planned = section.total - ready;
         return (
-          <div key={category.id}>
-            {startsGroup ? (
+          <div key={section.id}>
+            {section.group ? (
               <p className="mb-3 px-2.5 text-[11px] font-semibold tracking-[0.08em] text-muted-foreground uppercase">
-                {category.group}
+                {section.group}
               </p>
             ) : null}
             <p className="mb-1.5 flex items-center justify-between px-2.5 text-xs font-medium text-foreground">
-              {category.group ? (category.navName ?? category.name) : category.name}
+              {section.name}
               <span className="font-mono text-[11px] font-normal text-muted-foreground tabular-nums">
-                {ready.length}/{items.length}
+                {ready}/{section.total}
               </span>
             </p>
             <ul className="space-y-px">
-              {ready.map((item) => {
-                const href = `/components/${item.slug}`;
+              {section.items.map(([slug, name, isNew]) => {
+                const href = `/components/${slug}`;
                 return (
-                  <li key={item.slug}>
-                    <NavLink
-                      href={href}
-                      active={pathname === href}
-                      onNavigate={onNavigate}
-                      badge={item.isNew ? <NewBadge className="ml-auto" /> : null}
-                    >
-                      {item.name}
+                  <li key={slug}>
+                    <NavLink href={href} active={pathname === href} onNavigate={onNavigate} badge={isNew ? <NewBadge className="ml-auto" /> : null}>
+                      {name}
                     </NavLink>
                   </li>
                 );
@@ -150,7 +157,7 @@ export function SidebarNav({ onNavigate }: { onNavigate?: () => void }) {
             </ul>
             {planned > 0 ? (
               <p className="px-2.5 py-1.5 text-[13px] text-muted-foreground">
-                {ready.length ? `${planned} more coming soon` : `${planned} coming soon`}
+                {ready ? `${planned} more coming soon` : `${planned} coming soon`}
               </p>
             ) : null}
           </div>
