@@ -56,7 +56,7 @@ export function SceneSwitcher() {
   const [time, setTime] = useState<MeadowTime>("morning");
 
   return (
-    <div className="space-y-4">
+    <div className="w-full space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-border bg-background p-3">
         <div role="group" aria-label="Landscape scene" className="flex flex-wrap gap-1.5">
           {MEADOW_SCENE_IDS.map((id) => (
