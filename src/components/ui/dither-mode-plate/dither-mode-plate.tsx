@@ -859,13 +859,13 @@ export function DitherModePlate({
         data-plate-ui=""
         className={cn(
           "absolute z-10 overflow-hidden shadow-[0_14px_34px_rgba(0,0,0,0.34)] ring-1 ring-black/15",
-          "inset-x-0 bottom-0 @sm:inset-x-6 @sm:bottom-8 @sm:rounded-[2px]",
+          "inset-x-0 bottom-0 @sm:inset-x-5 @sm:bottom-8 @sm:rounded-[2px]",
         )}
       >
         <div
           className={cn(
             "grid",
-            swatches.length === 2 ? "grid-cols-2" : "grid-cols-2 @sm:grid-cols-3",
+            swatches.length === 2 ? "grid-cols-2" : "grid-cols-2 @[18rem]:grid-cols-3",
           )}
         >
           {swatches.map((swatch, index) => {
@@ -888,8 +888,8 @@ export function DitherModePlate({
                 onClick={() => void handleCopy(swatch)}
                 style={{ backgroundColor: swatch.hex, color: fg }}
                 className={cn(
-                  "group relative flex min-h-24 flex-col justify-between p-2.5 text-left transition-opacity focus-visible:z-10 focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring @sm:min-h-36 @sm:p-3",
-                  spanThirdOnMobile && "col-span-2 @sm:col-span-1",
+                  "group relative flex min-h-24 flex-col justify-between p-2 text-left transition-opacity focus-visible:z-10 focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring @sm:min-h-36 @sm:p-2.5",
+                  spanThirdOnMobile && "col-span-2 @[18rem]:col-span-1",
                 )}
               >
                 <div className="flex items-start justify-between gap-1">
@@ -912,7 +912,7 @@ export function DitherModePlate({
                   ) : null}
                 </div>
 
-                <dl className="mt-3 grid grid-cols-[auto_1fr] gap-x-2 gap-y-0.5 font-mono text-[8px] leading-tight tabular-nums @sm:text-[8.5px]">
+                <dl className="mt-3 grid grid-cols-[auto_1fr] gap-x-1.5 gap-y-0.5 font-mono text-[9px] leading-tight tabular-nums">
                   <dt className="font-semibold">HEX</dt>
                   <dd className="truncate">{swatch.hex}</dd>
                   <dt className="font-semibold">CMYK</dt>
