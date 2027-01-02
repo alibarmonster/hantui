@@ -95,6 +95,7 @@ const LIB_FILES: Record<string, string> = {
   "@/lib/webgl/dot-screen.glsl": "src/lib/webgl/dot-screen.glsl.ts",
   "@/lib/webgl/contour.glsl": "src/lib/webgl/contour.glsl.ts",
   "@/lib/webgl/studio.glsl": "src/lib/webgl/studio.glsl.ts",
+  "@/lib/lanyard/rig": "src/lib/lanyard/rig.ts",
   "@/lib/webgl/glass-orb.glsl": "src/lib/webgl/glass-orb.glsl.ts",
   "@/lib/webgl/surface-light": "src/lib/webgl/surface-light.tsx",
   "@/lib/webgl/ping-pong": "src/lib/webgl/ping-pong.ts",

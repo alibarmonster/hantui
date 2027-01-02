@@ -1,10 +1,14 @@
 "use client";
 
 import { useEffect, useId, useMemo, useRef, useState, type CSSProperties, type KeyboardEvent, type PointerEvent, type ReactNode } from "react";
+import { useMotionValue } from "motion/react";
+import { cssColorToRgb } from "@/lib/color";
+import { createLanyardRig, type LanyardRig } from "@/lib/lanyard/rig";
 import { pointerWind } from "@/lib/line-art/physics";
-import { duration, ease } from "@/lib/motion";
+import { duration } from "@/lib/motion";
 import { createRandom } from "@/lib/random";
 import { cn } from "@/lib/utils";
+import { SurfaceLight } from "@/lib/webgl/surface-light";
 
 export interface LanyardBadgeProps {
   /** Name printed on the front. @default "Mara Lindqvist" */
@@ -47,6 +51,13 @@ const ARM = HARDWARE + 150;
 const OVERHANG = 90;
 const STRAP_W = 40;
 
+/** Room for the swing on both sides of the component; the root clips there too. */
+const BLEED = 40;
+/** Curve points per rope segment in the strap's mesh. */
+const SMOOTH = 5;
+/** The card is 4 px of laminate: two printed faces and the core between them. */
+const LAYERS = [-1.5, -0.75, 0, 0.75, 1.5];
+
 const CARD_SHAPE = `path(evenodd, "M14 0H226A14 14 0 0 1 240 14V322A14 14 0 0 1 226 336H14A14 14 0 0 1 0 322V14A14 14 0 0 1 14 0Z M107 12H133A6 6 0 0 1 133 24H107A6 6 0 0 1 107 12Z")`;
 
 /* ------------------------------------------------------------------ physics */
@@ -70,6 +81,12 @@ interface Sim {
   dropBefore: number;
   dropSpeed: number;
   twist: number;
+  /** Forward and back tilt from being pulled up or dropped, in degrees. */
+  pitch: number;
+  /** The flip: 0 shows the front, 180 the back, on its own spring. */
+  turn: number;
+  turnSpeed: number;
+  turnTo: number;
   /** Where the end of the strap is being pulled while the badge is held. */
   hold: { x: number; y: number } | null;
 }
@@ -83,12 +100,13 @@ function settle(sim: Sim) {
     sim.x[i] = sim.px[i] = 0;
     sim.y[i] = sim.py[i] = restY(sim.length, i);
   }
-  sim.drop = sim.dropBefore = sim.dropSpeed = sim.twist = 0;
+  sim.drop = sim.dropBefore = sim.dropSpeed = sim.twist = sim.pitch = sim.turnSpeed = 0;
+  sim.turn = sim.turnTo;
 }
 
-function createSim(length: number, entrance: boolean): Sim {
+function createSim(length: number, entrance: boolean, turn: number): Sim {
   const zero = () => new Float64Array(MASS + 1);
-  const sim: Sim = { length, x: zero(), y: zero(), px: zero(), py: zero(), drop: 0, dropBefore: 0, dropSpeed: 0, twist: 0, hold: null };
+  const sim: Sim = { length, x: zero(), y: zero(), px: zero(), py: zero(), drop: 0, dropBefore: 0, dropSpeed: 0, twist: 0, pitch: 0, turn, turnSpeed: 0, turnTo: turn, hold: null };
   settle(sim);
   if (entrance) {
     sim.drop = sim.dropBefore = -(length + HARDWARE + CARD_H + 40);
@@ -145,8 +163,12 @@ function advance(sim: Sim, wind: number) {
   sim.dropBefore = sim.drop;
   sim.dropSpeed += (-62 * sim.drop - 10.4 * sim.dropSpeed) * STEP;
   sim.drop += sim.dropSpeed * STEP;
-  const target = Math.max(-16, Math.min(16, ((x[MASS] - px[MASS]) / STEP) * 0.035));
+  const target = Math.max(-34, Math.min(34, ((x[MASS] - px[MASS]) / STEP) * 0.06));
   sim.twist += (target - sim.twist) * 8 * STEP;
+  const pitch = Math.max(-14, Math.min(14, ((y[MASS] - py[MASS]) / STEP + sim.dropSpeed * 0.3) * -0.02));
+  sim.pitch += (pitch - sim.pitch) * 9 * STEP;
+  sim.turnSpeed += ((sim.turnTo - sim.turn) * 110 - sim.turnSpeed * 13) * STEP;
+  sim.turn += sim.turnSpeed * STEP;
 
   let moved = Math.abs(sim.drop - sim.dropBefore);
   for (let i = 1; i <= MASS; i++) moved = Math.max(moved, Math.abs(x[i] - px[i]), Math.abs(y[i] - py[i]));
@@ -154,7 +176,8 @@ function advance(sim: Sim, wind: number) {
 }
 
 function isStill(sim: Sim, moved: number) {
-  if (sim.hold || moved > 0.025 || Math.abs(sim.drop) > 0.4 || Math.abs(sim.twist) > 0.2) return false;
+  if (sim.hold || moved > 0.025 || Math.abs(sim.drop) > 0.4 || Math.abs(sim.twist) > 0.2 || Math.abs(sim.pitch) > 0.2) return false;
+  if (Math.abs(sim.turnTo - sim.turn) > 0.15 || Math.abs(sim.turnSpeed) > 1) return false;
   return sim.x.every((value) => Math.abs(value) < 0.6);
 }
 
@@ -376,6 +399,16 @@ function Hardware({ layer }: { layer: "behind" | "front" }) {
   );
 }
 
+/** The punched slot's rim: lit below, shaded above. */
+function SlotEdge() {
+  return (
+    <svg viewBox={`0 0 ${CARD_W} 36`} width={CARD_W} height="36" aria-hidden="true" className="pointer-events-none absolute top-0 left-0" fill="none">
+      <rect x="100.5" y="11.5" width="39" height="13" rx="6.5" stroke="#000" strokeOpacity="0.35" strokeWidth="1.2" />
+      <path d="M103 23.5Q105 25.6 108 25.6H132Q135 25.6 137 23.5" stroke="#fff" strokeOpacity="0.6" />
+    </svg>
+  );
+}
+
 /* ------------------------------------------------------------------ component */
 
 export function LanyardBadge({
@@ -398,6 +431,8 @@ export function LanyardBadge({
   const strap = strapColor ?? color;
   const [flippedState, setFlippedState] = useState(defaultFlipped);
   const flipped = flippedProp ?? flippedState;
+  // Only for the first render: the physics loop turns the card from then on.
+  const [firstTurn] = useState(flipped ? "rotateY(180deg)" : undefined);
   const showPortrait = front === "portrait" && Boolean(portrait);
 
   const rootRef = useRef<HTMLDivElement>(null);
@@ -407,12 +442,21 @@ export function LanyardBadge({
   const badgeRef = useRef<HTMLDivElement>(null);
   const twistRef = useRef<HTMLDivElement>(null);
   const cardRef = useRef<HTMLDivElement>(null);
+  const spinRef = useRef<HTMLDivElement>(null);
+  const glassRef = useRef<HTMLCanvasElement>(null);
+  const flatRefs = useRef<(Element | null)[]>([]);
+  // How the card faces the studio, for the light on its two sides.
+  const frontX = useMotionValue(0);
+  const frontY = useMotionValue(flipped ? 180 : 0);
+  const backX = useMotionValue(0);
+  const backY = useMotionValue(flipped ? 0 : -180);
   const simRef = useRef<Sim | null>(null);
   const wakeRef = useRef<() => void>(() => {});
   const reducedRef = useRef(false);
   const press = useRef({ id: -1, x: 0, y: 0, moved: false, dragging: false, armed: false, grabX: 0, grabY: 0, timer: 0 });
   const kickSide = useRef(1);
   const lastFlipped = useRef(flipped);
+  const startTurn = useRef(flipped ? 180 : 0);
 
   useEffect(() => {
     const root = rootRef.current;
@@ -422,10 +466,12 @@ export function LanyardBadge({
     const badge = badgeRef.current;
     const twist = twistRef.current;
     const card = cardRef.current;
-    if (!root || !rig || !path || !fold || !badge || !twist || !card) return;
+    const spin = spinRef.current;
+    const glass = glassRef.current;
+    if (!root || !rig || !path || !fold || !badge || !twist || !card || !spin || !glass) return;
 
-    if (!simRef.current) simRef.current = createSim(length, true);
-    else if (simRef.current.length !== length) simRef.current = createSim(length, false);
+    if (!simRef.current) simRef.current = createSim(length, true, startTurn.current);
+    else if (simRef.current.length !== length) simRef.current = createSim(length, false, simRef.current.turnTo);
     const sim = simRef.current;
     const media = window.matchMedia("(prefers-reduced-motion: reduce)");
     const wind = pointerWind(root, 0.02);
@@ -436,6 +482,13 @@ export function LanyardBadge({
     let visible = false;
     const xs = new Float64Array(MASS + 1);
     const ys = new Float64Array(MASS + 1);
+    const line = new Float32Array((2 + (ROPE - 2) * SMOOTH) * 2);
+
+    // The lit strap and metal. Without WebGL2 the drawn ones below stay.
+    const [red, green, blue] = cssColorToRgb(strap, root);
+    const lit: LanyardRig | null = createLanyardRig(glass, { strap: [red / 255, green / 255, blue / 255], text: brand, width: STRAP_W, cardTop: HARDWARE, cardWidth: CARD_W });
+    glass.style.opacity = lit ? "1" : "0";
+    flatRefs.current.forEach((element) => element instanceof Element && ((element as HTMLElement | SVGElement).style.display = lit ? "none" : ""));
 
     const paint = (alpha: number) => {
       for (let i = 0; i <= MASS; i++) {
@@ -452,8 +505,44 @@ export function LanyardBadge({
       fold.setAttribute("transform", `translate(${xs[end].toFixed(2)} ${ys[end].toFixed(2)}) rotate(${((lean * 180) / Math.PI).toFixed(2)})`);
       const angle = Math.atan2(-(xs[MASS] - xs[end]), ys[MASS] - ys[end]);
       badge.style.transform = `translate3d(${at}, 0) rotate(${angle.toFixed(4)}rad)`;
-      twist.style.transform = `perspective(1000px) rotateY(${sim.twist.toFixed(2)}deg)`;
-      rig.style.transform = `translate3d(0, ${(sim.dropBefore + (sim.drop - sim.dropBefore) * alpha).toFixed(2)}px, 0)`;
+      twist.style.transform = `perspective(900px) rotateX(${sim.pitch.toFixed(2)}deg) rotateY(${sim.twist.toFixed(2)}deg)`;
+      const turn = media.matches ? 0 : sim.turn;
+      spin.style.transform = `rotateY(${turn.toFixed(2)}deg)`;
+      const drop = sim.dropBefore + (sim.drop - sim.dropBefore) * alpha;
+      rig.style.transform = `translate3d(0, ${drop.toFixed(2)}px, 0)`;
+
+      // Swinging turns the card under the lights too, so the reflection slides with it.
+      const swing = angle * 26;
+      frontX.set(sim.pitch + Math.abs(swing) * 0.3);
+      frontY.set(sim.twist + turn + swing);
+      backX.set(sim.pitch + Math.abs(swing) * 0.3);
+      backY.set(sim.twist + turn - 180 + swing);
+
+      if (!lit) return;
+      const ox = glass.clientWidth / 2;
+      let count = 0;
+      const point = (px: number, py: number) => {
+        line[count * 2] = ox + px;
+        line[count * 2 + 1] = py + drop;
+        count++;
+      };
+      point(0, -OVERHANG);
+      let fromX = 0;
+      let fromY = 0;
+      for (let i = 1; i < end; i++) {
+        const toX = (xs[i] + xs[i + 1]) / 2;
+        const toY = (ys[i] + ys[i + 1]) / 2;
+        for (let k = 0; k < SMOOTH; k++) {
+          const t = k / SMOOTH;
+          const a = (1 - t) * (1 - t);
+          const b = 2 * (1 - t) * t;
+          point(a * fromX + b * xs[i] + t * t * toX, a * fromY + b * ys[i] + t * t * toY);
+        }
+        fromX = toX;
+        fromY = toY;
+      }
+      point(xs[end], ys[end]);
+      lit.draw({ line, count, end: [ox + xs[end], ys[end] + drop], angle, lean, twist: (sim.twist * Math.PI) / 180, card: ((sim.twist + turn) * Math.PI) / 180 });
     };
 
     const tick = (now: number) => {
@@ -487,6 +576,11 @@ export function LanyardBadge({
       raf = requestAnimationFrame(tick);
     };
     wakeRef.current = wake;
+    const sizes = new ResizeObserver(() => {
+      lit?.resize();
+      if (!raf) paint(1);
+    });
+    sizes.observe(glass);
 
     const sync = () => {
       reducedRef.current = media.matches;
@@ -523,6 +617,8 @@ export function LanyardBadge({
       stop();
       window.clearTimeout(state.timer);
       wind.dispose();
+      sizes.disconnect();
+      lit?.destroy();
       io.disconnect();
       document.removeEventListener("visibilitychange", onVisibility);
       media.removeEventListener("change", sync);
@@ -530,7 +626,7 @@ export function LanyardBadge({
       card.removeEventListener("touchmove", onTouchMove);
       wakeRef.current = () => {};
     };
-  }, [length]);
+  }, [length, strap, brand, frontX, frontY, backX, backY]);
 
   /** Gives the badge a shove, in px per step. */
   const shove = (vx: number, lift = 0) => {
@@ -544,6 +640,7 @@ export function LanyardBadge({
   useEffect(() => {
     if (lastFlipped.current === flipped) return;
     lastFlipped.current = flipped;
+    if (simRef.current) simRef.current.turnTo = flipped ? 180 : 0;
     kickSide.current *= -1;
     shove(kickSide.current * 1.6, 90);
   });
@@ -648,7 +745,16 @@ export function LanyardBadge({
       style={{ height: length + HARDWARE + CARD_H + 28 }}
     >
       <div ref={rigRef} className="absolute top-0 left-1/2 h-0 w-0 opacity-0 motion-reduce:opacity-100">
-        <svg width="1" height="1" aria-hidden="true" className="pointer-events-none absolute top-0 left-0 overflow-visible" fill="none">
+        <svg
+          ref={(element) => {
+            flatRefs.current[0] = element;
+          }}
+          width="1"
+          height="1"
+          aria-hidden="true"
+          className="pointer-events-none absolute top-0 left-0 overflow-visible"
+          fill="none"
+        >
           <defs>
             <path ref={pathRef} id={`${id}-strap`} d={`M0 ${-OVERHANG}L0 ${length}`} />
           </defs>
@@ -673,7 +779,13 @@ export function LanyardBadge({
         </svg>
 
         <div ref={badgeRef} className="absolute top-0 left-0 h-0 w-0 will-change-transform" style={{ transform: `translate3d(0, ${end - 2}px, 0)` }}>
-          <Hardware layer="behind" />
+          <span
+            ref={(element) => {
+              flatRefs.current[1] = element;
+            }}
+          >
+            <Hardware layer="behind" />
+          </span>
           <div
             ref={cardRef}
             className="absolute cursor-grab touch-pan-y [-webkit-touch-callout:none] active:cursor-grabbing"
@@ -687,18 +799,16 @@ export function LanyardBadge({
             onDragStart={(event) => event.preventDefault()}
           >
             <div ref={twistRef} className="size-full [transform-style:preserve-3d]">
-              <div
-                className={cn(
-                  "relative size-full transition-transform [transform-style:preserve-3d] motion-reduce:transition-none",
-                  flipped && "[transform:rotateY(180deg)] motion-reduce:[transform:none]",
-                )}
-                style={{ transitionDuration: `${duration.slow * 1.3}s`, transitionTimingFunction: `cubic-bezier(${ease.inOut.join(",")})` }}
-              >
-                <div aria-hidden="true" className="pointer-events-none absolute inset-0 rounded-[14px] shadow-[0_28px_40px_-20px_rgb(0_0_0/0.5),0_3px_10px_rgb(0_0_0/0.18)] [transform:translateZ(-0.5px)]" />
+              <div ref={spinRef} className="relative size-full [transform-style:preserve-3d]" style={{ transform: firstTurn }}>
+                <div aria-hidden="true" className="pointer-events-none absolute inset-0 rounded-[14px] shadow-[0_28px_40px_-20px_rgb(0_0_0/0.5),0_3px_10px_rgb(0_0_0/0.18)] " />
+                {/* The card's core, seen along its edges and through the slot when it turns. */}
+                {LAYERS.map((z) => (
+                  <div key={z} aria-hidden="true" className="pointer-events-none absolute inset-0" style={{ clipPath: CARD_SHAPE, transform: `translateZ(${z}px)`, background: `color-mix(in srgb, ${color} 34%, ${Math.abs(z) > 1 ? "#f6f7fa" : "#d5d8df"})` }} />
+                ))}
                 <div
                   aria-hidden={flipped || undefined}
                   inert={flipped}
-                  className={cn(face, "text-white", flipped && "motion-reduce:opacity-0")}
+                  className={cn(face, "text-white [transform:translateZ(2px)] motion-reduce:[transform:none]", flipped && "motion-reduce:opacity-0")}
                   style={{ ...faceStyle, background: color }}
                 >
                   {showPortrait && portrait ? <Halftone src={portrait} color={color} /> : <DotCubes seed={`${name}|${brand}`} />}
@@ -726,14 +836,18 @@ export function LanyardBadge({
                       </div>
                     </>
                   )}
+                  <SurfaceLight rotateX={frontX} rotateY={frontY} radius={14} />
+                  <SlotEdge />
                 </div>
                 <div
                   aria-hidden={!flipped || undefined}
                   inert={!flipped}
-                  className={cn(face, "text-white [transform:rotateY(180deg)] motion-reduce:[transform:none]", !flipped && "motion-reduce:opacity-0")}
+                  className={cn(face, "text-white [transform:rotateY(180deg)_translateZ(2px)] motion-reduce:[transform:none]", !flipped && "motion-reduce:opacity-0")}
                   style={{ ...faceStyle, background: `color-mix(in srgb, ${color} 52%, #121016)` }}
                 >
                   {back ?? <Schedule seed={`${name}|${brand}`} brand={brand} />}
+                  <SurfaceLight rotateX={backX} rotateY={backY} radius={14} />
+                  <SlotEdge />
                 </div>
               </div>
             </div>
@@ -746,9 +860,17 @@ export function LanyardBadge({
               className="pointer-events-none absolute inset-0 rounded-[14px] outline-offset-4 outline-foreground focus-visible:outline-2"
             />
           </div>
-          <Hardware layer="front" />
+          <span
+            ref={(element) => {
+              flatRefs.current[2] = element;
+            }}
+          >
+            <Hardware layer="front" />
+          </span>
         </div>
       </div>
+      {/* Above the card, so the link can pass through its slot; what runs behind the card isn't drawn. */}
+      <canvas ref={glassRef} aria-hidden="true" className="pointer-events-none absolute top-0 opacity-0" style={{ left: -BLEED, width: `calc(100% + ${BLEED * 2}px)`, height: Math.round(length * MAX_STRETCH) + HARDWARE + 70 }} />
     </div>
   );
 }
