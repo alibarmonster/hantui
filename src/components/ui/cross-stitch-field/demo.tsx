@@ -244,7 +244,7 @@ export function ArchAndGather() {
 /** Warm linen light-theme specimen showing `hill` and `border` silhouettes. */
 export function LightLinen() {
   return (
-    <div data-theme="light" className="@container mx-auto grid w-full max-w-4xl grid-cols-1 gap-4 @md:grid-cols-2">
+    <div data-theme="light" className="@container mx-auto grid w-full max-w-4xl grid-cols-1 gap-4">
       <CrossStitchField
         mode="field"
         shape="hill"
