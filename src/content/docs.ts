@@ -311,4 +311,5 @@ export const docsLoaders: Record<string, () => Promise<{ docs: ComponentDocs }>>
   "dot-capacity-plans": () => import("@/components/ui/dot-capacity-plans/docs"),
   "prism-dot-cards": () => import("@/components/ui/prism-dot-cards/docs"),
   "melt-calendar": () => import("@/components/ui/melt-calendar/docs"),
+  "hotspot-specimen-hero": () => import("@/components/ui/hotspot-specimen-hero/docs"),
 };

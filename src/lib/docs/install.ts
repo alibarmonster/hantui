@@ -173,6 +173,9 @@ const LIB_FILES: Record<string, string> = {
   "@/lib/prism-dots/engine": "src/lib/prism-dots/engine.ts",
   "@/lib/prism-dots/shapes": "src/lib/prism-dots/shapes.ts",
   "@/lib/melt": "src/lib/melt.ts",
+  "@/lib/hotspot-specimen/geometry": "src/lib/hotspot-specimen/geometry.ts",
+  "@/lib/hotspot-specimen/palette": "src/lib/hotspot-specimen/palette.ts",
+  "@/lib/hotspot-specimen/renderer": "src/lib/hotspot-specimen/renderer.ts",
 };
 
 const UTILS_PACKAGES = ["clsx", "tailwind-merge"];

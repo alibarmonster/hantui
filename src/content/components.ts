@@ -371,6 +371,7 @@ const rows: Record<CategoryId, Row[]> = {
     ["diamond-team-rail", "Diamond Team Rail", "A team list beside a panel where the chosen person stands out of a diamond.", "ready", V060],
     ["keycap-cta", "Keycap CTA", "A closing call to action with real keys: a keyboard you can play, or one glowing key under a lamp.", "ready", V060],
     ["dot-capacity-plans", "Dot Capacity Plans", "Pricing cards that show each plan's limit as dots, with one slider that picks the plan that fits.", "ready", V060],
+    ["hotspot-specimen-hero", "Hotspot Specimen Hero", "A hero filled by one large dotted creature, with small windows that show parts of it in other print styles.", "ready", V060],
   ],
   shaders: [
     ["cloud-shader", "Cloud Shader", "Soft procedural clouds drifting across a sky gradient.", "ready", V020],

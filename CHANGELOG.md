@@ -4,10 +4,11 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ## [Unreleased]
 
-Work toward 0.6.0: 18 new components, all in existing categories. No breaking changes.
+Work toward 0.6.0: 19 new components, all in existing categories. No breaking changes.
 
 ### Added
 
+- **Marketing Sections & Logo Clouds**: Hotspot Specimen Hero (#294), a hero nearly filled by a moth or a beetle in fine dots whose wings open slowly on a fixed grid. Lenses print the spots you choose in another style with a label, the pointer is a free magnifier, and submitting the input sends the lenses over the whole picture.
 - **Inputs & Forms**: Melt Calendar (#328), a calendar whose picked days melt into one island with round inner corners, and tear apart again when one is removed. Click, drag or Shift+click to pick days or a range; the count rolls, disabled days push back and holidays carry a dot.
 - **Cards & Layout**: Prism Dot Cards (#316), cards with shaded dotted forms (a wing, a horizon, an arch, rings, a knot and a fern) that turn prismatic around a shared pointer, fray into a trail and split red and blue at the rim. PrismDots puts one form in any box.
 - **Marketing Sections & Logo Clouds**: Dot Capacity Plans (#296), pricing cards that draw each plan's limit as dots in the same grid. One slider marks your number in every card, turns the overflow into rings and lifts the cheapest plan that fits.
