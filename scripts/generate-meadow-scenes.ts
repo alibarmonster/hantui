@@ -1261,182 +1261,450 @@ function buildCoastScene(): SceneJob {
 
 /* ---------------------------------------------------------------------------- Scene 3: FLOWERS */
 
-/** Pink flower field with rows running to the horizon, teal hills, cypress trees and golden meadow foreground. */
+type Pt = readonly [number, number];
+
+/** Point on a cubic Bezier segment at `t`. */
+function cubicAt(a: Pt, b: Pt, c: Pt, d: Pt, t: number): Pt {
+  const u = 1 - t;
+  return [
+    u * u * u * a[0] + 3 * u * u * t * b[0] + 3 * u * t * t * c[0] + t * t * t * d[0],
+    u * u * u * a[1] + 3 * u * u * t * b[1] + 3 * u * t * t * c[1] + t * t * t * d[1],
+  ];
+}
+
+/** Round hill: the crown sits right of center and every terrace bows around it. */
+const HILL_CX = 566;
+const HILL_TOPS = [226, 268, 300, 338, 380, 434, 492, 566, 700] as const;
+const HILL_BOWS = [70, 100, 124, 142, 150, 150, 138, 116, 90] as const;
+
+function terraceY(index: number, x: number): number {
+  const u = (x - HILL_CX) / 500;
+  return HILL_TOPS[index] + HILL_BOWS[index] * u * u;
+}
+
+function terraceLine(index: number, dy = 0): string {
+  let d = "";
+  for (let x = -24; x <= W + 24; x += 16) {
+    d += `${d ? " L" : "M"} ${f(x)} ${f(terraceY(index, x) + dy)}`;
+  }
+  return d;
+}
+
+function terraceBand(index: number): string {
+  let d = terraceLine(index);
+  for (let x = W + 24; x >= -24; x -= 16) {
+    d += ` L ${f(x)} ${f(terraceY(index + 1, x) + 2)}`;
+  }
+  return `${d} Z`;
+}
+
+/** Near things are larger: 0 at the crown, 1 at the foot of the hill. */
+function hillScale(y: number): number {
+  return 0.46 + clamp01((y - 230) / 400) * 1.15;
+}
+
+/** Rows of lavender bushes: a sage mound under a fan of violet spikes. */
+function lavenderRows(index: number, seed: string): string {
+  const s = hashSeed(seed);
+  const out: string[] = [];
+  const mid = (terraceY(index, HILL_CX) + terraceY(index + 1, HILL_CX)) / 2;
+  const gap = 15.5 * hillScale(mid);
+  const rows = Math.max(1, Math.round((terraceY(index + 1, HILL_CX) - terraceY(index, HILL_CX) - 6) / (gap * 0.78)));
+  for (let r = 0; r < rows; r++) {
+    let furrow = "";
+    for (let fx = -24; fx <= W + 24; fx += 16) {
+      const top = terraceY(index, fx);
+      const fy = top + ((r + 0.86) / rows) * (terraceY(index + 1, fx) - top) - 1;
+      furrow += `${furrow ? " L" : "M"} ${f(fx)} ${f(fy)}`;
+    }
+    out.push(`<path d="${furrow}" stroke="#43307a" stroke-width="${f(gap * 0.22)}" fill="none" opacity="0.62"/>`);
+    let x = -20 + (r % 2) * gap * 0.5;
+    for (let i = 0; x < W + 30; i++) {
+      const top = terraceY(index, x);
+      const y = top + ((r + 0.86) / rows) * (terraceY(index + 1, x) - top) - 3;
+      const k = hillScale(y) * (0.88 + hash2i(i, r, s) * 0.26);
+      out.push(`<ellipse cx="${f(x)}" cy="${f(y)}" rx="${f(8.4 * k)}" ry="${f(3.6 * k)}" fill="#55785f"/>`);
+      let spikes = "";
+      let tips = "";
+      for (let j = -3; j <= 3; j++) {
+        const h = (13 - Math.abs(j) * 1.7 + hash2i(i * 7 + j + 9, r, s) * 3) * k;
+        const bx = x + j * 1.7 * k;
+        const tx = x + j * 3.1 * k;
+        spikes += `M ${f(bx)} ${f(y - 1)} L ${f(tx)} ${f(y - h)} `;
+        tips += `M ${f((bx + tx * 2) / 3)} ${f(y - h * 0.68)} L ${f(tx)} ${f(y - h)} `;
+      }
+      out.push(`<path d="${spikes}" stroke="${["#553896", "#6d4db4", "#8a64c6"][Math.floor(hash2i(i, r + 40, s) * 3)]}" stroke-width="${f(2.5 * k)}" stroke-linecap="round" fill="none"/>`);
+      out.push(`<path d="${tips}" stroke="#b9a0f2" stroke-width="${f(1.9 * k)}" stroke-linecap="round" fill="none"/>`);
+      x += gap * (0.92 + hash2i(i, r + 11, s) * 0.18);
+    }
+  }
+  return out.join("");
+}
+
+/** Loose poppy drifts: short stems, vermilion cups and dark hearts. */
+function poppyBed(index: number, seed: string, count: number): string {
+  const s = hashSeed(seed);
+  const flowers: { x: number; y: number; k: number; tone: number }[] = [];
+  for (let i = 0; i < count; i++) {
+    const x = -10 + ((i + hash2i(i, 1, s)) / count) * (W + 20);
+    const top = terraceY(index, x);
+    const y = top + 5 + hash2i(i, 2, s) * (terraceY(index + 1, x) - top - 9);
+    flowers.push({ x, y, k: hillScale(y) * (0.8 + hash2i(i, 3, s) * 0.5), tone: hash2i(i, 4, s) });
+  }
+  flowers.sort((a, b) => a.y - b.y);
+  return flowers
+    .map(({ x, y, k, tone }) => {
+      const color = tone < 0.5 ? "#e4432c" : tone < 0.82 ? "#f7633a" : tone < 0.93 ? "#ff9a4d" : "#fff1d6";
+      return (
+        `<path d="M ${f(x)} ${f(y + 8 * k)} Q ${f(x - 2 * k)} ${f(y + 4 * k)} ${f(x)} ${f(y)}" stroke="#3f6b3a" stroke-width="${f(1.3 * k)}" fill="none"/>` +
+        `<ellipse cx="${f(x)}" cy="${f(y)}" rx="${f(4.6 * k)}" ry="${f(3.5 * k)}" fill="${color}"/>` +
+        `<circle cx="${f(x)}" cy="${f(y - 0.6 * k)}" r="${f(1.25 * k)}" fill="#3a2140"/>`
+      );
+    })
+    .join("");
+}
+
+/** Short grass ticks with a few daisies for the mown ledges. */
+function grassTicks(index: number, seed: string, count: number, daisies: number): string {
+  const s = hashSeed(seed);
+  let dark = "";
+  let lit = "";
+  const heads: string[] = [];
+  for (let i = 0; i < count; i++) {
+    const x = hash2i(i, 1, s) * W;
+    const top = terraceY(index, x);
+    const y = top + 5 + hash2i(i, 2, s) * (terraceY(index + 1, x) - top - 8);
+    const k = hillScale(y);
+    const tick = `M ${f(x)} ${f(y)} l ${f((hash2i(i, 3, s) - 0.5) * 3 * k)} ${f(-5 * k)} `;
+    if (hash2i(i, 4, s) < 0.6) dark += tick;
+    else lit += tick;
+    if (i < daisies) {
+      heads.push(
+        `<circle cx="${f(x)}" cy="${f(y - 4 * k)}" r="${f(2.1 * k)}" fill="#fff6dd"/><circle cx="${f(x)}" cy="${f(y - 4 * k)}" r="${f(0.8 * k)}" fill="#e8a82c"/>`,
+      );
+    }
+  }
+  return (
+    `<path d="${dark}" stroke="#5c8238" stroke-width="1.6" stroke-linecap="round" fill="none"/>` +
+    `<path d="${lit}" stroke="#d9e27a" stroke-width="1.4" stroke-linecap="round" fill="none"/>` +
+    heads.join("")
+  );
+}
+
+/** Dry stone retaining wall along the lower edge of a terrace. */
+function stoneWall(index: number, seed: string): string {
+  const s = hashSeed(seed);
+  const k = hillScale(terraceY(index, HILL_CX));
+  const out = [
+    `<path d="${terraceLine(index, 3.4 * k)}" stroke="#2f2350" stroke-width="${f(6 * k)}" opacity="0.34" fill="none"/>`,
+    `<path d="${terraceLine(index)}" stroke="#a48a72" stroke-width="${f(4.6 * k)}" fill="none"/>`,
+  ];
+  let x = -14;
+  for (let i = 0; x < W + 20; i++) {
+    const w = (5 + hash2i(i, 1, s) * 5) * k;
+    const y = terraceY(index, x);
+    const tone = hash2i(i, 2, s);
+    out.push(
+      `<ellipse cx="${f(x)}" cy="${f(y)}" rx="${f(w * 0.56)}" ry="${f(2.5 * k)}" fill="${tone < 0.45 ? "#ead9ba" : tone < 0.78 ? "#d3bb98" : "#f6ead0"}"/>`,
+    );
+    x += w;
+  }
+  return out.join("");
+}
+
+/** The stepped stone path from the foot of the hill to the tree on its crown. */
+function hillPath(): string {
+  const spine: Pt[] = [];
+  for (let i = 0; i <= 26; i++) spine.push(cubicAt([462, 668], [690, 566], [356, 450], [528, 356], i / 26));
+  for (let i = 1; i <= 18; i++) spine.push(cubicAt([528, 356], [640, 304], [522, 272], [570, 232], i / 18));
+  const widthAt = (y: number) => 5 + Math.pow(clamp01((y - 226) / 430), 1.25) * 74;
+  const side = (dir: 1 | -1, extra: number) =>
+    spine.map(([x, y], i) => {
+      const [ax, ay] = spine[Math.max(0, i - 1)];
+      const [bx, by] = spine[Math.min(spine.length - 1, i + 1)];
+      const len = Math.hypot(bx - ax, by - ay) || 1;
+      const half = (widthAt(y) / 2 + extra) * dir;
+      return [x + (-(by - ay) / len) * half, y + ((bx - ax) / len) * half] as const;
+    });
+  const outline = (extra: number) => {
+    const points = [...side(1, extra), ...side(-1, extra).reverse()];
+    return `${points.map(([x, y], i) => `${i ? "L" : "M"} ${f(x)} ${f(y)}`).join(" ")} Z`;
+  };
+  const s = hashSeed("flowers-path");
+  const stones: string[] = [];
+  let travel = 0;
+  for (let i = 1; i < spine.length; i++) {
+    const [x, y] = spine[i];
+    travel += Math.hypot(x - spine[i - 1][0], y - spine[i - 1][1]);
+    const w = widthAt(y);
+    if (travel < w * 0.3 + 5) continue;
+    travel = 0;
+    const jitter = (hash2i(i, 1, s) - 0.5) * w * 0.16;
+    stones.push(
+      `<ellipse cx="${f(x + jitter)}" cy="${f(y + w * 0.05)}" rx="${f(w * 0.36)}" ry="${f(Math.max(1.6, w * 0.13))}" fill="#a98f74" opacity="0.5"/>`,
+      `<ellipse cx="${f(x + jitter)}" cy="${f(y - w * 0.02)}" rx="${f(w * 0.35)}" ry="${f(Math.max(1.4, w * 0.12))}" fill="${hash2i(i, 2, s) < 0.5 ? "#fbf1da" : "#efe0bf"}"/>`,
+    );
+  }
+  return (
+    `<path d="${outline(3.5)}" fill="#6f7f45" opacity="0.75"/>` +
+    `<path d="${outline(0)}" fill="#d8c19a"/>` +
+    stones.join("")
+  );
+}
+
+/** One painted wooden hive with stacked boxes and a pitched lid. */
+function beehive(x: number, y: number, k: number, colors: readonly [string, string, string]): string {
+  const w = 34 * k;
+  const h = 13 * k;
+  const left = x - w / 2;
+  const out = [
+    `<ellipse cx="${f(x + 12 * k)}" cy="${f(y + 2)}" rx="${f(26 * k)}" ry="${f(5 * k)}" fill="#33244f" opacity="0.34"/>`,
+    `<rect x="${f(left + 3 * k)}" y="${f(y - 6 * k)}" width="${f(4 * k)}" height="${f(7 * k)}" fill="#5b3f4a"/>`,
+    `<rect x="${f(left + w - 7 * k)}" y="${f(y - 6 * k)}" width="${f(4 * k)}" height="${f(7 * k)}" fill="#4a3240"/>`,
+  ];
+  colors.forEach((color, i) => {
+    const top = y - 5 * k - h * (i + 1);
+    out.push(
+      `<rect x="${f(left)}" y="${f(top)}" width="${f(w)}" height="${f(h)}" fill="${color}"/>`,
+      `<rect x="${f(left + w * 0.68)}" y="${f(top)}" width="${f(w * 0.32)}" height="${f(h)}" fill="#3b2b52" opacity="0.2"/>`,
+      `<rect x="${f(left)}" y="${f(top + h - 1.6 * k)}" width="${f(w)}" height="${f(1.6 * k)}" fill="#3b2b52" opacity="0.3"/>`,
+    );
+  });
+  const lid = y - 5 * k - h * 3;
+  out.push(
+    `<rect x="${f(x - 9 * k)}" y="${f(y - 5 * k - h * 0.46)}" width="${f(18 * k)}" height="${f(3.2 * k)}" rx="${f(1.4 * k)}" fill="#3a2238"/>`,
+    `<path d="M ${f(left - 5 * k)} ${f(lid)} L ${f(x - 2 * k)} ${f(lid - 13 * k)} L ${f(left + w + 5 * k)} ${f(lid)} Z" fill="#8c3b4e"/>`,
+    `<path d="M ${f(x - 2 * k)} ${f(lid - 13 * k)} L ${f(left + w + 5 * k)} ${f(lid)} L ${f(x + 5 * k)} ${f(lid)} Z" fill="#6c2b45"/>`,
+    `<rect x="${f(left - 5 * k)}" y="${f(lid - 1.4 * k)}" width="${f(w + 10 * k)}" height="${f(2.8 * k)}" rx="${f(1.2 * k)}" fill="#f2d9b0"/>`,
+  );
+  return out.join("");
+}
+
+/** Flat-bottomed cumulus puff with a warm belly. */
+function cumulus(id: string, cx: number, base: number, k: number): string {
+  const lumps: readonly (readonly [number, number, number])[] = [
+    [-82, -6, 24],
+    [-48, -22, 34],
+    [0, -36, 44],
+    [46, -24, 34],
+    [82, -8, 25],
+  ];
+  const circles = (dy: number, fill: string) =>
+    lumps
+      .map(([dx, ly, r]) => `<circle cx="${f(cx + dx * k)}" cy="${f(base + (ly + dy) * k)}" r="${f(r * k)}" fill="${fill}"/>`)
+      .join("");
+  return (
+    `<clipPath id="${id}"><rect x="${f(cx - 130 * k)}" y="${f(base - 110 * k)}" width="${f(260 * k)}" height="${f(110 * k)}"/></clipPath>` +
+    `<g clip-path="url(#${id})">${circles(0, "#f8c8ac")}${circles(-9, "#fff6e4")}</g>`
+  );
+}
+
+/** Lavender and poppy terraces on a round hill with beehives, a stone path and one tree. */
 function buildFlowersScene(): SceneJob {
   const skySvg = wrapSvg(
-    [
-      linGrad("fl-sky", [
-        [0, "#ea7eab"],
-        [0.45, "#f59bc0"],
-        [0.72, "#fbb8d2"],
-        [1, "#fcc8dc"],
-      ]),
-    ].join(""),
+    linGrad(
+      "fl-sky",
+      [
+        [0, "#24489e"],
+        [0.4, "#3569c0"],
+        [0.64, "#5b97da"],
+        [0.82, "#a6d0e6"],
+        [1, "#fdeec0"],
+      ],
+      'gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2="372"',
+    ),
     `<rect width="${W}" height="${H}" fill="url(#fl-sky)"/>`,
   );
 
   const cloudSvg = wrapSvg(
-    [blurFilter("flc-soft", 5.5)].join(""),
+    blurFilter("flc-soft", 2.4),
     `<g filter="url(#flc-soft)">` +
-      `<path d="M 110 156 C 148 124 214 114 276 130 C 314 108 386 106 436 130 C 480 120 538 126 574 148 C 602 146 626 152 642 162 L 94 162 Z" fill="#fff4f7" opacity="0.95"/>` +
-      `<path d="M 112 152 C 216 146 392 144 598 152 L 634 162 L 98 162 Z" fill="#f7c8d9" opacity="0.58"/>` +
-      `<path d="M 738 142 C 778 118 846 112 908 126 C 948 116 994 122 1032 140 L 1032 152 L 724 152 Z" fill="#fff3f6" opacity="0.9"/>` +
-      `<ellipse cx="52" cy="128" rx="76" ry="18" fill="#fff4f7" opacity="0.88"/>` +
+      cumulus("flc-a", 112, 232, 1.08) +
+      cumulus("flc-b", 926, 176, 0.86) +
+      cumulus("flc-c", 292, 304, 0.46) +
+      cumulus("flc-d", 824, 292, 0.52) +
       `</g>`,
   );
 
-  const farSil = organicRidgePath(
-    [
-      [-16, 268],
-      [92, 286],
-      [212, 304],
-      [348, 326],
-      [482, 344],
-      [608, 330],
-      [738, 310],
-      [868, 294],
-      [964, 302],
-      [1040, 292],
-    ],
-    416,
-    "flowers-far-hills",
-    3.4,
+  const ridgeA = organicRidgePath(
+    [[-16, 326], [118, 292], [262, 322], [420, 350], [636, 344], [806, 298], [942, 320], [1040, 288]],
+    500,
+    "flowers-ridge-a",
+    2.6,
   );
-  const nearHillSil = organicRidgePath(
-    [
-      [-16, 292],
-      [126, 308],
-      [278, 332],
-      [432, 356],
-      [584, 366],
-      [718, 354],
-      [848, 328],
-      [958, 310],
-      [1040, 304],
-    ],
-    420,
-    "flowers-near-hills",
-    3.0,
+  const ridgeB = organicRidgePath(
+    [[-16, 378], [156, 346], [330, 380], [520, 396], [704, 376], [876, 336], [1040, 358]],
+    520,
+    "flowers-ridge-b",
+    2.2,
   );
-
+  const orchardSeed = hashSeed("flowers-orchard");
+  const orchard: string[] = [];
+  for (let i = 0; i < 64; i++) {
+    const x = (i / 64) * 1040 + hash2i(i, 1, orchardSeed) * 12;
+    const y = 372 + Math.sin(x * 0.011) * 14 + hash2i(i, 2, orchardSeed) * 30;
+    const r = 4 + hash2i(i, 3, orchardSeed) * 4;
+    orchard.push(
+      `<ellipse cx="${f(x)}" cy="${f(y)}" rx="${f(r)}" ry="${f(r * 1.12)}" fill="#33685f"/>`,
+      `<ellipse cx="${f(x - r * 0.3)}" cy="${f(y - r * 0.35)}" rx="${f(r * 0.5)}" ry="${f(r * 0.5)}" fill="#6aa27c"/>`,
+    );
+  }
   const farHillsSvg = wrapSvg(
     [
-      blurFilter("flh-edge", 1.1),
-      blurFilter("flh-soft", 4),
-      linGrad("fl-hill-a", [
-        [0, "#3a98d4"],
-        [1, "#1e6aa8"],
-      ]),
-      linGrad("fl-hill-b", [
-        [0, "#156e78"],
-        [1, "#0d4954"],
-      ]),
+      blurFilter("flh-edge", 1),
+      linGrad("fl-ridge-a", [[0, "#7d9ed6"], [1, "#9dbcdc"]]),
+      linGrad("fl-ridge-b", [[0, "#5f9c8c"], [1, "#4a8377"]]),
     ].join(""),
     `<g filter="url(#flh-edge)">` +
-      `<path d="${farSil}" fill="url(#fl-hill-a)"/>` +
-      `<path d="${nearHillSil}" fill="url(#fl-hill-b)"/>` +
-      `<g filter="url(#flh-soft)" opacity="0.55">` +
-      `<path d="M 660 330 C 760 310 854 294 940 302 L 990 368 L 620 368 Z" fill="#0d4a58"/>` +
-      `<path d="M 28 296 C 140 312 248 334 360 358 L 280 390 L 0 380 Z" fill="#1e808a"/>` +
+      `<path d="${ridgeA}" fill="url(#fl-ridge-a)"/>` +
+      `<path d="M 118 292 C 156 306 206 318 262 322 C 300 332 330 342 372 350 L 372 420 L 210 420 C 200 370 164 336 118 292 Z M 806 298 C 848 312 896 322 942 320 C 976 312 1008 300 1040 288 L 1040 420 L 900 420 C 884 372 846 338 806 298 Z" fill="#b4c6ec" opacity="0.46"/>` +
+      `<path d="${ridgeB}" fill="url(#fl-ridge-b)"/>` +
+      orchard.join("") +
+      `</g>`,
+  );
+
+  const hillSil = organicRidgePath(
+    [
+      [-20, 540],
+      [86, 506],
+      [190, 444],
+      [282, 362],
+      [372, 284],
+      [468, 238],
+      [566, 224],
+      [668, 238],
+      [766, 286],
+      [856, 356],
+      [932, 416],
+      [1044, 446],
+    ],
+    662,
+    "flowers-hill",
+    1.8,
+  );
+
+  const bands = [
+    `<path d="${terraceBand(0)}" fill="#8fad4b"/>` + grassTicks(0, "fl-t0", 220, 14),
+    `<path d="${terraceBand(1)}" fill="#7c5fbc"/>` + lavenderRows(1, "fl-t1"),
+    `<path d="${terraceBand(2)}" fill="#86a84a"/>` + grassTicks(2, "fl-t2", 160, 0) + poppyBed(2, "fl-p2", 190),
+    `<path d="${terraceBand(3)}" fill="#7257b2"/>` + lavenderRows(3, "fl-t3"),
+    `<path d="${terraceBand(4)}" fill="#adbd55"/>` + grassTicks(4, "fl-t4", 420, 34),
+    `<path d="${terraceBand(5)}" fill="#6f9440"/>` + grassTicks(5, "fl-t5", 220, 0) + poppyBed(5, "fl-p5", 260),
+    `<path d="${terraceBand(6)}" fill="#6a4da8"/>` + lavenderRows(6, "fl-t6"),
+    `<path d="${terraceBand(7)}" fill="#5f8a3c"/>` + grassTicks(7, "fl-t7", 300, 10) + poppyBed(7, "fl-p7", 130),
+  ];
+  const walls = [1, 2, 3, 4, 5, 6, 7].map((i) => stoneWall(i, `fl-wall-${i}`)).join("");
+
+  const hives = [668, 722, 778, 836, 896]
+    .map((x, i) => {
+      const y = terraceY(5, x) - 11;
+      const k = 0.9 + i * 0.045;
+      const colors: readonly (readonly [string, string, string])[] = [
+        ["#fff1d2", "#fff1d2", "#ffcf5c"],
+        ["#bfe6d6", "#fff1d2", "#bfe6d6"],
+        ["#fff1d2", "#ff9f80", "#fff1d2"],
+        ["#ffcf5c", "#fff1d2", "#fff1d2"],
+        ["#fff1d2", "#bfe6d6", "#ff9f80"],
+      ];
+      return beehive(x, y, k, colors[i]);
+    })
+    .join("");
+
+  const leafSeed = hashSeed("flowers-tree");
+  const leaves: string[] = [];
+  for (let i = 0; i < 150; i++) {
+    const a = hash2i(i, 1, leafSeed) * Math.PI * 2;
+    const rr = Math.sqrt(hash2i(i, 2, leafSeed));
+    const x = 600 + Math.cos(a) * rr * 50;
+    const y = 174 + Math.sin(a) * rr * 34;
+    const light = (600 - x) / 50 + (174 - y) / 30 + (hash2i(i, 3, leafSeed) - 0.5) * 0.9;
+    const fill = light > 0.85 ? "#78a552" : light > 0.15 ? "#4a854e" : light > -0.7 ? "#37754f" : "#1f5048";
+    leaves.push(`<circle cx="${f(x)}" cy="${f(y)}" r="${f(5.5 + hash2i(i, 4, leafSeed) * 4.5)}" fill="${fill}"/>`);
+  }
+  const tree =
+    `<ellipse cx="632" cy="243" rx="62" ry="9" fill="#2c2350" opacity="0.3"/>` +
+    `<path d="M 590 242 C 598 226 598 212 594 196 L 607 196 C 604 212 606 228 615 242 Z" fill="#5d3a4a"/>` +
+    `<path d="M 600 220 L 578 196 M 602 212 L 624 190" stroke="#5d3a4a" stroke-width="4.5" stroke-linecap="round"/>` +
+    `<path d="${organicBlobPath(600, 176, 50, 34, "fl-tree", 18, 0.1)}" fill="#24564a"/>` +
+    leaves.join("");
+
+  const terracesSvg = wrapSvg(
+    [blurFilter("flt-edge", 0.6), `<clipPath id="flt-clip"><path d="${hillSil}"/></clipPath>`].join(""),
+    `<g filter="url(#flt-edge)">` +
+      `<g clip-path="url(#flt-clip)">` +
+      `<path d="${hillSil}" fill="#8fad4b"/>` +
+      bands.join("") +
+      walls +
+      hillPath() +
       `</g>` +
-      `<path d="M 102 312 C 98 286 101 258 106 234 C 111 258 114 286 110 312 Z" fill="#0d424a"/>` +
-      `<path d="M 128 316 C 125 296 127 274 131 256 C 135 274 137 296 134 316 Z" fill="#114f58"/>` +
-      `<path d="M 78 308 C 75 292 77 278 80 266 C 83 278 85 292 82 308 Z" fill="#0c3c44"/>` +
+      tree +
+      hives +
       `</g>`,
   );
 
-  // Perspective coral-pink flower rows sweeping cleanly toward horizon + hand-painted petal specks (NO dashes!)
-  const rowPaths: string[] = [];
-  const vpX = 975;
-  const vpY = 398;
-  for (let i = 0; i < 14; i++) {
-    const t = i / 13;
-    const startY = 310 + t * 238;
-    const midX = 430 + t * 90;
-    const midY = startY + (vpY - startY) * 0.44 - 18 * (1 - t);
-    const width = 3.5 + t * 13;
-    const fill = i % 2 === 0 ? "#c42849" : "#dc3e60";
-    rowPaths.push(
-      `<path d="M -20 ${f(startY)} Q ${f(midX)} ${f(midY)} ${vpX + 80} ${f(vpY + t * 18)}" fill="none" stroke="${fill}" stroke-width="${f(width)}" opacity="${f(0.55 + t * 0.35)}"/>`,
+  // Near edge: lavender sprigs at the left, open poppies and daisies at the right.
+  const fgSeed = hashSeed("flowers-near");
+  const blades: string[] = [];
+  const blooms: string[] = [];
+  for (let i = 0; i < 150; i++) {
+    const leftSide = i % 2 === 0;
+    const u = hash2i(i, 1, fgSeed);
+    const x = leftSide ? -14 + u * u * 300 : W + 14 - u * u * 320;
+    const reach = leftSide ? 1 - clamp01((x - 40) / 300) : 1 - clamp01((W - 60 - x) / 300);
+    const h = 26 + hash2i(i, 2, fgSeed) * 62 + reach * 58;
+    const lean = (hash2i(i, 3, fgSeed) - 0.5) * 34;
+    const by = 652 - hash2i(i, 4, fgSeed) * 14;
+    const tone = hash2i(i, 5, fgSeed);
+    blades.push(
+      `<path d="M ${f(x - 3.4)} ${f(by)} Q ${f(x + lean * 0.2)} ${f(by - h * 0.55)} ${f(x + lean * 1.3)} ${f(by - h * 0.8)} Q ${f(x + lean * 0.35 + 3)} ${f(by - h * 0.45)} ${f(x + 3.4)} ${f(by)} Z" fill="${tone < 0.4 ? "#1f4a45" : tone < 0.75 ? "#2f6247" : "#5c8a42"}"/>`,
     );
+    if (i % 3 === 2) continue;
+    const tx = x + lean;
+    const ty = by - h;
+    const stem = `<path d="M ${f(x)} ${f(by)} Q ${f(x + lean * 0.1)} ${f(by - h * 0.6)} ${f(tx)} ${f(ty)}" stroke="#2f5c41" stroke-width="3" fill="none"/>`;
+    if (leftSide) {
+      let spike = stem;
+      for (let j = 0; j < 11; j++) {
+        const py = ty + j * 3.9;
+        const dx = (j % 2 === 0 ? -1 : 1) * (0.8 + j * 0.34);
+        spike += `<ellipse cx="${f(tx + dx - lean * 0.012 * j)}" cy="${f(py)}" rx="${f(2.3 + j * 0.13)}" ry="4.1" fill="${j < 2 ? "#c3abf6" : j % 3 === 0 ? "#5c3c9e" : "#8663cc"}"/>`;
+      }
+      blooms.push(spike);
+    } else if (tone < 0.66) {
+      const r = 9 + hash2i(i, 6, fgSeed) * 7;
+      blooms.push(
+        stem +
+          `<ellipse cx="${f(tx - r * 0.45)}" cy="${f(ty)}" rx="${f(r * 0.76)}" ry="${f(r * 0.7)}" fill="#f25a34"/>` +
+          `<ellipse cx="${f(tx + r * 0.45)}" cy="${f(ty + 1)}" rx="${f(r * 0.76)}" ry="${f(r * 0.68)}" fill="#da3528"/>` +
+          `<ellipse cx="${f(tx)}" cy="${f(ty + r * 0.18)}" rx="${f(r * 0.8)}" ry="${f(r * 0.5)}" fill="#ff7a45"/>` +
+          `<circle cx="${f(tx)}" cy="${f(ty - r * 0.08)}" r="${f(r * 0.24)}" fill="#35203c"/>`,
+      );
+    } else {
+      let daisy = stem;
+      for (let j = 0; j < 9; j++) {
+        const a = (j / 9) * Math.PI * 2;
+        daisy += `<ellipse cx="${f(tx + Math.cos(a) * 6)}" cy="${f(ty + Math.sin(a) * 4.4)}" rx="4.6" ry="2.4" transform="rotate(${f((a * 180) / Math.PI)} ${f(tx + Math.cos(a) * 6)} ${f(ty + Math.sin(a) * 4.4)})" fill="#fff5dc"/>`;
+      }
+      blooms.push(`${daisy}<circle cx="${f(tx)}" cy="${f(ty)}" r="3.4" fill="#eda42a"/>`);
+    }
   }
-  for (let i = 0; i < 10; i++) {
-    const t = i / 9;
-    const bx = 260 + t * 790;
-    const cpx = bx + (vpX - bx) * 0.25 - 60 * (1 - t);
-    const cpy = 528 - t * 28;
-    const stroke = i % 2 === 0 ? "#b82346" : "#d93c5e";
-    rowPaths.push(
-      `<path d="M ${f(bx)} 656 Q ${f(cpx)} ${f(cpy)} ${f(vpX + 40)} ${f(vpY + 12 + t * 14)}" fill="none" stroke="${stroke}" stroke-width="${f(11 - t * 3)}" opacity="0.68"/>`,
-    );
-  }
-  // Organic painted coral/crimson/blush petal flecks scattered along the foreground pink rows
-  const pinkSeed = hashSeed("flowers-pink-petals");
-  const pinkFlecks: string[] = [];
-  for (let i = 0; i < 180; i++) {
-    const u = hash2i(i, 1, pinkSeed);
-    const v = hash2i(i, 2, pinkSeed);
-    const px = 280 + u * 750;
-    const py = 415 + v * 230;
-    const depth = (py - 410) / 235;
-    const rx = 2.0 + depth * 3.8;
-    const ry = 1.6 + depth * 3.2;
-    const c = hash2i(i, 3, pinkSeed) < 0.55 ? "#ff9eb2" : "#ad1c3e";
-    pinkFlecks.push(`<ellipse cx="${f(px)}" cy="${f(py)}" rx="${f(rx)}" ry="${f(ry)}" fill="${c}" opacity="0.72"/>`);
-  }
-
-  const rowsSvg = wrapSvg(
-    [
-      blurFilter("flr-edge", 1.1),
-      linGrad("fl-pink-field", [
-        [0, "#fa7690"],
-        [0.45, "#f05874"],
-        [1, "#e24364"],
-      ]),
-    ].join(""),
-    `<g filter="url(#flr-edge)">` +
-      `<path d="M -16 302 C 260 326 620 364 1040 398 L 1040 656 L -16 656 Z" fill="url(#fl-pink-field)"/>` +
-      rowPaths.join("") +
-      pinkFlecks.join("") +
+  const bees = ([[636, 400, 1], [756, 352, 0.85], [902, 386, 0.95], [268, 528, 1.15]] as const)
+    .map(
+      ([x, y, k]) =>
+        `<ellipse cx="${f(x - 2 * k)}" cy="${f(y - 6 * k)}" rx="${f(5 * k)}" ry="${f(3.4 * k)}" fill="#fdfbff" opacity="0.92"/>` +
+        `<ellipse cx="${f(x)}" cy="${f(y)}" rx="${f(8 * k)}" ry="${f(5.4 * k)}" fill="#ffc62b"/>` +
+        `<path d="M ${f(x - 1 * k)} ${f(y - 5 * k)} v ${f(10 * k)} M ${f(x + 4 * k)} ${f(y - 4.4 * k)} v ${f(8.8 * k)}" stroke="#3a2140" stroke-width="${f(2.4 * k)}"/>`,
+    )
+    .join("");
+  const bloomsSvg = wrapSvg(
+    blurFilter("flfg-edge", 0.6),
+    `<g filter="url(#flfg-edge)">` +
+      `<path d="M -20 606 C 70 598 180 622 300 662 L -20 662 Z" fill="#234c43"/>` +
+      `<path d="M 724 662 C 828 624 940 600 1044 596 L 1044 662 Z" fill="#234c43"/>` +
+      blades.join("") +
+      blooms.join("") +
+      bees +
       `</g>`,
-  );
-
-  // Foreground sunlit yellow-and-emerald tulip bed clipped cleanly inside the green wedge!
-  const fgWedge = `M -16 408 C 210 412 430 418 666 424 C 546 486 410 568 294 656 L -16 656 Z`;
-  const bloomDots: string[] = [];
-  const stems: string[] = [];
-  const bloomSeed = hashSeed("flowers-blooms");
-  for (let i = 0; i < 190; i++) {
-    const u = hash2i(i, 1, bloomSeed);
-    const v = hash2i(i, 2, bloomSeed);
-    const bx = u * 640 - 10;
-    const by = 434 + v * 212;
-    const depth = (by - 426) / 220;
-    const rx = 2.2 + depth * 4.2;
-    const ry = 3.0 + depth * 6.0;
-    const tone = hash2i(i, 3, bloomSeed);
-    const color = tone < 0.62 ? "#ffe847" : tone < 0.88 ? "#ffca2c" : "#ff6b7c";
-    stems.push(`<line x1="${f(bx)}" y1="${f(by + ry)}" x2="${f(bx + (tone - 0.5) * 4)}" y2="${f(by + ry + 8 + depth * 12)}" stroke="#0b4f3d" stroke-width="${f(1.2 + depth * 1.4)}" opacity="0.65"/>`);
-    bloomDots.push(`<ellipse cx="${f(bx)}" cy="${f(by)}" rx="${f(rx)}" ry="${f(ry)}" fill="${color}"/>`);
-  }
-
-  const fgSvg = wrapSvg(
-    [
-      blurFilter("flfg-edge", 1.0),
-      `<clipPath id="fl-fg-clip"><path d="${fgWedge}"/></clipPath>`,
-      linGrad("fl-meadow-g", [
-        [0, "#f2db38"],
-        [0.24, "#92c42a"],
-        [0.58, "#1f8c56"],
-        [1, "#0d5e48"],
-      ]),
-    ].join(""),
-    `<g filter="url(#flfg-edge)"><g clip-path="url(#fl-fg-clip)">` +
-      `<path d="${fgWedge}" fill="url(#fl-meadow-g)"/>` +
-      `<path d="M -16 408 C 210 412 430 418 666 424 C 632 442 586 456 540 468 C 344 456 140 448 -16 444 Z" fill="#fae042" opacity="0.92"/>` +
-      stems.join("") +
-      bloomDots.join("") +
-      `</g></g>`,
   );
 
   return {
@@ -1445,23 +1713,23 @@ function buildFlowersScene(): SceneJob {
       {
         name: "sky",
         svg: skySvg,
-        qualityOffset: -6,
+        qualityOffset: -8,
         grain: {
           seed: "flowers-sky",
-          shadowTint: [204, 88, 142],
-          highlightTint: [255, 234, 242],
-          fineStrength: 0.3,
+          shadowTint: [34, 70, 156],
+          highlightTint: [214, 234, 255],
+          fineStrength: 0.26,
           toothStrength: 0.05,
           strokeStrength: 0.04,
           strokeStretch: 4,
           strokeAngle: -0.06,
           shadowBoost: 0.4,
-          highlightBoost: 0.3,
-          midLuma: 0.72,
+          highlightBoost: 0.28,
+          midLuma: 0.56,
           edgeRoughness: 0,
           edgeCrispness: 1,
-          chromaJitter: 0.06,
-          grainMaxY: 360,
+          chromaJitter: 0.05,
+          grainMaxY: 372,
         },
       },
       {
@@ -1469,80 +1737,81 @@ function buildFlowersScene(): SceneJob {
         svg: cloudSvg,
         grain: {
           seed: "flowers-cloud",
-          shadowTint: [224, 146, 178],
-          highlightTint: [255, 250, 252],
-          fineStrength: 0.18,
-          toothStrength: 0.06,
-          strokeStrength: 0.06,
+          shadowTint: [228, 150, 136],
+          highlightTint: [255, 253, 244],
+          fineStrength: 0.2,
+          toothStrength: 0.07,
+          strokeStrength: 0.08,
           strokeStretch: 4.5,
-          strokeAngle: 0,
+          strokeAngle: -0.08,
           shadowBoost: 0.6,
           highlightBoost: 0.2,
-          midLuma: 0.92,
+          midLuma: 0.9,
           edgeRoughness: 0.9,
-          edgeCrispness: 1.55,
-          chromaJitter: 0.03,
+          edgeCrispness: 1.6,
+          chromaJitter: 0.04,
         },
       },
       {
         name: "far-hills",
         svg: farHillsSvg,
+        qualityOffset: -4,
         grain: {
           seed: "flowers-hills",
-          shadowTint: [8, 58, 86],
-          highlightTint: [148, 212, 238],
-          fineStrength: 0.34,
-          toothStrength: 0.08,
-          strokeStrength: 0.14,
+          shadowTint: [34, 72, 118],
+          highlightTint: [204, 232, 238],
+          fineStrength: 0.3,
+          toothStrength: 0.07,
+          strokeStrength: 0.12,
           strokeStretch: 4.5,
-          strokeAngle: 0.18,
-          shadowBoost: 0.68,
-          highlightBoost: 0.35,
-          midLuma: 0.46,
+          strokeAngle: 0.16,
+          shadowBoost: 0.55,
+          highlightBoost: 0.3,
+          midLuma: 0.55,
           edgeRoughness: 0.55,
           edgeCrispness: 2.3,
+          chromaJitter: 0.06,
+        },
+      },
+      {
+        name: "terraces",
+        svg: terracesSvg,
+        qualityOffset: 4,
+        grain: {
+          seed: "flowers-terraces",
+          shadowTint: [56, 30, 96],
+          highlightTint: [255, 238, 176],
+          fineStrength: 0.28,
+          toothStrength: 0.08,
+          strokeStrength: 0.1,
+          strokeStretch: 4,
+          strokeAngle: (x) => Math.atan(0.0012 * (x - 566)),
+          shadowBoost: 0.5,
+          highlightBoost: 0.3,
+          midLuma: 0.52,
+          edgeRoughness: 0.4,
+          edgeCrispness: 2.5,
           chromaJitter: 0.07,
         },
       },
       {
-        name: "rows",
-        svg: rowsSvg,
-        qualityOffset: 2,
+        name: "blooms",
+        svg: bloomsSvg,
+        qualityOffset: 4,
         grain: {
-          seed: "flowers-rows",
-          shadowTint: [146, 22, 58],
-          highlightTint: [255, 196, 206],
-          fineStrength: 0.36,
+          seed: "flowers-near",
+          shadowTint: [28, 24, 74],
+          highlightTint: [255, 232, 176],
+          fineStrength: 0.3,
           toothStrength: 0.08,
-          strokeStrength: 0.18,
-          strokeStretch: 6.5,
-          strokeAngle: (x, y) => Math.atan2(398 - y, 975 - x),
-          shadowBoost: 0.65,
-          highlightBoost: 0.38,
-          midLuma: 0.56,
-          edgeRoughness: 0.48,
-          edgeCrispness: 2.5,
-          chromaJitter: 0.08,
-        },
-      },
-      {
-        name: "foreground",
-        svg: fgSvg,
-        qualityOffset: 2,
-        grain: {
-          seed: "flowers-fg",
-          shadowTint: [8, 72, 52],
-          highlightTint: [255, 248, 152],
-          fineStrength: 0.34,
-          toothStrength: 0.09,
-          strokeStrength: 0.14,
+          strokeStrength: 0.12,
           strokeStretch: 3.2,
-          strokeAngle: 1.45,
-          shadowBoost: 0.62,
-          highlightBoost: 0.4,
-          midLuma: 0.54,
-          edgeRoughness: 0.55,
-          edgeCrispness: 2.3,
+          strokeAngle: 1.4,
+          shadowBoost: 0.55,
+          highlightBoost: 0.35,
+          midLuma: 0.5,
+          edgeRoughness: 0.4,
+          edgeCrispness: 2.5,
           chromaJitter: 0.08,
         },
       },
@@ -1887,145 +2156,283 @@ function buildForestScene(): SceneJob {
 
 /* ---------------------------------------------------------------------------- Scene 5: EVENING */
 
-/** Evening field with warm sky: periwinkle-to-peach twilight, golden-rose mountain dome, indigo valley mist, cozy lit cottage, glowing amber-rose meadow. */
+const SHORE = 386;
+const MOON_X = 724;
+const MOON_Y = 258;
+
+/** A thin brushed cloud with tapered ends. */
+function streak(cx: number, cy: number, w: number, h: number, fill: string, opacity: number): string {
+  return (
+    `<path d="M ${f(cx - w / 2)} ${f(cy)} C ${f(cx - w / 4)} ${f(cy - h)} ${f(cx + w / 6)} ${f(cy - h * 0.8)} ${f(cx + w / 2)} ${f(cy - h * 0.1)} ` +
+    `C ${f(cx + w / 6)} ${f(cy + h * 0.42)} ${f(cx - w / 5)} ${f(cy + h * 0.56)} ${f(cx - w / 2)} ${f(cy)} Z" fill="${fill}" opacity="${opacity}"/>`
+  );
+}
+
+/** A lake at last light: low moon, violet ranges, a red rowing boat and reeds on the near shore. */
 function buildEveningScene(): SceneJob {
+  const stars: string[] = [];
+  const starSeed = hashSeed("evening-stars");
+  for (let i = 0; i < 34; i++) {
+    const x = hash2i(i, 1, starSeed) * W;
+    const y = 16 + hash2i(i, 2, starSeed) * 128;
+    const r = 0.8 + hash2i(i, 3, starSeed) * 1.2;
+    stars.push(`<circle cx="${f(x)}" cy="${f(y)}" r="${f(r)}" fill="#fdeedc" opacity="${f(0.9 - (y / 180) * 0.7)}"/>`);
+  }
   const skySvg = wrapSvg(
     [
-      linGrad("ev-sky", [
-        [0, "#3b6ea8"],
-        [0.34, "#6796c9"],
-        [0.62, "#c6b8cf"],
-        [0.82, "#f4b9a8"],
-        [1, "#fdd39a"],
-      ]),
-      radGrad(
-        "ev-glow",
+      linGrad(
+        "ev-sky",
         [
-          [0, "#ffe49e", 0.56],
-          [0.55, "#f7a8a4", 0.2],
-          [1, "#f7a8a4", 0],
+          [0, "#172257"],
+          [0.3, "#33397c"],
+          [0.54, "#6d5290"],
+          [0.73, "#c06d85"],
+          [0.88, "#f0956c"],
+          [1, "#ffcb82"],
         ],
-        'cx="0.62" cy="0.56" r="0.55"',
+        `gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2="${SHORE}"`,
+      ),
+      radGrad(
+        "ev-halo",
+        [
+          [0, "#ffeab6", 0.72],
+          [0.34, "#ffd2a0", 0.34],
+          [1, "#ffb88c", 0],
+        ],
+        `gradientUnits="userSpaceOnUse" cx="${MOON_X}" cy="${MOON_Y}" r="150"`,
       ),
     ].join(""),
     `<rect width="${W}" height="${H}" fill="url(#ev-sky)"/>` +
-      `<rect width="${W}" height="${H}" fill="url(#ev-glow)"/>`,
+      stars.join("") +
+      `<rect width="${W}" height="${SHORE}" fill="url(#ev-halo)"/>` +
+      `<circle cx="${MOON_X}" cy="${MOON_Y}" r="37" fill="#fff2cc"/>` +
+      `<circle cx="${MOON_X - 12}" cy="${MOON_Y - 8}" r="9" fill="#f3d9a6" opacity="0.72"/>` +
+      `<circle cx="${MOON_X + 13}" cy="${MOON_Y + 9}" r="6" fill="#f3d9a6" opacity="0.66"/>` +
+      `<circle cx="${MOON_X + 6}" cy="${MOON_Y - 18}" r="3.6" fill="#f3d9a6" opacity="0.6"/>`,
   );
 
   const cloudSvg = wrapSvg(
-    [blurFilter("evc-soft", 9)].join(""),
+    blurFilter("evc-soft", 2.6),
     `<g filter="url(#evc-soft)">` +
-      `<path d="M 140 156 C 218 118 338 116 426 144 C 482 132 548 136 594 156 C 534 176 416 184 284 180 C 204 178 158 170 140 156 Z" fill="#ffe2cc" opacity="0.86"/>` +
-      `<ellipse cx="348" cy="144" rx="110" ry="22" fill="#fff2de" opacity="0.8"/>` +
-      `<path d="M 650 130 C 724 106 832 104 926 126 C 870 144 764 152 650 130 Z" fill="#f7c8c2" opacity="0.72"/>` +
+      streak(190, 196, 430, 22, "#d97f90", 0.86) +
+      streak(152, 208, 260, 12, "#ffbd94", 0.9) +
+      streak(520, 142, 250, 12, "#9a6a9e", 0.8) +
+      streak(900, 198, 360, 20, "#c9768e", 0.84) +
+      streak(950, 212, 220, 10, "#ffb58e", 0.92) +
+      streak(760, 286, 230, 10, "#ffc796", 0.88) +
+      streak(86, 114, 240, 10, "#6f5b98", 0.7) +
+      streak(430, 274, 200, 8, "#ffc796", 0.72) +
       `</g>`,
   );
 
-  const domeSil = organicRidgePath(
-    [
-      [-16, 266],
-      [104, 210],
-      [226, 166],
-      [348, 198],
-      [482, 246],
-      [624, 286],
-      [764, 260],
-      [902, 232],
-      [1040, 248],
-    ],
-    470,
-    "evening-dome",
-    4.0,
-  );
+  const backRange: readonly (readonly [number, number])[] = [
+    [-16, 296], [76, 262], [178, 228], [286, 274], [384, 322], [470, 298], [566, 326], [668, 350], [772, 336], [862, 292], [944, 256], [1040, 286],
+  ];
+  const frontRange: readonly (readonly [number, number])[] = [
+    [-16, 340], [94, 322], [208, 350], [330, 372], [452, 352], [586, 372], [704, 378], [832, 350], [946, 326], [1040, 338],
+  ];
+  const backSil = organicRidgePath(backRange, SHORE + 2, "evening-back", 3.4);
+  const frontSil = organicRidgePath(frontRange, SHORE + 2, "evening-front", 2.6);
 
-  const farHillsSvg = wrapSvg(
+  const treeSeed = hashSeed("evening-shore-trees");
+  const trees: string[] = [];
+  let tx = -6;
+  for (let i = 0; tx < W + 10; i++) {
+    const low = tx > 600 && tx < 840 ? 0.45 : tx > 150 && tx < 300 ? 0.55 : 1;
+    const h = (9 + hash2i(i, 1, treeSeed) * 26) * low;
+    const w = 6 + hash2i(i, 2, treeSeed) * 7;
+    const base = SHORE - 1;
+    if (hash2i(i, 3, treeSeed) < 0.68) {
+      trees.push(
+        `<path d="M ${f(tx)} ${f(base - h)} L ${f(tx + w * 0.34)} ${f(base - h * 0.62)} L ${f(tx + w * 0.22)} ${f(base - h * 0.62)} L ${f(tx + w * 0.56)} ${f(base - h * 0.26)} L ${f(tx + w * 0.36)} ${f(base - h * 0.26)} L ${f(tx + w * 0.72)} ${f(base)} L ${f(tx - w * 0.72)} ${f(base)} L ${f(tx - w * 0.36)} ${f(base - h * 0.26)} L ${f(tx - w * 0.56)} ${f(base - h * 0.26)} L ${f(tx - w * 0.22)} ${f(base - h * 0.62)} L ${f(tx - w * 0.34)} ${f(base - h * 0.62)} Z" fill="#141e48"/>`,
+      );
+    } else {
+      trees.push(`<ellipse cx="${f(tx)}" cy="${f(base - h * 0.4)}" rx="${f(w)}" ry="${f(h * 0.5)}" fill="#1c2753"/>`);
+    }
+    tx += 6 + hash2i(i, 4, treeSeed) * 10;
+  }
+  const boathouse =
+    `<rect x="196" y="364" width="52" height="23" fill="#2b2250"/>` +
+    `<path d="M 189 366 L 222 345 L 255 366 Z" fill="#141a40"/>` +
+    `<path d="M 189 366 L 222 345 L 222 350 L 197 366 Z" fill="#7b5a86"/>` +
+    `<rect x="205" y="370" width="11" height="11" fill="#ffd774"/>` +
+    `<path d="M 210.5 370 v 11 M 205 375.5 h 11" stroke="#7a4a3c" stroke-width="1.4"/>` +
+    `<rect x="229" y="371" width="12" height="16" fill="#171b42"/>`;
+
+  const farShoreSvg = wrapSvg(
     [
-      blurFilter("evh-edge", 2.0),
-      blurFilter("evh-soft", 18),
-      `<clipPath id="evh-clip"><path d="${domeSil}"/></clipPath>`,
-      linGrad(
-        "ev-dome-grad",
-        [
-          [0, "#f7a29e"],
-          [0.34, "#f6c98e"],
-          [0.64, "#fae034"],
-          [1, "#f2b824"],
-        ],
-        'x1="0" y1="0.2" x2="1" y2="0.6"',
-      ),
+      blurFilter("evs-edge", 0.9),
+      `<clipPath id="evs-back"><path d="${backSil}"/></clipPath>`,
+      linGrad("ev-back", [[0, "#8c6297"], [0.6, "#6a5590"], [1, "#54508a"]]),
+      linGrad("ev-front", [[0, "#47427a"], [1, "#29305f"]]),
     ].join(""),
-    `<g filter="url(#evh-edge)"><g clip-path="url(#evh-clip)">` +
-      `<path d="${domeSil}" fill="url(#ev-dome-grad)"/>` +
-      `<g filter="url(#evh-soft)">` +
-      `<path d="M -16 266 C 88 212 168 176 226 166 C 276 254 316 336 364 468 L -16 468 Z" fill="#f7969e" opacity="0.72"/>` +
-      `<ellipse cx="580" cy="316" rx="340" ry="118" fill="#ffdf24" opacity="0.86"/>` +
-      `<ellipse cx="290" cy="436" rx="310" ry="74" fill="#2d3b9e" opacity="0.82"/>` +
-      `<ellipse cx="640" cy="442" rx="260" ry="62" fill="#18609c" opacity="0.68"/>` +
-      `<ellipse cx="890" cy="426" rx="190" ry="58" fill="#158f68" opacity="0.64"/>` +
-      `</g></g></g>`,
-  );
-
-  // Painterly organic pastel foliage grove + charming whitewashed farmhouse with chimney & eave shadow
-  const nearHillsSvg = wrapSvg(
-    [blurFilter("evn-soft", 7), blurFilter("evn-house", 0.65)].join(""),
-    `<g filter="url(#evn-soft)">` +
-      `<path d="${organicBlobPath(318, 444, 68, 36, "evb1", 14, 0.28)}" fill="#1e3c8a" opacity="0.86"/>` +
-      `<path d="${organicBlobPath(406, 448, 54, 34, "evb2", 14, 0.3)}" fill="#d43554" opacity="0.8"/>` +
-      `<path d="${organicBlobPath(516, 452, 92, 32, "evb3", 14, 0.28)}" fill="#188c66" opacity="0.78"/>` +
-      `<path d="${organicBlobPath(776, 446, 134, 36, "evb4", 16, 0.26)}" fill="#1c9e6c" opacity="0.76"/>` +
+    `<g filter="url(#evs-edge)">` +
+      `<path d="${backSil}" fill="url(#ev-back)"/>` +
+      `<g clip-path="url(#evs-back)">` +
+      `<path d="M 178 228 C 206 244 238 252 286 274 C 322 290 356 306 386 324 L 420 392 L 300 392 C 286 352 262 336 244 312 C 228 292 204 270 178 228 Z" fill="#b0709a" opacity="0.62"/>` +
+      `<path d="M 178 228 C 190 262 176 284 150 302 C 166 300 184 292 196 280 C 204 306 226 324 252 340 C 232 300 220 262 178 228 Z" fill="#c98298" opacity="0.42"/>` +
+      `<path d="M 944 256 C 918 268 890 278 862 292 C 832 310 804 326 772 338 L 760 392 L 866 392 C 872 356 896 340 906 318 C 920 298 934 282 944 256 Z" fill="#b0709a" opacity="0.62"/>` +
+      `<path d="M 470 298 C 446 310 418 316 384 322 L 372 392 L 428 392 C 432 352 452 336 470 298 Z" fill="#a36c99" opacity="0.5"/>` +
       `</g>` +
-      `<g filter="url(#evn-house)">` +
-      `<polygon points="24,418 112,418 112,468 24,468" fill="#ece2cc"/>` +
-      `<rect x="24" y="418" width="88" height="5" fill="#9c8c78" opacity="0.6"/>` +
-      `<polygon points="16,420 96,420 82,394 12,394" fill="#ea4435"/>` +
-      `<polygon points="82,394 96,420 116,420 100,394" fill="#b82c26"/>` +
-      `<rect x="186" y="362" width="11" height="22" fill="#d4c6b0"/>` +
-      `<rect x="184" y="360" width="15" height="3.5" fill="#b82c26"/>` +
-      `<polygon points="94,404 198,404 198,468 94,468" fill="#f7eedc"/>` +
-      `<polygon points="198,404 238,404 238,468 198,468" fill="#d4c6b0"/>` +
-      `<rect x="94" y="404" width="144" height="5" fill="#9c8c78" opacity="0.6"/>` +
-      `<polygon points="86,406 188,406 170,374 78,374" fill="#ef4636"/>` +
-      `<polygon points="170,374 188,406 244,406 218,374" fill="#ba2b24"/>` +
-      `<rect x="116" y="420" width="14" height="16" rx="1.5" fill="#f5c636"/>` +
-      `<rect x="148" y="420" width="14" height="16" rx="1.5" fill="#3ba868"/>` +
-      `<rect x="176" y="420" width="12" height="16" rx="1.5" fill="#f5c636"/>` +
-      `<rect x="164" y="446" width="14" height="22" rx="1.5" fill="#df2d44"/>` +
-      `<rect x="128" y="448" width="12" height="14" rx="1.5" fill="#2c8c58"/>` +
-      `<rect x="52" y="438" width="12" height="14" rx="1.5" fill="#f5c636"/>` +
+      `<path d="${frontSil}" fill="url(#ev-front)"/>` +
+      trees.join("") +
+      boathouse +
+      `<rect x="-10" y="${SHORE - 3}" width="${W + 20}" height="6" fill="#131b42"/>` +
       `</g>`,
   );
 
-  const fieldSil = organicRidgePath(
+  // Lake: mirrored ranges, broken by ripples, with the moon's ladder of light and the boat.
+  const mirror = (points: readonly (readonly [number, number])[], squash: number) =>
+    `M -20 ${SHORE} ${points.map(([x, y]) => `L ${f(x)} ${f(SHORE + (SHORE - y) * squash)}`).join(" ")} L ${W + 20} ${SHORE} Z`;
+  const lakeSeed = hashSeed("evening-ripples");
+  const ripples: string[] = [];
+  for (let i = 0; i < 260; i++) {
+    const depth = Math.pow(hash2i(i, 1, lakeSeed), 1.35);
+    const y = SHORE + 6 + depth * 252;
+    const x = hash2i(i, 2, lakeSeed) * (W + 80) - 40;
+    const len = 10 + depth * 66 * (0.4 + hash2i(i, 3, lakeSeed));
+    const tone = hash2i(i, 4, lakeSeed);
+    const color =
+      depth < 0.22
+        ? tone < 0.55 ? "#ffdca0" : "#f59a80"
+        : depth < 0.55
+          ? tone < 0.5 ? "#e8909a" : "#453f7c"
+          : tone < 0.5 ? "#8a74b4" : "#151d4a";
+    ripples.push(
+      `<path d="M ${f(x - len / 2)} ${f(y)} h ${f(len)}" stroke="${color}" stroke-width="${f(1.1 + depth * 2.4)}" stroke-linecap="round" opacity="${f(0.34 + hash2i(i, 5, lakeSeed) * 0.5)}"/>`,
+    );
+  }
+  const glade: string[] = [];
+  let gy = SHORE + 6;
+  for (let i = 0; i < 38; i++) {
+    const spread = 7 + i * 2.1;
+    const pieces = 1 + Math.floor(hash2i(i, 6, lakeSeed) * 3);
+    for (let j = 0; j < pieces; j++) {
+      const w = (5 + hash2i(i * 5 + j, 7, lakeSeed) * (16 + i * 1.5)) * (j === 0 ? 1.3 : 0.6);
+      const x = MOON_X + (hash2i(i * 5 + j, 8, lakeSeed) - 0.5) * spread * (j === 0 ? 0.7 : 2.4);
+      const y = gy + (hash2i(i * 5 + j, 9, lakeSeed) - 0.5) * 4;
+      glade.push(
+        `<path d="M ${f(x - w / 2)} ${f(y)} h ${f(w)}" stroke="${j === 0 ? "#fff0c4" : "#ffc59a"}" stroke-width="${f(1.5 + i * 0.08)}" stroke-linecap="round" opacity="${f((j === 0 ? 0.96 : 0.74) - i * 0.015)}"/>`,
+      );
+    }
+    gy += 4.4 + i * 0.13;
+  }
+  const boat =
+    // reflection
+    `<path d="M 352 522 C 376 546 408 552 448 550 C 492 548 522 536 536 520 C 494 528 400 530 352 522 Z" fill="#9a3350" opacity="0.62"/>` +
+    `<path d="M 372 558 h 118 M 398 568 h 66 M 520 548 h 20" stroke="#b44a5c" stroke-width="3" stroke-linecap="round" opacity="0.6"/>` +
+    `<path d="M 340 486 C 392 474 496 472 546 478 C 522 492 476 497 432 497 C 392 497 362 494 340 486 Z" fill="#3e1838"/>` +
+    // oar resting over the side
+    `<path d="M 452 480 L 356 528" stroke="#e7b677" stroke-width="4.5" stroke-linecap="round"/>` +
+    `<ellipse cx="346" cy="533" rx="17" ry="5.5" transform="rotate(-27 346 533)" fill="#e7b677"/>` +
+    // hull
+    `<path d="M 340 486 C 362 494 392 497 432 497 C 476 497 522 492 546 478 C 532 510 500 523 446 523 C 394 523 360 512 340 486 Z" fill="#e2563c"/>` +
+    `<path d="M 356 508 C 380 519 410 523 446 523 C 486 523 514 516 530 502 C 500 511 470 512 440 512 C 406 512 378 511 356 508 Z" fill="#a42f42"/>` +
+    `<path d="M 340 486 C 362 494 392 497 432 497 C 476 497 522 492 546 478" fill="none" stroke="#ffe4bc" stroke-width="4" stroke-linecap="round"/>` +
+    `<path d="M 398 481 L 404 495 M 462 478 L 466 495" stroke="#f0bd80" stroke-width="5" stroke-linecap="round"/>` +
+    // lantern on the stern post
+    `<path d="M 530 482 L 534 446" stroke="#2a1736" stroke-width="3.5" stroke-linecap="round"/>` +
+    `<circle cx="535" cy="447" r="26" fill="url(#ev-lamp)"/>` +
+    `<rect x="529" y="440" width="12" height="15" rx="3" fill="#ffdd7c"/>` +
+    `<rect x="527" y="437" width="16" height="4" rx="2" fill="#2a1736"/>` +
+    // its light on the water
+    `<path d="M 522 532 h 26 M 528 543 h 14 M 524 556 h 20" stroke="#ffd98c" stroke-width="3" stroke-linecap="round" opacity="0.8"/>`;
+
+  const lakeSvg = wrapSvg(
     [
-      [-16, 464],
-      [180, 460],
-      [380, 462],
-      [580, 456],
-      [780, 460],
-      [1040, 454],
-    ],
-    656,
-    "evening-field-sil",
-    1.8,
-  );
-  const fieldSvg = wrapSvg(
-    [
-      blurFilter("evf-edge", 1.2),
-      blurFilter("evf-soft", 26),
-      `<clipPath id="evf-clip"><path d="${fieldSil}"/></clipPath>`,
-      linGrad("ev-field-base", [
-        [0, "#fde030"],
-        [0.42, "#fca826"],
-        [1, "#eb6628"],
-      ]),
+      blurFilter("evl-edge", 0.7),
+      blurFilter("evl-mirror", 2.2),
+      linGrad(
+        "ev-lake",
+        [
+          [0, "#fbb47e"],
+          [0.14, "#d9827f"],
+          [0.34, "#8f5f92"],
+          [0.62, "#474381"],
+          [1, "#1a2252"],
+        ],
+        `gradientUnits="userSpaceOnUse" x1="0" y1="${SHORE}" x2="0" y2="${H}"`,
+      ),
+      radGrad("ev-lamp", [[0, "#ffd873", 0.8], [1, "#ffb060", 0]]),
     ].join(""),
-    `<g filter="url(#evf-edge)"><g clip-path="url(#evf-clip)">` +
-      `<path d="${fieldSil}" fill="url(#ev-field-base)"/>` +
-      `<g filter="url(#evf-soft)">` +
-      `<ellipse cx="836" cy="596" rx="310" ry="118" fill="#f25288" opacity="0.82"/>` +
-      `<ellipse cx="640" cy="510" rx="190" ry="64" fill="#ffe6b2" opacity="0.62"/>` +
-      `<ellipse cx="180" cy="594" rx="280" ry="96" fill="#f26e22" opacity="0.64"/>` +
-      `</g></g></g>`,
+    `<g filter="url(#evl-edge)">` +
+      `<rect x="-10" y="${SHORE}" width="${W + 20}" height="${H - SHORE + 12}" fill="url(#ev-lake)"/>` +
+      `<g filter="url(#evl-mirror)">` +
+      `<path d="${mirror(backRange, 0.74)}" fill="#6b4f8a" opacity="0.46"/>` +
+      `<path d="${mirror(frontRange, 0.9)}" fill="#2c2c62" opacity="0.72"/>` +
+      `<path d="M 214 ${SHORE + 6} h 4 v 26 h -4 Z M 207 ${SHORE + 36} h 12 v 5 h -12 Z M 210 ${SHORE + 47} h 7 v 4 h -7 Z" fill="#ffcf6e" opacity="0.7"/>` +
+      `</g>` +
+      ripples.join("") +
+      glade.join("") +
+      `<path d="M 232 ${SHORE - 4} L 256 ${SHORE - 4} L 336 ${SHORE + 25} L 296 ${SHORE + 27} Z" fill="#5a3f66"/>` +
+      `<path d="M 296 ${SHORE + 27} L 336 ${SHORE + 25} L 336 ${SHORE + 31} L 296 ${SHORE + 33} Z M 232 ${SHORE - 4} L 296 ${SHORE + 27} L 296 ${SHORE + 33} L 232 ${SHORE + 2} Z" fill="#191a44"/>` +
+      `<path d="M 262 ${SHORE + 17} v 14 M 299 ${SHORE + 31} v 17 M 333 ${SHORE + 29} v 16" stroke="#191a44" stroke-width="5" stroke-linecap="round"/>` +
+      `<path d="M 292 ${SHORE + 52} h 14 M 328 ${SHORE + 49} h 11 M 256 ${SHORE + 35} h 12" stroke="#1d1f4c" stroke-width="3" stroke-linecap="round" opacity="0.7"/>` +
+      boat +
+      `</g>`,
+  );
+
+  // Near shore: two reed beds, cattails and a few lily pads.
+  const reedSeed = hashSeed("evening-reeds");
+  const reeds: string[] = [];
+  const clump = (offset: number, count: number, x0: number, span: number, tall: number, towards: 1 | -1) => {
+    for (let i = offset; i < offset + count; i++) {
+      const u = Math.pow(hash2i(i, 1, reedSeed), 1.5);
+      const x = x0 + towards * u * span;
+      const h = (44 + hash2i(i, 2, reedSeed) * tall) * (1 - u * 0.55);
+      const lean = (hash2i(i, 3, reedSeed) - 0.42) * 0.46 * h * towards;
+      const by = 660 - hash2i(i, 4, reedSeed) * 12;
+      const tone = hash2i(i, 5, reedSeed);
+      const fill = tone < 0.5 ? "#0f1734" : tone < 0.8 ? "#1d2c4c" : tone < 0.93 ? "#33506a" : "#b9784f";
+      reeds.push(
+        `<path d="M ${f(x - 4)} ${f(by)} Q ${f(x + lean * 0.14)} ${f(by - h * 0.66)} ${f(x + lean)} ${f(by - h)} Q ${f(x + lean * 0.3 + 4)} ${f(by - h * 0.55)} ${f(x + 4)} ${f(by)} Z" fill="${fill}"/>`,
+      );
+      if (i % 11 === 3) {
+        const tipX = x + lean * 0.5;
+        const tipY = by - h - 12;
+        const angle = f((Math.atan2(lean * 0.5, h) * 180) / Math.PI);
+        reeds.push(
+          `<path d="M ${f(x)} ${f(by)} Q ${f(x + lean * 0.06)} ${f(by - h * 0.6)} ${f(tipX)} ${f(tipY)}" stroke="#131c3a" stroke-width="3" fill="none"/>` +
+            `<g transform="rotate(${angle} ${f(tipX)} ${f(tipY)})">` +
+            `<path d="M ${f(tipX)} ${f(tipY - 24)} v -16" stroke="#131c3a" stroke-width="2.4" stroke-linecap="round"/>` +
+            `<rect x="${f(tipX - 6)}" y="${f(tipY - 25)}" width="12" height="34" rx="6" fill="#6d3440"/>` +
+            `<rect x="${f(tipX - 4)}" y="${f(tipY - 22)}" width="4" height="27" rx="2" fill="#d57d52"/>` +
+            `</g>`,
+        );
+      }
+    }
+  };
+  clump(0, 92, -8, 250, 236, 1);
+  clump(200, 66, W + 8, 220, 178, -1);
+  const pads = ([[262, 612, 27], [318, 630, 18], [224, 590, 15], [806, 628, 22], [756, 612, 13]] as const)
+    .map(
+      ([x, y, r]) =>
+        `<path d="M ${f(x)} ${f(y)} L ${f(x + r * 0.9)} ${f(y - r * 0.18)} A ${f(r)} ${f(r * 0.34)} 0 1 0 ${f(x + r * 0.7)} ${f(y - r * 0.28)} Z" fill="#2d5568"/>` +
+        `<path d="M ${f(x - r * 0.7)} ${f(y - r * 0.08)} q ${f(r * 0.6)} ${f(-r * 0.24)} ${f(r * 1.3)} ${f(-r * 0.06)}" stroke="#7fb3a8" stroke-width="2" fill="none" opacity="0.7"/>`,
+    )
+    .join("");
+  const bud =
+    `<path d="M 262 609 C 252 598 256 588 263 582 C 270 588 274 598 264 609 Z" fill="#ffe0d2"/>` +
+    `<path d="M 262 609 C 248 606 246 598 248 592 C 256 594 261 600 262 609 Z M 264 609 C 278 606 280 598 278 592 C 270 594 265 600 264 609 Z" fill="#f2a0a8"/>`;
+  const reedsSvg = wrapSvg(
+    blurFilter("evr-edge", 0.6),
+    `<g filter="url(#evr-edge)">` +
+      pads +
+      bud +
+      `<path d="M -20 604 C 60 590 150 610 238 662 L -20 662 Z" fill="#0f1734"/>` +
+      `<path d="M 808 662 C 872 622 954 606 1044 592 L 1044 662 Z" fill="#0f1734"/>` +
+      reeds.join("") +
+      // heron waiting in the shallows
+      `<path d="M 838 596 L 834 634 M 854 596 L 858 616 L 850 634" stroke="#d9a45c" stroke-width="3.4" fill="none" stroke-linecap="round"/>` +
+      `<path d="M 880 576 C 866 556 836 556 822 572 C 810 584 806 590 794 604 C 820 600 850 602 864 594 C 874 590 880 584 880 576 Z" fill="#b9bfe0"/>` +
+      `<path d="M 862 566 C 848 576 828 590 794 604 C 830 598 852 592 866 582 Z" fill="#6f75a8"/>` +
+      `<path d="M 872 572 C 892 558 878 546 866 536 C 854 524 860 510 874 510" stroke="#c9cdea" stroke-width="7" fill="none" stroke-linecap="round"/>` +
+      `<ellipse cx="876" cy="511" rx="10" ry="7" fill="#d5d8f0"/>` +
+      `<path d="M 884 509 L 916 516 L 883 516 Z" fill="#e8a94e"/>` +
+      `<path d="M 884 507 C 872 502 862 504 852 512 C 864 508 874 510 882 511 Z" fill="#22284e"/>` +
+      `<circle cx="879" cy="510" r="1.8" fill="#14193a"/>` +
+      `<path d="M 816 638 h 40 M 842 646 h 30" stroke="#a88ab4" stroke-width="2.4" stroke-linecap="round" opacity="0.7"/>` +
+      `</g>`,
   );
 
   return {
@@ -2034,23 +2441,23 @@ function buildEveningScene(): SceneJob {
       {
         name: "sky",
         svg: skySvg,
-        qualityOffset: -6,
+        qualityOffset: -8,
         grain: {
           seed: "evening-sky",
-          shadowTint: [42, 76, 146],
-          highlightTint: [255, 224, 194],
-          fineStrength: 0.3,
+          shadowTint: [30, 40, 108],
+          highlightTint: [255, 216, 188],
+          fineStrength: 0.24,
           toothStrength: 0.05,
           strokeStrength: 0.04,
-          strokeStretch: 4.0,
+          strokeStretch: 4,
           strokeAngle: -0.05,
-          shadowBoost: 0.45,
-          highlightBoost: 0.3,
-          midLuma: 0.62,
+          shadowBoost: 0.4,
+          highlightBoost: 0.26,
+          midLuma: 0.55,
           edgeRoughness: 0,
           edgeCrispness: 1,
-          chromaJitter: 0.08,
-          grainMaxY: 360,
+          chromaJitter: 0.07,
+          grainMaxY: SHORE,
         },
       },
       {
@@ -2058,81 +2465,81 @@ function buildEveningScene(): SceneJob {
         svg: cloudSvg,
         grain: {
           seed: "evening-cloud",
-          shadowTint: [176, 126, 168],
-          highlightTint: [255, 244, 228],
-          fineStrength: 0.2,
+          shadowTint: [132, 78, 134],
+          highlightTint: [255, 232, 204],
+          fineStrength: 0.24,
           toothStrength: 0.07,
-          strokeStrength: 0.07,
-          strokeStretch: 4.5,
-          strokeAngle: -0.08,
-          shadowBoost: 0.65,
+          strokeStrength: 0.12,
+          strokeStretch: 6.5,
+          strokeAngle: -0.03,
+          shadowBoost: 0.6,
           highlightBoost: 0.25,
-          midLuma: 0.86,
+          midLuma: 0.7,
           edgeRoughness: 0.94,
           edgeCrispness: 1.5,
           chromaJitter: 0.05,
         },
       },
       {
-        name: "far-hills",
-        svg: farHillsSvg,
+        name: "far-shore",
+        svg: farShoreSvg,
         grain: {
-          seed: "evening-dome",
-          shadowTint: [48, 36, 146],
-          highlightTint: [255, 242, 166],
-          fineStrength: 0.42,
-          toothStrength: 0.09,
-          strokeStrength: 0.14,
-          strokeStretch: 4.2,
-          strokeAngle: 0.28,
-          shadowBoost: 0.78,
-          highlightBoost: 0.38,
-          midLuma: 0.64,
-          edgeRoughness: 0.68,
-          edgeCrispness: 2.0,
-          chromaJitter: 0.11,
-        },
-      },
-      {
-        name: "near-hills",
-        svg: nearHillsSvg,
-        qualityOffset: 2,
-        grain: {
-          seed: "evening-near",
-          shadowTint: [28, 38, 118],
-          highlightTint: [255, 236, 184],
-          fineStrength: 0.32,
+          seed: "evening-shore",
+          shadowTint: [22, 22, 74],
+          highlightTint: [240, 170, 176],
+          fineStrength: 0.34,
           toothStrength: 0.08,
-          strokeStrength: 0.1,
-          strokeStretch: 3.5,
-          strokeAngle: 0.1,
+          strokeStrength: 0.14,
+          strokeStretch: 4,
+          strokeAngle: 0.5,
           shadowBoost: 0.6,
-          highlightBoost: 0.3,
-          midLuma: 0.56,
-          edgeRoughness: 0.52,
+          highlightBoost: 0.34,
+          midLuma: 0.4,
+          edgeRoughness: 0.55,
           edgeCrispness: 2.4,
           chromaJitter: 0.08,
         },
       },
       {
-        name: "field",
-        svg: fieldSvg,
-        qualityOffset: 2,
+        name: "lake",
+        svg: lakeSvg,
+        qualityOffset: 3,
         grain: {
-          seed: "evening-field",
-          shadowTint: [198, 42, 74],
-          highlightTint: [255, 246, 160],
-          fineStrength: 0.4,
-          toothStrength: 0.08,
-          strokeStrength: 0.14,
-          strokeStretch: 5.5,
-          strokeAngle: -0.05,
-          shadowBoost: 0.65,
-          highlightBoost: 0.4,
-          midLuma: 0.66,
-          edgeRoughness: 0.5,
-          edgeCrispness: 2.4,
-          chromaJitter: 0.1,
+          seed: "evening-lake",
+          shadowTint: [28, 28, 88],
+          highlightTint: [255, 210, 168],
+          fineStrength: 0.28,
+          toothStrength: 0.06,
+          strokeStrength: 0.15,
+          strokeStretch: 8,
+          strokeAngle: 0,
+          shadowBoost: 0.5,
+          highlightBoost: 0.36,
+          midLuma: 0.5,
+          edgeRoughness: 0.35,
+          edgeCrispness: 2.8,
+          chromaJitter: 0.08,
+        },
+      },
+      {
+        name: "reeds",
+        svg: reedsSvg,
+        qualityOffset: 4,
+        grain: {
+          seed: "evening-reeds",
+          shadowTint: [8, 10, 34],
+          highlightTint: [168, 150, 196],
+          fineStrength: 0.3,
+          toothStrength: 0.09,
+          strokeStrength: 0.12,
+          strokeStretch: 3.4,
+          strokeAngle: 1.45,
+          shadowBoost: 0.5,
+          highlightBoost: 0.3,
+          midLuma: 0.3,
+          edgeRoughness: 0.4,
+          edgeCrispness: 2.5,
+          chromaJitter: 0.06,
         },
       },
     ],

@@ -112,7 +112,7 @@ const CUSTOM_TILES: readonly TumbleTileItem[] = [
   { id: "flower", icon: <Flower2 className="size-[58%]" />, color: "#dc4c7a" },
 ];
 
-/** Custom headline embedding `TumbleTiles` inline over the painted evening valley scene. */
+/** Custom headline embedding `TumbleTiles` inline over the painted lake at last light scene. */
 export function CustomHeadline() {
   return (
     <GrainMeadowHero
