@@ -4,10 +4,11 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ## [Unreleased]
 
-Work toward 0.6.0: 7 new components, all in existing categories. No breaking changes.
+Work toward 0.6.0: 8 new components, all in existing categories. No breaking changes.
 
 ### Added
 
+- **Media, Scroll & Backgrounds**: Comb Fringe Edge (#318), a section divider of broken 1-2 px lines in 8 px steps, long in the corners, with a traveling wave. The pointer combs the lines toward it, level and values drive their length, and it can frame all four sides.
 - **Studio Pieces & Glyph Art**: Dither Mode Plate (#302), a tall poster that prints one drawn creature (a heron, a carp, a stag beetle or a sea serpent) as dots, grain, solids, blocks, outlines and lines, cutting to the next style in shifted bands. The swatches in front copy their values and can lend the ground their color.
 - **Orbits, Beams & Illustrations**: Iso Pulse Blocks (#319), isometric feature art with state: blocks that rise one after another, a colored one that waits for approval and lowers its neighbors when it gets it, and a wire cube whose floor icons send light up its edges.
 - **Numbers & Data Display**: Swatch Drawer Board (#303), a board of color cards that open like drawers to show tints, with click-to-copy Hex, RGB and CMYK. A faceted resident somersaults to the open card, changing color and shape in mid-air, and sleeps behind the last card.

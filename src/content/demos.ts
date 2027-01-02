@@ -301,4 +301,5 @@ export const demoLoaders: Record<string, () => Promise<Record<string, unknown>>>
   "swatch-drawer-board": () => import("@/components/ui/swatch-drawer-board/demo"),
   "iso-pulse-blocks": () => import("@/components/ui/iso-pulse-blocks/demo"),
   "dither-mode-plate": () => import("@/components/ui/dither-mode-plate/demo"),
+  "comb-fringe-edge": () => import("@/components/ui/comb-fringe-edge/demo"),
 };
