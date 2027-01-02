@@ -9,18 +9,20 @@ import { cn } from "@/lib/utils";
 import { spring } from "@/lib/motion";
 import { CodeFrame } from "./code-frame";
 import { DemoRenderer } from "./demo-renderer";
-import { getComponent } from "@/content/components";
 import { backdrops, type Backdrop } from "./preview-backdrops";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "./tabs";
 import { usePageDark } from "./theme-switch";
 import { Hint } from "./hint";
+import { loadCode, preloadCode } from "./load-code";
+import { writeClipboard } from "./write-clipboard";
 
 export interface PreviewVariant {
   name: string;
   label: string;
   /** Line count of the variant's source. */
   lines: number;
-  html: string;
+  /** Where its highlighted code loads from when the Code tab opens. */
+  src: string;
 }
 
 type Mode = "canvas" | "background" | "landing" | "mobile";
@@ -35,7 +37,7 @@ export interface PreviewCopy {
   registry: string;
   /** Usage snippet from docs.ts. */
   usage: string;
-  /** The component's full source. */
+  /** Where the component's full source loads from. */
   source: string;
 }
 
@@ -56,18 +58,21 @@ function promptFor(copy: PreviewCopy) {
 
 function CopyForAI({ copy }: { copy: PreviewCopy }) {
   const [copied, setCopied] = useState<string | null>(null);
-  const write = (key: string, text: string) => {
-    void navigator.clipboard?.writeText(text).then(() => {
-      setCopied(key);
-      window.setTimeout(() => setCopied((c) => (c === key ? null : c)), 1600);
-    });
+  const write = (key: string, text: string | Promise<string>) => {
+    writeClipboard(text).then(
+      () => {
+        setCopied(key);
+        window.setTimeout(() => setCopied((c) => (c === key ? null : c)), 1600);
+      },
+      () => {},
+    );
   };
   const prompt = promptFor(copy);
   const q = encodeURIComponent(prompt);
   const tiles = [
-    { key: "install", label: "Install", hint: "CLI command", Icon: Terminal, text: copy.install },
-    { key: "usage", label: "Usage", hint: "Example code", Icon: Code2, text: copy.usage },
-    { key: "source", label: "Source", hint: "Whole file", Icon: FileCode, text: copy.source },
+    { key: "install", label: "Install", hint: "CLI command", Icon: Terminal, read: () => copy.install },
+    { key: "usage", label: "Usage", hint: "Example code", Icon: Code2, read: () => copy.usage },
+    { key: "source", label: "Source", hint: "Whole file", Icon: FileCode, read: () => loadCode(copy.source).then((code) => code.text) },
   ];
   const sends = [
     { label: "ChatGPT", href: `https://chatgpt.com/?q=${q}` },
@@ -87,7 +92,7 @@ function CopyForAI({ copy }: { copy: PreviewCopy }) {
         {done("prompt") ? <Check className="size-3.5 text-[color-mix(in_oklab,var(--success)_80%,var(--foreground))]" aria-hidden="true" /> : <ClipboardCopy className="size-3.5" aria-hidden="true" />}
         {done("prompt") ? "Prompt copied" : "Copy prompt"}
       </button>
-      <Popover.Root>
+      <Popover.Root onOpenChange={(open) => open && preloadCode(copy.source)}>
         <Popover.Trigger aria-label="More ways to use this with AI" className="focus-ring inline-flex w-8 cursor-pointer items-center justify-center rounded-r-[9px] pointer-coarse:w-11 border-l border-border text-muted-foreground hover:bg-surface-2 hover:text-foreground data-[state=open]:bg-surface-2">
           <ChevronDown className="size-3.5" aria-hidden="true" />
         </Popover.Trigger>
@@ -109,11 +114,11 @@ function CopyForAI({ copy }: { copy: PreviewCopy }) {
             </div>
 
             <div className="mt-2 grid grid-cols-3 gap-1.5">
-              {tiles.map(({ key, label, hint, Icon, text }) => (
+              {tiles.map(({ key, label, hint, Icon, read }) => (
                 <button
                   key={key}
                   type="button"
-                  onClick={() => write(key, text)}
+                  onClick={() => write(key, read())}
                   aria-label={done(key) ? `${label} copied` : `Copy ${hint.toLowerCase()}`}
                   className={cn(
                     "focus-ring flex cursor-pointer flex-col items-start gap-1.5 rounded-xl border p-2.5 text-left transition-colors",
@@ -373,7 +378,7 @@ function PhoneViewport({ children }: { children: ReactNode }) {
   );
 }
 
-function StageContent({ mode, slug, variant, replays, theme, tall = false }: { mode: Mode; slug: string; variant: string; replays: number; theme?: string; tall?: boolean }) {
+function StageContent({ mode, slug, variant, replays, theme, tall = false, wide = false }: { mode: Mode; slug: string; variant: string; replays: number; theme?: string; tall?: boolean; wide?: boolean }) {
   const backdrop = backdrops[slug];
   // Remounting on a stage theme change lets canvases resolve the new colors.
   const demo = <DemoRenderer key={`${variant}:${replays}:${theme}`} slug={slug} name={variant} />;
@@ -410,12 +415,21 @@ function StageContent({ mode, slug, variant, replays, theme, tall = false }: { m
       </div>
     );
   }
-  // Navbars are page-wide, so they get nearly the whole stage width.
-  const wide = getComponent(slug)?.category === "navbars";
   return <div className={cn("relative flex w-full items-center justify-center px-4 py-14", !wide && "sm:px-10", tall ? "min-h-dvh" : "min-h-[34rem]")}>{demo}</div>;
 }
 
-export function ComponentPreview({ slug, variants, copy }: { slug: string; variants: PreviewVariant[]; copy?: PreviewCopy }) {
+export function ComponentPreview({
+  slug,
+  variants,
+  copy,
+  wide,
+}: {
+  slug: string;
+  variants: PreviewVariant[];
+  copy?: PreviewCopy;
+  /** Gives the demo nearly the whole stage width, for page-wide components such as navbars. */
+  wide?: boolean;
+}) {
   const isBackdrop = slug in backdrops;
   const modes: Mode[] = isBackdrop ? ["background", "landing", "mobile"] : ["canvas", "mobile"];
   const [tab, setTab] = useState("preview");
@@ -475,7 +489,7 @@ export function ComponentPreview({ slug, variants, copy }: { slug: string; varia
       <TabsContent value="preview" className="rounded-lg">
         <PreviewStage className={cn(fixedHeight && "h-[38rem]")} theme={stageTheme}>
           <div className={cn(fixedHeight ? "absolute inset-0" : "relative")}>
-            <StageContent mode={mode} slug={slug} variant={variant.name} replays={replays} theme={stageTheme} />
+            <StageContent mode={mode} slug={slug} variant={variant.name} replays={replays} theme={stageTheme} wide={wide} />
           </div>
           <div className="absolute top-3 right-3 z-30 flex items-center gap-2">
             <StageThemeButton pageDark={pageDark} on={flipTheme} onToggle={() => setFlipTheme((v) => !v)} />
@@ -496,7 +510,7 @@ export function ComponentPreview({ slug, variants, copy }: { slug: string; varia
       </TabsContent>
 
       <TabsContent value="code" className="rounded-lg">
-        <CodeFrame html={variant.html} lines={variant.lines} title={`${slug}-demo.tsx`} collapsible />
+        <CodeFrame key={variant.src} src={variant.src} lines={variant.lines} title={`${slug}-demo.tsx`} collapsible />
       </TabsContent>
 
       <Dialog.Root open={fullscreen} onOpenChange={setFullscreen}>
@@ -504,7 +518,7 @@ export function ComponentPreview({ slug, variants, copy }: { slug: string; varia
           <Dialog.Content data-theme={stageTheme} className="fixed inset-0 z-[60] bg-background outline-none" aria-describedby={undefined}>
             <Dialog.Title className="sr-only">Full-screen preview</Dialog.Title>
             <div className="absolute inset-0 overflow-auto">
-              <StageContent mode={mode} slug={slug} variant={variant.name} replays={replays} theme={stageTheme} tall />
+              <StageContent mode={mode} slug={slug} variant={variant.name} replays={replays} theme={stageTheme} wide={wide} tall />
             </div>
             <Dialog.Close className="focus-ring absolute top-4 right-4 z-30 inline-flex h-9 cursor-pointer pointer-coarse:h-11 items-center gap-1.5 rounded-full border border-border bg-background/90 px-3 text-[13px] font-medium text-foreground shadow-sm backdrop-blur">
               <X className="size-4" aria-hidden="true" />
