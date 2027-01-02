@@ -9,7 +9,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: review-checks-${{ github.ref }}
+  group: review-checks-${{ github.sha }}
   cancel-in-progress: true
 
 jobs:
