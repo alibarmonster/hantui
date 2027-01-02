@@ -4,6 +4,7 @@ import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from
 import type { CategoryId } from "@/content/components";
 import { cn } from "@/lib/utils";
 import { DemoRenderer } from "./demo-renderer";
+import { InPreviewTile } from "./html-canvas-demo";
 
 /**
  * How each category sits in a preview tile. `width` is the width the demo is laid out at before it is
@@ -37,7 +38,10 @@ const FIT: Record<CategoryId, { width: number; cover?: boolean; plate: number }>
 };
 
 /** Components whose demo is a different size from the rest of their category. */
-const OVERRIDES: Record<string, { width?: number; cover?: boolean; plate?: number }> = {};
+const OVERRIDES: Record<string, { width?: number; cover?: boolean; plate?: number }> = {
+  dock: { width: 420 },
+  "foil-ticket-reel": { width: 560 },
+};
 
 /** The narrowest a wide demo is laid out on a phone, where its own breakpoints give the phone layout. */
 const PHONE_WIDTH = 400;
@@ -67,6 +71,7 @@ export function FitPreview({
 }) {
   const box = useRef<HTMLDivElement>(null);
   const content = useRef<HTMLDivElement>(null);
+  const fitted = useRef<{ for: number; width: number } | null>(null);
   const [near, setNear] = useState(eager);
   const [layout, setLayout] = useState<{ width: number; scale: number; top: number; left: number } | null>(null);
   const spec = { ...FIT[category], ...OVERRIDES[slug] };
@@ -88,8 +93,14 @@ export function FitPreview({
       const w = outer.clientWidth;
       const h = outer.clientHeight;
       if (!w || !h) return;
-      const width = window.innerWidth < 640 ? Math.min(wanted, PHONE_WIDTH) : wanted;
       const natural = inner.offsetHeight;
+      const full = window.innerWidth < 640 ? Math.min(wanted, PHONE_WIDTH) : wanted;
+      // A short demo of a fixed height is laid out narrower, so it fills the tile without losing its
+      // sides. Decided once per tile size: a demo whose height follows its width would never settle.
+      if (cover && natural > 40 && fitted.current?.for !== w * h) {
+        fitted.current = { for: w * h, width: Math.round(Math.min(full, Math.max(full * 0.62, (natural * w) / h))) };
+      }
+      const width = (cover && fitted.current?.width) || full;
       let scale: number;
       if (cover) {
         // Edge to edge; a short demo may grow a little to reach the top and bottom.
@@ -128,7 +139,9 @@ export function FitPreview({
             transform: layout ? `translate(${layout.left}px, ${layout.top}px) scale(${layout.scale})` : undefined,
           }}
         >
-          <DemoRenderer slug={slug} name={variant} />
+          <InPreviewTile value={true}>
+            <DemoRenderer slug={slug} name={variant} />
+          </InPreviewTile>
         </div>
       ) : null}
     </div>

@@ -17,7 +17,7 @@ const SPANS = ["lg:col-span-5", "lg:col-span-4", "lg:col-span-3", "lg:col-span-3
 /** Six components running side by side, pulled up over the edge of the hero's green field. */
 export function LandingWall({ items }: { items: WallItem[] }) {
   return (
-    <section aria-label="Six components, running" className="mx-auto -mt-36 max-w-[1440px] px-4 sm:px-6 md:-mt-52">
+    <section aria-label="Six components, running" className="mx-auto -mt-36 max-w-[1600px] px-4 sm:px-6 md:-mt-52">
       <ul className="grid grid-cols-1 gap-x-5 gap-y-8 sm:grid-cols-2 lg:grid-cols-12">
         {items.map((item, i) => (
           <li key={item.slug} className={cn("group relative min-w-0", SPANS[i])}>

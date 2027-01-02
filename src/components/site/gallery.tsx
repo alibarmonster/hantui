@@ -90,6 +90,9 @@ function FollowRouter() {
   return null;
 }
 
+/** Height of the header and the search field stuck under it. */
+const STICKY = 144;
+
 const installCommand = (slug: string) => `npx shadcn@latest add ${installTarget(slug)}`;
 const versionNumber = (v: string) => v.split(".").reduce((n, part) => n * 1000 + Number(part), 0);
 
@@ -170,14 +173,18 @@ export function Gallery({ previews, techniques }: { previews: Record<string, str
     setDraft(null);
     window.dispatchEvent(new Event(URL_EVENT));
   };
-  /** Picking a filter halfway down the page starts its results from the top. */
+  /** New results are read from the first one, wherever the page was scrolled to. */
+  const toFirstResult = () => {
+    const top = results.current?.getBoundingClientRect().top ?? 0;
+    if (top < STICKY) window.scrollTo({ top: window.scrollY + top - STICKY, behavior: "instant" });
+  };
   const choose = (next: Partial<Filters>) => {
     commit(next);
-    const top = results.current?.getBoundingClientRect().top ?? 0;
-    if (top < 0) window.scrollTo({ top: window.scrollY + top - 160 });
+    toFirstResult();
   };
   const type = (value: string) => {
     setDraft(value);
+    toFirstResult();
     window.clearTimeout(timer.current);
     timer.current = window.setTimeout(() => commit({ q: value }), 300);
   };
@@ -210,7 +217,8 @@ export function Gallery({ previews, techniques }: { previews: Record<string, str
 
   const categoryItem = (id: CategoryId | null, label: string, count: number, kind: "rail" | "chip") => {
     const active = filters.category === id;
-    const empty = count === 0 && !active;
+    // A category with nothing in it isn't a choice.
+    if (count === 0 && id && !active) return null;
     return (
       <li key={id ?? "all"} className={kind === "chip" ? "shrink-0" : undefined}>
         <button
@@ -223,12 +231,11 @@ export function Gallery({ previews, techniques }: { previews: Record<string, str
               : cn(
                   "focus-ring flex h-9 w-full cursor-pointer items-center justify-between gap-3 rounded-lg px-3 text-left text-[14px] transition-colors duration-150 pointer-coarse:h-11",
                   active ? "bg-primary font-semibold text-primary-foreground" : "text-text-secondary hover:bg-surface-2 hover:text-foreground",
-                  empty && "text-muted-foreground",
                 )
           }
         >
           <span className="truncate">{label}</span>
-          <span className={cn("text-[13px] font-normal tabular-nums", active ? "text-primary-foreground" : "text-muted-foreground")}>{count}</span>
+          <span className={cn("text-[13px] font-normal", active ? "text-primary-foreground" : "text-muted-foreground")}>{count}</span>
         </button>
       </li>
     );
@@ -241,17 +248,17 @@ export function Gallery({ previews, techniques }: { previews: Record<string, str
       </Suspense>
 
       <div className="bg-field text-field-foreground">
-        <div className="mx-auto max-w-[1440px] px-4 pt-10 pb-5 sm:px-6 sm:pt-14">
+        <div className="mx-auto max-w-[1600px] px-4 pt-10 pb-3 sm:px-6 sm:pt-14">
           <h1 className="text-[clamp(2.25rem,5vw,3.75rem)] leading-[1] font-semibold tracking-[-0.035em] text-balance">What are you building?</h1>
           <p className="mt-3 max-w-[60ch] text-[17px] leading-[1.55] text-field-muted">
-            Search {readyComponents.length} components by what they&rsquo;re called or what they do. Every result is running, so try it right here.
+            {`Search ${readyComponents.length} components by what they’re called or what they do. Every result is running, so try it right here.`}
           </p>
         </div>
       </div>
 
       {/* The field stays under the header while the results scroll. */}
       <div className="sticky top-16 z-30 bg-field">
-        <form role="search" onSubmit={(e) => { e.preventDefault(); commit({}); input.current?.blur(); }} className="mx-auto max-w-[1440px] px-4 pb-4 sm:px-6">
+        <form role="search" onSubmit={(e) => { e.preventDefault(); commit({}); input.current?.blur(); }} className="mx-auto max-w-[1600px] px-4 py-3 sm:px-6">
           <div className="relative">
             <Search className="pointer-events-none absolute top-1/2 left-5 size-5 -translate-y-1/2 text-muted-foreground" aria-hidden="true" />
             <input
@@ -272,7 +279,7 @@ export function Gallery({ previews, techniques }: { previews: Record<string, str
               <button
                 type="button"
                 onClick={() => {
-                  commit({ q: "" });
+                  choose({ q: "" });
                   input.current?.focus();
                 }}
                 aria-label="Clear the search"
@@ -290,7 +297,7 @@ export function Gallery({ previews, techniques }: { previews: Record<string, str
       </div>
 
       <div className="bg-field text-field-foreground">
-        <ul aria-label="Suggested searches" className="no-scrollbar mx-auto flex max-w-[1440px] gap-2 overflow-x-auto px-4 pb-8 sm:px-6">
+        <ul aria-label="Suggested searches" className="no-scrollbar mx-auto flex max-w-[1600px] gap-2 overflow-x-auto px-4 pt-1 pb-8 sm:px-6">
           {SUGGESTIONS.map((s) => (
             <li key={s} className="shrink-0">
               <button
@@ -305,7 +312,7 @@ export function Gallery({ previews, techniques }: { previews: Record<string, str
         </ul>
       </div>
 
-      <div ref={results} className="mx-auto grid max-w-[1440px] gap-x-10 px-4 pt-6 pb-24 sm:px-6 lg:grid-cols-[15rem_minmax(0,1fr)]">
+      <div ref={results} className="mx-auto grid max-w-[1600px] gap-x-10 px-4 pt-6 pb-24 sm:px-6 lg:grid-cols-[17rem_minmax(0,1fr)]">
         <nav aria-label="Categories" className="hidden lg:block">
           <ul className="no-scrollbar sticky top-[9.5rem] max-h-[calc(100dvh-10rem)] space-y-0.5 overflow-y-auto p-1 pb-6">
             {categoryItem(null, "All components", pool, "rail")}
@@ -322,7 +329,8 @@ export function Gallery({ previews, techniques }: { previews: Record<string, str
         <div className="min-w-0">
           <div className="mb-6 flex flex-wrap items-center gap-x-6 gap-y-3">
             <h2 role="status" className="mr-auto text-[20px] leading-tight font-semibold tracking-[-0.01em] text-foreground">
-              <span className="tabular-nums">{list.length}</span> {query.trim() ? (list.length === 1 ? "match" : "matches") : list.length === 1 ? "component" : "components"}
+              {`${list.length} `}
+              {query.trim() ? (list.length === 1 ? "match" : "matches") : list.length === 1 ? "component" : "components"}
               {query.trim() ? <> for &ldquo;{query.trim()}&rdquo;</> : null}
               {categoryName ? ` in ${categoryName}` : null}
             </h2>

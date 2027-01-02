@@ -47,7 +47,7 @@ export function LandingHero({
 
   return (
     <section ref={section} className="bg-field text-field-foreground">
-      <div className="mx-auto max-w-[1440px] px-4 pt-12 pb-44 sm:px-6 sm:pt-16 md:pb-64">
+      <div className="mx-auto max-w-[1600px] px-4 pt-12 pb-44 sm:px-6 sm:pt-16 md:pb-64">
         <h1 className="max-w-[15ch] text-[clamp(2.75rem,8vw,6rem)] leading-[0.96] font-semibold tracking-[-0.04em]">
           Interfaces with a little <GhostWord>ghost</GhostWord> in them.
         </h1>

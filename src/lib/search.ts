@@ -208,7 +208,6 @@ const FEATURED = [
   "market-card",
   "ring-reel",
   "coin-drop-bank",
-  "crt-terminal",
   "dither-year-landscape",
   "token-swap-widget",
   "retro-desktop-hero",
@@ -219,6 +218,7 @@ const FEATURED = [
   "dithered-object",
   "liquid-glass-overlay",
   "notch-datetime-picker",
+  "crt-terminal",
 ];
 
 /** Featured first, then one from each category in turn, so a page of results is never all one thing. */

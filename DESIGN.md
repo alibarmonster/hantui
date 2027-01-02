@@ -15,7 +15,7 @@ Tokens live in `src/app/globals.css`.
 
 | Role | Token | Light | Dark |
 | --- | --- | --- | --- |
-| Whole green regions: hero, search, footer | `--field` | `#00593f` | `#07251a` |
+| Whole green regions: hero, search, footer | `--field` | `#00593f` | `#0b3b2a` |
 | Actions, links, the current item | `--primary` | `#00593f` | `#ffb0d9` |
 | Afterimages, New badge, matched text | `--ghost`, `--highlight` | `#ffb0d9` | `#ffb0d9` |
 | Ground behind a preview, one per category | `--plate-1` to `--plate-6` | pale tints | deep tints |

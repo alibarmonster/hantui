@@ -37,7 +37,7 @@ const COVERS: Record<CategoryId, string> = {
   buttons: "tactile-button",
   inputs: "money-input",
   toggles: "stack-swap-figure",
-  overlays: "toast-stack",
+  overlays: "banner-stack",
   navigation: "dock",
   navbars: "duo-panel-menu",
   text: "ink-swell-headline",
@@ -45,7 +45,7 @@ const COVERS: Record<CategoryId, string> = {
   cards: "foil-ticket-reel",
   media: "petal-shutter-portrait",
   ai: "material-mascot",
-  "web3-wallet": "wallet-selector-modal",
+  "web3-wallet": "nft-card",
   "web3-defi": "price-chart",
   marketing: "street-poster-wall",
   shaders: "ascii-koi-pond",
@@ -114,14 +114,14 @@ export default async function HomePage() {
 
       <LandingWall items={wall} />
 
-      <section aria-labelledby="categories" className="mx-auto max-w-[1440px] scroll-mt-20 px-4 pt-24 sm:px-6 md:pt-36">
+      <section aria-labelledby="categories" className="mx-auto max-w-[1600px] scroll-mt-20 px-4 pt-24 sm:px-6 md:pt-36">
         <SectionTitle id="categories" title="Find yours by looking.">
           {categories.length} categories, from buttons to WebGL backgrounds, each with one of its components running.
         </SectionTitle>
         <CategoryShelf categories={shelf} />
       </section>
 
-      <section aria-labelledby="anatomy" className="mx-auto max-w-[1440px] px-4 pt-24 sm:px-6 md:pt-36" style={{ contentVisibility: "auto", containIntrinsicSize: "auto 900px" }}>
+      <section aria-labelledby="anatomy" className="mx-auto max-w-[1600px] px-4 pt-24 sm:px-6 md:pt-36" style={{ contentVisibility: "auto", containIntrinsicSize: "auto 900px" }}>
         <SectionTitle id="anatomy" title="Anatomy of a component.">
           Every component ships with keyboard support, a visible focus ring, a reduced-motion fallback and tokens that follow your theme. Flip the switches and watch this one change.
         </SectionTitle>
@@ -132,7 +132,7 @@ export default async function HomePage() {
         />
       </section>
 
-      <section aria-labelledby="install" className="mx-auto max-w-[1440px] px-4 pt-24 sm:px-6 md:pt-36" style={{ contentVisibility: "auto", containIntrinsicSize: "auto 500px" }}>
+      <section aria-labelledby="install" className="mx-auto max-w-[1600px] px-4 pt-24 sm:px-6 md:pt-36" style={{ contentVisibility: "auto", containIntrinsicSize: "auto 500px" }}>
         <SectionTitle id="install" title="Install it." />
         <div className="grid grid-cols-[minmax(0,1fr)] gap-6 lg:grid-cols-2">
           <div className="flex min-w-0 flex-col gap-3">
@@ -161,7 +161,7 @@ export default async function HomePage() {
         </div>
       </section>
 
-      <section aria-labelledby="releases" className="mx-auto max-w-[1440px] px-4 pt-24 pb-24 md:pt-36 md:pb-36 sm:px-6" style={{ contentVisibility: "auto", containIntrinsicSize: "auto 400px" }}>
+      <section aria-labelledby="releases" className="mx-auto max-w-[1600px] px-4 pt-24 pb-24 md:pt-36 md:pb-36 sm:px-6" style={{ contentVisibility: "auto", containIntrinsicSize: "auto 400px" }}>
         <SectionTitle id="releases" title="What's new." />
         <ul className="divide-y divide-border border-y border-border">
           {recent.map((r, i) => (

@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { ArrowRight } from "lucide-react";
 import type { CategoryId } from "@/content/components";
 import { FitPreview } from "../fit-preview";
 
@@ -12,6 +13,7 @@ export interface ShelfCategory {
 
 /** Every category as a tile with one of its components running, so you can find yours by looking. */
 export function CategoryShelf({ categories }: { categories: ShelfCategory[] }) {
+  const total = categories.reduce((sum, c) => sum + c.count, 0);
   return (
     <ul className="grid grid-cols-2 gap-x-4 gap-y-7 sm:gap-x-5 md:grid-cols-3 xl:grid-cols-4">
       {categories.map((c) => (
@@ -24,10 +26,23 @@ export function CategoryShelf({ categories }: { categories: ShelfCategory[] }) {
             <Link href={`/components?category=${c.id}`} className="focus-ring rounded-sm underline-offset-4 group-hover:underline after:absolute after:inset-0 after:content-['']">
               {c.name}
             </Link>
-            <span className="shrink-0 text-[14px] font-normal text-muted-foreground tabular-nums">{c.count}</span>
+            <span className="shrink-0 text-[14px] font-normal text-muted-foreground">{c.count}</span>
           </h3>
         </li>
       ))}
+      {/* 22 categories leave two places in the last row at every width. */}
+      <li className="relative col-span-2 flex flex-col">
+        <Link
+          href="/components"
+          className="focus-ring group flex min-h-40 flex-1 flex-col justify-between rounded-xl bg-field p-5 text-field-foreground sm:p-7"
+        >
+          <span className="max-w-[12ch] text-[clamp(1.75rem,3.2vw,3rem)] leading-[1] font-semibold tracking-[-0.035em]">See all {total} at once.</span>
+          <span className="inline-flex items-center gap-1.5 text-[16px] font-semibold text-ghost">
+            Search the library
+            <ArrowRight className="size-4 transition-transform duration-150 group-hover:translate-x-1" aria-hidden="true" />
+          </span>
+        </Link>
+      </li>
     </ul>
   );
 }

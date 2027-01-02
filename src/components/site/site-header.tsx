@@ -111,7 +111,7 @@ export function SiteHeader() {
   return (
     // Solid, so nothing shows through the navigation. Its border appears once the page scrolls (see .site-header).
     <header className="site-header sticky top-0 z-40 bg-background">
-      <div className="mx-auto flex h-16 max-w-[1440px] items-center gap-2 px-4 sm:px-6">
+      <div className="mx-auto flex h-16 max-w-[1600px] items-center gap-2 px-4 sm:px-6">
         <button
           ref={menuButton}
           type="button"

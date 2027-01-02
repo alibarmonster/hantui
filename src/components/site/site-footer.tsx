@@ -18,7 +18,7 @@ const linkClass =
 export function SiteFooter() {
   return (
     <footer className="overflow-hidden bg-field text-field-foreground">
-      <div className="mx-auto max-w-[1440px] px-4 pt-14 pb-6 sm:px-6 md:pt-20">
+      <div className="mx-auto max-w-[1600px] px-4 pt-14 pb-6 sm:px-6 md:pt-20">
         <div className="flex flex-col gap-10 md:flex-row md:items-start md:justify-between">
           <p className="max-w-[24ch] text-[clamp(1.5rem,2.6vw,2rem)] leading-[1.15] font-semibold tracking-[-0.025em] text-balance">
             {readyComponents.length} components, yours to copy, change and ship.
@@ -35,7 +35,7 @@ export function SiteFooter() {
             </a>
           </nav>
         </div>
-        <p aria-hidden="true" className="mt-10 pl-[0.2em] text-[clamp(6rem,27vw,26rem)] leading-[0.82] font-semibold tracking-[-0.055em] select-none md:mt-14">
+        <p aria-hidden="true" className="mt-10 pl-[0.2em] text-[clamp(6rem,33vw,34rem)] leading-[0.82] font-semibold tracking-[-0.055em] select-none md:mt-14">
           <GhostWord>{siteConfig.name}</GhostWord>
         </p>
         <p className="mt-8 flex flex-wrap justify-between gap-x-6 gap-y-1 text-[14px] text-field-muted">
