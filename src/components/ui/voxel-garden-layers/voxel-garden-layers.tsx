@@ -1077,7 +1077,7 @@ export function VoxelGardenLayers({
 
       {/* Trace selector bar & textual description of the downward trace */}
       {traces.length > 0 ? (
-        <div className="mt-5 flex flex-col items-start justify-between gap-3 border-t border-border/70 pt-4 @min-[520px]:flex-row @min-[520px]:items-center">
+        <div className="mt-5 flex flex-col items-start justify-between gap-3 border-t border-border/70 pt-4">
           <div className="flex flex-wrap items-center gap-2" role="group" aria-label="Trace a flower downward">
             <span className="inline-flex items-center gap-1.5 text-xs font-medium text-muted-foreground">
               <Sparkles className="size-3.5" aria-hidden="true" />
