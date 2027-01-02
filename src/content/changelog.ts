@@ -65,6 +65,23 @@ export const releases: Release[] = [
           "Sentence Chip Headline: a sentence you can change, with color blocks that resize on a spring as the words flow along.",
         ],
       },
+      {
+        type: "Changed",
+        items: [
+          "The site has a new look built on a deep green and its pink afterimage, with a redrawn mark.",
+          "The components page is now a search screen with filters, a grid and a list, and an address you can share for every search.",
+          "Search understands synonyms and typos, and the command palette runs the highlighted component next to the list.",
+          "Galleries, Lanyard Badge, Glow Orb, Voice Orb, Card Wallet, Tilt Card, Flip Card and Burst Pack Opening react to light like real objects.",
+          "Pages load faster on phones: demos, long code and other pages load when you need them.",
+        ],
+      },
+      {
+        type: "Fixed",
+        items: [
+          "HTML in Canvas components draw again in Chrome 155 and later, where they had turned solid black.",
+          "Seven components keep their text readable when your theme's primary color is light.",
+        ],
+      },
     ],
   },
   {

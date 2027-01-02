@@ -285,7 +285,7 @@ export function Gallery({ previews, techniques }: { previews: Record<string, str
               type="search"
               value={text}
               onChange={(e) => type(e.target.value)}
-              placeholder="Try “wallet”, “toast” or “3D gallery”"
+              placeholder="Try “wallet” or “3D gallery”"
               aria-label="Search components"
               aria-keyshortcuts="/"
               autoComplete="off"
