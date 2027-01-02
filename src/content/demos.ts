@@ -302,4 +302,5 @@ export const demoLoaders: Record<string, () => Promise<Record<string, unknown>>>
   "iso-pulse-blocks": () => import("@/components/ui/iso-pulse-blocks/demo"),
   "dither-mode-plate": () => import("@/components/ui/dither-mode-plate/demo"),
   "comb-fringe-edge": () => import("@/components/ui/comb-fringe-edge/demo"),
+  "diamond-team-rail": () => import("@/components/ui/diamond-team-rail/demo"),
 };

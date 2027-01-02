@@ -301,4 +301,5 @@ export const docsLoaders: Record<string, () => Promise<{ docs: ComponentDocs }>>
   "iso-pulse-blocks": () => import("@/components/ui/iso-pulse-blocks/docs"),
   "dither-mode-plate": () => import("@/components/ui/dither-mode-plate/docs"),
   "comb-fringe-edge": () => import("@/components/ui/comb-fringe-edge/docs"),
+  "diamond-team-rail": () => import("@/components/ui/diamond-team-rail/docs"),
 };
