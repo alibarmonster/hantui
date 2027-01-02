@@ -38,9 +38,9 @@ export function Default() {
         scene="lamp"
         title={
           <>
-            Quiet focus for
+            The last job
             <br />
-            everything due
+            of the day.
           </>
         }
         description="Driftwell keeps nightly wrap-ups, budgets, and team notes in one steady place."

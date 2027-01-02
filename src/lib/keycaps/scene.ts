@@ -6,7 +6,6 @@
 
 import {
   createCamera,
-  fmt,
   isoFaceTransform,
   isoShadow,
   project,

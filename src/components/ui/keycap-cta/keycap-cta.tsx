@@ -844,18 +844,20 @@ export function KeycapCTA({
                 </linearGradient>
               </defs>
 
-              {/* Soft layered studio shadows under the keyboard chassis */}
+              {/* Soft layered studio shadows under the keyboard chassis. Multiplied, so they never glow on a dark ground. */}
               <path
                 d={boardScene.chassisShadow.d}
                 transform="translate(-14 14)"
                 fill={boardScene.chassisShadow.fill}
                 fillOpacity="0.2"
+                style={{ mixBlendMode: "multiply" }}
                 filter={`url(#${uid}-deck-wide)`}
               />
               <path
                 d={boardScene.chassisShadow.d}
                 fill={boardScene.chassisShadow.fill}
                 fillOpacity={boardScene.chassisShadow.opacity}
+                style={{ mixBlendMode: "multiply" }}
                 filter={`url(#${uid}-deck-shadow)`}
               />
 
