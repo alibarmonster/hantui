@@ -4,10 +4,11 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ## [Unreleased]
 
-Work toward 0.6.0: 23 new components, all in existing categories. No breaking changes.
+Work toward 0.6.0: 24 new components, all in existing categories. No breaking changes.
 
 ### Added
 
+- **Studio Pieces & Glyph Art**: Redline Agreement (#293), a contract card where named cursors strike and type changes, each with Accept and Reject, ending in a drawn signature. A review mode holds still for your own data.
 - **Loaders, AI & Widgets**: Sourced Answer Cards (#315), a question bar over three cards where sources tick off before the answer is written. Hovering a source underlines its phrases and lights its bars, a follow-up moves up into the bar, and an unsure answer says what is missing.
 - **Marketing Sections & Logo Clouds**: Sinking Wordmark Footer (#300), a footer with four endings (hills, fog, torch and ground) whose fitted wordmark rises letter by letter over the last 300 px of scroll, nudges under the pointer and scrolls back to the top when clicked. The hills turn to dusk on a dark theme.
 - **Media, Scroll & Backgrounds**: Stepped Mask Frame (#321), a window or solid sign built from a coarse grid with rounded corners. It opens from one cell, flips to another shape in a wave and can crumble into pixels at its edge; ShapeField lays the signs out as a radio group.

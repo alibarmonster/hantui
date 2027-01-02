@@ -317,4 +317,5 @@ export const demoLoaders: Record<string, () => Promise<Record<string, unknown>>>
   "stepped-mask-frame": () => import("@/components/ui/stepped-mask-frame/demo"),
   "sinking-wordmark-footer": () => import("@/components/ui/sinking-wordmark-footer/demo"),
   "sourced-answer-cards": () => import("@/components/ui/sourced-answer-cards/demo"),
+  "redline-agreement": () => import("@/components/ui/redline-agreement/demo"),
 };

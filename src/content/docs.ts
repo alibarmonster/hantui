@@ -316,4 +316,5 @@ export const docsLoaders: Record<string, () => Promise<{ docs: ComponentDocs }>>
   "stepped-mask-frame": () => import("@/components/ui/stepped-mask-frame/docs"),
   "sinking-wordmark-footer": () => import("@/components/ui/sinking-wordmark-footer/docs"),
   "sourced-answer-cards": () => import("@/components/ui/sourced-answer-cards/docs"),
+  "redline-agreement": () => import("@/components/ui/redline-agreement/docs"),
 };
