@@ -22,6 +22,7 @@ export const releases: Release[] = [
       {
         type: "Added",
         items: [
+          "Night Lamp Row: see every agent at a glance as a lit or dark desk.",
           "Facet Morph: one sheet of folded paper that can be a hare, a whale, a boat or a crane.",
           "Coin Connect Sheet: connect accounts while coins spin, then watch them gather into one badge.",
           "Agent Deck Paywall: a swipeable fan of agent cards above a clear trial offer.",

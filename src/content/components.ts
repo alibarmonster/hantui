@@ -317,6 +317,7 @@ const rows: Record<CategoryId, Row[]> = {
     ["dot-space-loaders", "Dot Space Loaders", "Dotted space scenes that fill as the progress grows.", "ready", V060],
     ["dot-critter-loaders", "Dot Critter Loaders", "Dotted animals that act out a task and finish it when your promise does.", "ready", V060],
     ["sourced-answer-cards", "Sourced Answer Cards", "A question opens into three cards showing the sources, the answer with its bars, and what to ask next.", "ready", V060],
+    ["night-lamp-row", "Night Lamp Row", "Your agents as desk lamps at night, each lit over its work, with yours the one left dark.", "ready", V060],
   ],
   "web3-wallet": [
     ["connect-wallet-button", "Connect Wallet Button", "Opens a wallet list, spins while connecting, then morphs into an address pill.", "ready", V020],

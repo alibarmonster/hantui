@@ -179,6 +179,8 @@ const LIB_FILES: Record<string, string> = {
   "@/lib/flight": "src/lib/flight.ts",
   "@/lib/facets/mesh": "src/lib/facets/mesh.ts",
   "@/lib/facets/shapes": "src/lib/facets/shapes.ts",
+  "@/lib/night-lamps/scene": "src/lib/night-lamps/scene.ts",
+  "@/lib/night-lamps/objects": "src/lib/night-lamps/objects.ts",
 };
 
 const UTILS_PACKAGES = ["clsx", "tailwind-merge"];

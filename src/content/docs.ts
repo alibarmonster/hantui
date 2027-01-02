@@ -323,4 +323,5 @@ export const docsLoaders: Record<string, () => Promise<{ docs: ComponentDocs }>>
   "agent-deck-paywall": () => import("@/components/ui/agent-deck-paywall/docs"),
   "coin-connect-sheet": () => import("@/components/ui/coin-connect-sheet/docs"),
   "facet-morph": () => import("@/components/ui/facet-morph/docs"),
+  "night-lamp-row": () => import("@/components/ui/night-lamp-row/docs"),
 };
