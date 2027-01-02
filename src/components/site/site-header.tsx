@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import dynamic from "next/dynamic";
-import Link from "next/link";
+import { SiteLink } from "@/components/site/site-link";
 import { usePathname } from "next/navigation";
 import { Menu, Search } from "lucide-react";
 import { siteConfig } from "@/config/site";
@@ -49,7 +49,7 @@ function HeaderLinks() {
       {links.map((link) => {
         const active = pathname === link.href || pathname.startsWith(`${link.href}/`);
         return (
-          <Link
+          <SiteLink
             key={link.href}
             href={link.href}
             aria-current={active ? "page" : undefined}
@@ -60,7 +60,7 @@ function HeaderLinks() {
           >
             {link.label}
             {active ? <span aria-hidden="true" className="absolute inset-x-3 -bottom-[13px] h-0.5 rounded-full bg-primary" /> : null}
-          </Link>
+          </SiteLink>
         );
       })}
     </nav>
@@ -121,13 +121,13 @@ export function SiteHeader() {
           <Menu className="size-5" aria-hidden="true" />
         </button>
         {loaded.nav ? <MobileNav open={navOpen} onOpenChange={setNavOpen} returnFocusRef={menuButton} /> : null}
-        <Link href="/" className="focus-ring touch-target mr-1 inline-flex h-10 shrink-0 items-center rounded-md" aria-label={`${siteConfig.name} home`}>
+        <SiteLink href="/" className="focus-ring touch-target mr-1 inline-flex h-10 shrink-0 items-center rounded-md" aria-label={`${siteConfig.name} home`}>
           <Logo />
-        </Link>
-        <Link href="/changelog" className="focus-ring touch-target mr-4 hidden h-10 shrink-0 items-center rounded-sm px-1 font-mono text-[12px] text-muted-foreground tabular-nums transition-colors hover:text-foreground min-[400px]:inline-flex">
+        </SiteLink>
+        <SiteLink href="/changelog" className="focus-ring touch-target mr-4 hidden h-10 shrink-0 items-center rounded-sm px-1 font-mono text-[12px] text-muted-foreground tabular-nums transition-colors hover:text-foreground min-[400px]:inline-flex">
           v{siteConfig.version}
           <span className="sr-only"> changelog</span>
-        </Link>
+        </SiteLink>
         <HeaderLinks />
 
         <div className="ml-auto flex shrink-0 items-center gap-1.5">

@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { sourceUrl } from "@/lib/docs/code-url";
 import { CodeBlock } from "@/components/site/code-block";
 import { PageHeader, Pager, Prose, SectionHeading } from "@/components/site/docs-blocks";
 import { DocsPage } from "@/components/site/docs-layout";
@@ -168,7 +169,7 @@ export default async function MotionPage() {
       </Prose>
 
       <SectionHeading id="source">Source</SectionHeading>
-      <CodeBlock code={source} lang="ts" title="lib/motion.ts" collapsible />
+      <CodeBlock code={source} lang="ts" title="lib/motion.ts" src={sourceUrl("src/lib/motion.ts")} collapsible />
 
       <Pager prev={{ href: "/docs/theming", title: "Theming" }} />
     </DocsPage>

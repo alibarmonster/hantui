@@ -1,7 +1,7 @@
 "use client";
 
 import { Fragment, useEffect, useRef, type CSSProperties } from "react";
-import Link from "next/link";
+import { SiteLink } from "@/components/site/site-link";
 import { animate, motion, useMotionValue, useReducedMotion, useScroll, useTransform } from "motion/react";
 import { ArrowRight } from "lucide-react";
 import { kinetic } from "@/lib/motion";
@@ -154,7 +154,7 @@ export function LandingHero({ headline, subhead, installCommand, release }: Land
             </Afterimage>
           </h1>
         </motion.div>
-        <p className="rise-in mt-7 max-w-[34rem] text-[18px] leading-[1.6] text-pretty text-text-secondary" style={{ "--delay": "280ms" } as CSSProperties}>
+        <p className="rise-in mt-7 max-w-[34rem] text-[18px] leading-[1.6] text-pretty text-text-secondary" style={{ "--delay": "280ms", "--rise-from": 1 } as CSSProperties}>
           {subhead}
         </p>
         <div className="rise-in mt-8 flex w-full max-w-[34rem] flex-col items-center gap-4 lg:items-start" style={{ "--delay": "360ms" } as CSSProperties}>
@@ -166,21 +166,21 @@ export function LandingHero({ headline, subhead, installCommand, release }: Land
             <SiteCopyButton value={installCommand} variant="ghost" size="sm" aria-label="Copy install command" />
           </div>
           <div className="flex flex-wrap items-center justify-center gap-x-5 gap-y-3">
-            <Link
+            <SiteLink
               href="/components"
               className="focus-ring inline-flex h-12 items-center rounded-md bg-primary px-6 text-[16px] font-semibold text-primary-foreground transition-[background-color,box-shadow,scale] duration-150 hover:bg-primary-hover hover:shadow-glow active:scale-[0.96]"
             >
               Browse components
-            </Link>
-            <Link href="/docs" className="focus-ring touch-target inline-flex rounded-sm text-[16px] font-semibold text-link underline-offset-4 hover:underline">
+            </SiteLink>
+            <SiteLink href="/docs" className="focus-ring touch-target inline-flex rounded-sm text-[16px] font-semibold text-link underline-offset-4 hover:underline">
               Read the docs
-            </Link>
+            </SiteLink>
           </div>
           {release ? (
-            <Link href={`/changelog#${release.anchor}`} className="focus-ring group rounded-sm text-[14px] text-text-secondary hover:text-foreground">
+            <SiteLink href={`/changelog#${release.anchor}`} className="focus-ring group rounded-sm text-[14px] text-text-secondary hover:text-foreground">
               <span className="font-mono text-[13px] tabular-nums">v{release.version}</span>: {release.title}, <span className="tabular-nums">{release.added}</span> new components{" "}
               <ArrowRight className="inline size-3.5 align-[-2px] transition-transform duration-150 group-hover:translate-x-0.5" aria-hidden="true" />
-            </Link>
+            </SiteLink>
           ) : null}
         </div>
       </div>

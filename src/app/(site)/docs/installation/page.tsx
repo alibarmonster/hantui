@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
-import Link from "next/link";
+import { SiteLink } from "@/components/site/site-link";
+import { sourceUrl } from "@/lib/docs/code-url";
 import { CodeBlock, InstallTabs } from "@/components/site/code-block";
 import { Callout, PageHeader, Pager, Prose, SectionHeading, Step, Steps } from "@/components/site/docs-blocks";
 import { DocsPage } from "@/components/site/docs-layout";
@@ -87,14 +88,14 @@ export default async function InstallationPage() {
         <Step title="Add the motion tokens">
           <p className="text-sm leading-6 text-muted-foreground">
             Durations, curves and springs live in one file. Components import them, so the whole library moves
-            the same way. <Link href="/docs/motion" className="font-medium text-foreground underline decoration-border underline-offset-4 hover:decoration-foreground">Read the motion guidelines</Link>.
+            the same way. <SiteLink href="/docs/motion" className="font-medium text-foreground underline decoration-border underline-offset-4 hover:decoration-foreground">Read the motion guidelines</SiteLink>.
           </p>
-          <CodeBlock code={motion} lang="ts" title="lib/motion.ts" collapsible />
+          <CodeBlock code={motion} lang="ts" title="lib/motion.ts" src={sourceUrl("src/lib/motion.ts")} collapsible />
         </Step>
         <Step title="Add the theme tokens">
           <p className="text-sm leading-6 text-muted-foreground">
             Components use the shadcn token names. If your project doesn&apos;t define them yet, copy the variables
-            from <Link href="/docs/theming" className="font-medium text-foreground underline decoration-border underline-offset-4 hover:decoration-foreground">Theming</Link>.
+            from <SiteLink href="/docs/theming" className="font-medium text-foreground underline decoration-border underline-offset-4 hover:decoration-foreground">Theming</SiteLink>.
           </p>
         </Step>
         <Step title="Copy a component">

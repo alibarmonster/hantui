@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, type ReactNode } from "react";
-import Link from "next/link";
+import { SiteLink } from "@/components/site/site-link";
 import { MotionConfig } from "motion/react";
 import { ArrowRight, FileCode2, Folder, Trash2 } from "lucide-react";
 import { cn } from "@/lib/utils";
@@ -95,10 +95,10 @@ export function Anatomy({ files, source, sourceLines }: { files: string[]; sourc
           <div className="max-h-[17rem] overflow-hidden">{source}</div>
           <div className="pointer-events-none absolute inset-x-0 bottom-0 h-20 bg-gradient-to-t from-code to-transparent" />
         </div>
-        <Link href="/components/hold-to-confirm-button" className="focus-ring touch-target group inline-flex w-fit items-center gap-1.5 rounded-sm text-[15px] font-semibold text-link underline-offset-4 hover:underline">
+        <SiteLink href="/components/hold-to-confirm-button" className="focus-ring touch-target group inline-flex w-fit items-center gap-1.5 rounded-sm text-[15px] font-semibold text-link underline-offset-4 hover:underline">
           Read the whole component
           <ArrowRight className="size-4 transition-transform duration-150 group-hover:translate-x-0.5" aria-hidden="true" />
-        </Link>
+        </SiteLink>
       </div>
     </div>
   );

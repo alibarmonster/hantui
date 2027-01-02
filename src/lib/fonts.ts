@@ -14,7 +14,8 @@ export const sourceSans = Source_Sans_3({
 });
 
 /**
- * Playfair Display for display type (headlines and the wordmark, 700). Not preloaded. Also stands in
+ * Playfair Display for display type (headlines and the wordmark, 700). Not preloaded, except on the
+ * landing page (see its page.tsx): elsewhere it would delay the body face and make the text reflow. Also stands in
  * for Geist Serif: components asking for `var(--font-geist-serif)` get it (see globals.css).
  */
 export const playfair = Playfair_Display({

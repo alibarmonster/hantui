@@ -9,10 +9,11 @@ import * as m from "motion/react-m";
 import { Check, Copy } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { duration, ease } from "@/lib/motion";
+import { writeClipboard } from "./write-clipboard";
 
 export interface SiteCopyButtonProps extends Omit<ComponentProps<"button">, "value" | "children" | "onCopy"> {
-  /** Text written to the clipboard, or a function that reads it at copy time. */
-  value: string | (() => string);
+  /** Text written to the clipboard, or a function that reads or loads it at copy time. */
+  value: string | (() => string | Promise<string>);
   /** Visible label. Omit it for an icon-only button. */
   label?: string;
   /** Label shown after a successful copy. @default "Copied" */
@@ -38,24 +39,6 @@ const sizeClasses = {
   md: { base: "h-10 gap-2 rounded-md px-3.5 text-sm", icon: "size-10 rounded-md" },
 } as const;
 
-async function writeClipboard(text: string) {
-  if (navigator.clipboard?.writeText) {
-    await navigator.clipboard.writeText(text);
-    return;
-  }
-  // Fallback for insecure contexts where the async Clipboard API is unavailable.
-  const textarea = document.createElement("textarea");
-  textarea.value = text;
-  textarea.setAttribute("readonly", "");
-  textarea.style.position = "fixed";
-  textarea.style.opacity = "0";
-  document.body.appendChild(textarea);
-  textarea.select();
-  const ok = document.execCommand("copy");
-  textarea.remove();
-  if (!ok) throw new Error("Copy command was rejected");
-}
-
 export function SiteCopyButton({
   value,
   label,
@@ -79,9 +62,9 @@ export function SiteCopyButton({
   async function handleClick(event: MouseEvent<HTMLButtonElement>) {
     onClick?.(event);
     if (event.defaultPrevented) return;
-    const text = typeof value === "function" ? value() : value;
+    let text: string;
     try {
-      await writeClipboard(text);
+      text = await writeClipboard(typeof value === "function" ? value() : value);
     } catch {
       return;
     }

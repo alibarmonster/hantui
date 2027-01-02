@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
-import Link from "next/link";
+import { SiteLink } from "@/components/site/site-link";
 import { Clock3, Search, X } from "lucide-react";
 import { categories, components, getCategory, type CategoryId, type ComponentEntry } from "@/content/components";
 import { cn } from "@/lib/utils";
@@ -15,7 +15,17 @@ function isFilter(value: string | null): value is Filter {
   return value === "new" || categories.some((c) => c.id === value);
 }
 
-/** Mounts children once the element comes near the viewport. */
+/** Runs a callback when the browser has nothing better to do, soon enough not to be noticed. */
+function whenIdle(run: () => void) {
+  if (typeof window.requestIdleCallback !== "function") {
+    const timer = window.setTimeout(run, 60);
+    return () => window.clearTimeout(timer);
+  }
+  const id = window.requestIdleCallback(run, { timeout: 1000 });
+  return () => window.cancelIdleCallback(id);
+}
+
+/** Mounts children once the element comes near the viewport and the page isn't busy. */
 function WhenVisible({ children }: { children: React.ReactNode }) {
   const ref = useRef<HTMLDivElement>(null);
   const [visible, setVisible] = useState(false);
@@ -23,17 +33,20 @@ function WhenVisible({ children }: { children: React.ReactNode }) {
   useEffect(() => {
     const el = ref.current;
     if (!el) return;
+    let cancel: (() => void) | undefined;
     const observer = new IntersectionObserver(
       ([entry]) => {
-        if (entry.isIntersecting) {
-          setVisible(true);
-          observer.disconnect();
-        }
+        if (!entry.isIntersecting) return;
+        observer.disconnect();
+        cancel = whenIdle(() => setVisible(true));
       },
       { rootMargin: "200px" },
     );
     observer.observe(el);
-    return () => observer.disconnect();
+    return () => {
+      observer.disconnect();
+      cancel?.();
+    };
   }, []);
 
   return (
@@ -47,7 +60,7 @@ function WhenVisible({ children }: { children: React.ReactNode }) {
 /** A gallery card: every card the same size (it's an index), a 4:3 live preview, the name and category. */
 function ReadyCard({ entry, preview }: { entry: ComponentEntry; preview?: string }) {
   return (
-    <article className="group flex min-w-0 flex-col overflow-hidden rounded-lg border border-border bg-surface transition-[translate,box-shadow] duration-200 ease-out [@media(hover:hover)_and_(pointer:fine)]:hover:-translate-y-0.5 [@media(hover:hover)_and_(pointer:fine)]:hover:shadow-md">
+    <article className="group [contain-intrinsic-size:auto_20.5rem] flex [content-visibility:auto] min-w-0 flex-col overflow-hidden rounded-lg border border-border bg-surface transition-[translate,box-shadow] duration-200 ease-out [@media(hover:hover)_and_(pointer:fine)]:hover:-translate-y-0.5 [@media(hover:hover)_and_(pointer:fine)]:hover:shadow-md">
       <PreviewStage className="aspect-[4/3] rounded-none border-0 border-b">
         {preview ? (
           <WhenVisible>
@@ -55,13 +68,13 @@ function ReadyCard({ entry, preview }: { entry: ComponentEntry; preview?: string
           </WhenVisible>
         ) : null}
       </PreviewStage>
-      <Link href={`/components/${entry.slug}`} className="focus-ring flex min-h-16 flex-col justify-center gap-0.5 px-4 py-3 transition-transform duration-120 active:scale-[0.98]">
+      <SiteLink href={`/components/${entry.slug}`} className="focus-ring flex min-h-16 flex-col justify-center gap-0.5 px-4 py-3 transition-transform duration-120 active:scale-[0.98]">
         <span className="flex items-center gap-2">
           <span className="truncate text-[16px] font-semibold text-foreground">{entry.name}</span>
           {entry.isNew ? <NewBadge /> : null}
         </span>
         <span className="truncate text-[14px] text-muted-foreground">{getCategory(entry.category).name}</span>
-      </Link>
+      </SiteLink>
     </article>
   );
 }

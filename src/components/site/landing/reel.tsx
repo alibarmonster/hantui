@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import Link from "next/link";
+import { SiteLink } from "@/components/site/site-link";
 import { AnimatePresence, animate, motion, useMotionValue, useMotionValueEvent, useReducedMotion, useScroll } from "motion/react";
 import { ArrowRight } from "lucide-react";
 import { kinetic } from "@/lib/motion";
@@ -31,6 +31,7 @@ export function LandingReel({ items, nextId }: { items: ReelItem[]; nextId: stri
   const reduceMotion = useReducedMotion();
   const pinRef = useRef<HTMLElement>(null);
   const [index, setIndex] = useState(0);
+  const [near, setNear] = useState(false);
   const [direction, setDirection] = useState(1);
   const current = useRef(0);
   const titleX = useMotionValue(0);
@@ -43,6 +44,22 @@ export function LandingReel({ items, nextId }: { items: ReelItem[]; nextId: stri
     current.current = next;
     setIndex(next);
   });
+
+  // The stage's first demo loads once the reel is about a screen away. Where the reel is hidden it never does.
+  useEffect(() => {
+    const el = pinRef.current;
+    if (!el) return;
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (!entry.isIntersecting) return;
+        setNear(true);
+        observer.disconnect();
+      },
+      { rootMargin: "100% 0px" },
+    );
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, []);
 
   // The incoming title slides in from the scroll direction; its afterimages trail it.
   useEffect(() => {
@@ -59,14 +76,14 @@ export function LandingReel({ items, nextId }: { items: ReelItem[]; nextId: stri
     <ol className="mx-auto flex max-w-[1200px] flex-col gap-3 px-4 sm:px-6">
       {items.map((it, i) => (
         <li key={it.slug}>
-          <Link href={`/components/${it.slug}`} className="focus-ring group flex items-baseline gap-4 rounded-md border-b border-border py-4">
+          <SiteLink href={`/components/${it.slug}`} className="focus-ring group flex items-baseline gap-4 rounded-md border-b border-border py-4">
             <span className="font-mono text-[13px] text-muted-foreground tabular-nums">{counter(i)}</span>
             <span className="min-w-0 flex-1">
               <span className="block font-display text-[clamp(1.75rem,6vw,2.5rem)] leading-[1.1] font-bold tracking-[-0.02em] text-foreground">{it.name}</span>
               <span className="mt-1 block text-[14px] text-muted-foreground">{it.category}</span>
             </span>
             <ArrowRight className="size-4 shrink-0 text-muted-foreground transition-transform duration-150 group-hover:translate-x-0.5" aria-hidden="true" />
-          </Link>
+          </SiteLink>
         </li>
       ))}
     </ol>
@@ -98,10 +115,10 @@ export function LandingReel({ items, nextId }: { items: ReelItem[]; nextId: stri
               <a href={`#${nextId}`} className="focus-ring rounded-sm text-[14px] text-text-secondary underline-offset-4 hover:text-foreground hover:underline">
                 Skip the reel
               </a>
-              <Link href={`/components/${item.slug}`} className="focus-ring group inline-flex items-center gap-1.5 rounded-sm text-[15px] font-semibold text-link underline-offset-4 hover:underline">
+              <SiteLink href={`/components/${item.slug}`} className="focus-ring group inline-flex items-center gap-1.5 rounded-sm text-[15px] font-semibold text-link underline-offset-4 hover:underline">
                 View component
                 <ArrowRight className="size-4 transition-transform duration-150 group-hover:translate-x-0.5" aria-hidden="true" />
-              </Link>
+              </SiteLink>
             </div>
           </div>
           <div className="dot-grid relative mx-auto w-full max-w-[1200px] flex-1 overflow-hidden rounded-xl border border-border bg-surface">
@@ -114,7 +131,7 @@ export function LandingReel({ items, nextId }: { items: ReelItem[]; nextId: stri
                 exit={{ opacity: 0, x: -direction * 48, transition: { duration: 0.2 } }}
                 transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
               >
-                <DemoRenderer slug={item.slug} name={item.variant} />
+                {near ? <DemoRenderer slug={item.slug} name={item.variant} /> : null}
               </motion.div>
             </AnimatePresence>
           </div>

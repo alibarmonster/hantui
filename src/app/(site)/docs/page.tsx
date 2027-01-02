@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import Link from "next/link";
+import { SiteLink } from "@/components/site/site-link";
 import { ArrowUpRight } from "lucide-react";
 import { PageHeader, Pager, Prose, SectionHeading } from "@/components/site/docs-blocks";
 import { DocsPage } from "@/components/site/docs-layout";
@@ -65,7 +65,7 @@ export default function IntroductionPage() {
         <p>
           The CLI copies the component into <code>components/ui/&lt;name&gt;/</code>, along with the shared{" "}
           <code>lib/motion.ts</code> tokens it imports, and installs its npm dependencies. Start with{" "}
-          <Link href="/docs/installation">Installation</Link>, then read <Link href="/docs/motion">Motion</Link> to
+          <SiteLink href="/docs/installation">Installation</SiteLink>, then read <SiteLink href="/docs/motion">Motion</SiteLink> to
           learn the shared vocabulary.
         </p>
       </Prose>
@@ -76,7 +76,7 @@ export default function IntroductionPage() {
           const count = components.filter((c) => c.category === category.id).length;
           return (
             <li key={category.id}>
-              <Link
+              <SiteLink
                 href={`/components?category=${category.id}`}
                 className="focus-ring group flex h-full items-start justify-between gap-3 rounded-xl border border-border p-4 transition-colors hover:bg-surface"
               >
@@ -88,7 +88,7 @@ export default function IntroductionPage() {
                   {count}
                   <ArrowUpRight className="size-3.5 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" aria-hidden="true" />
                 </span>
-              </Link>
+              </SiteLink>
             </li>
           );
         })}

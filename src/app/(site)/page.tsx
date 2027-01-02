@@ -1,6 +1,8 @@
-import Link from "next/link";
+import { SiteLink } from "@/components/site/site-link";
+import { Playfair_Display } from "next/font/google";
 import { ArrowRight } from "lucide-react";
 import { InstallTabs } from "@/components/site/code-block";
+import { DemoCss } from "@/components/site/demo-css";
 import { Anatomy } from "@/components/site/landing/anatomy";
 import { CategoryIndex, type IndexCategory } from "@/components/site/landing/category-index";
 import { LandingHero } from "@/components/site/landing/hero";
@@ -11,6 +13,12 @@ import { releaseAnchor, releases } from "@/content/changelog";
 import { categories, getCategory, getComponent, readyComponents } from "@/content/components";
 import { componentFiles, extractDemoVariants, readProjectFile } from "@/lib/docs/source";
 import { highlight } from "@/lib/docs/highlight";
+
+/**
+ * The same file as `playfair` in lib/fonts, asked for again so this page alone preloads it: the landing headline
+ * runs over more lines in the fallback face, and the page used to jump when the real one arrived.
+ */
+const headlineFont = Playfair_Display({ subsets: ["latin"], variable: "--font-playfair", display: "swap" });
 
 // Structured data: the site, and the library as source code.
 const jsonLd = {
@@ -81,12 +89,15 @@ export default async function HomePage() {
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }} />
 
-      <LandingHero
-        headline={HEADLINE}
-        subhead={`${readyComponents.length} React components with motion, keyboard support and a reduced-motion fallback. Copy the source or install with the shadcn CLI.`}
-        installCommand={`npx shadcn@latest add ${installTarget("lens-tab-bar")}`}
-        release={release}
-      />
+      <DemoCss slug="lens-tab-bar" />
+      <div className={headlineFont.variable}>
+        <LandingHero
+          headline={HEADLINE}
+          subhead={`${readyComponents.length} React components with motion, keyboard support and a reduced-motion fallback. Copy the source or install with the shadcn CLI.`}
+          installCommand={`npx shadcn@latest add ${installTarget("lens-tab-bar")}`}
+          release={release}
+        />
+      </div>
 
       <LandingReel items={reel} nextId="categories" />
 
@@ -115,9 +126,9 @@ export default async function HomePage() {
             <h3 className="text-[20px] leading-[1.4] font-semibold text-foreground">With the shadcn CLI</h3>
             <p className="text-[16px] leading-[1.6] text-text-secondary">
               Add the hantui registry to <code className="font-mono text-[0.9em] text-foreground">components.json</code> once, as shown in{" "}
-              <Link href="/docs/installation#cli" className="font-medium text-foreground underline decoration-border underline-offset-4 hover:decoration-foreground">
+              <SiteLink href="/docs/installation#cli" className="font-medium text-foreground underline decoration-border underline-offset-4 hover:decoration-foreground">
                 Installation
-              </Link>
+              </SiteLink>
               . After that, one command adds a component, its dependencies and the shared helpers.
             </p>
             <InstallTabs kind="dlx" command={`shadcn@latest add ${installTarget("hold-to-confirm-button")}`} />
@@ -129,10 +140,10 @@ export default async function HomePage() {
               <li>Copy the file into components/ui in your project.</li>
               <li>Install the packages listed under Manual on the same page.</li>
             </ol>
-            <Link href="/docs/installation" className="focus-ring touch-target group inline-flex w-fit items-center gap-1.5 rounded-sm text-[15px] font-semibold text-link underline-offset-4 hover:underline">
+            <SiteLink href="/docs/installation" className="focus-ring touch-target group inline-flex w-fit items-center gap-1.5 rounded-sm text-[15px] font-semibold text-link underline-offset-4 hover:underline">
               Installation guide
               <ArrowRight className="size-4 transition-transform duration-150 group-hover:translate-x-0.5" aria-hidden="true" />
-            </Link>
+            </SiteLink>
           </div>
         </div>
       </section>
@@ -142,7 +153,7 @@ export default async function HomePage() {
         <ul className="divide-y divide-border border-y border-border">
           {recent.map((r, i) => (
             <li key={r.version}>
-              <Link href={`/changelog#${releaseAnchor(r.version)}`} className="focus-ring group grid gap-1 py-5 sm:grid-cols-[9rem_10rem_minmax(0,1fr)_auto] sm:items-baseline sm:gap-6">
+              <SiteLink href={`/changelog#${releaseAnchor(r.version)}`} className="focus-ring group grid gap-1 py-5 sm:grid-cols-[9rem_10rem_minmax(0,1fr)_auto] sm:items-baseline sm:gap-6">
                 <span className="flex items-center gap-2 font-display text-[28px] leading-none font-bold tracking-[-0.01em] text-foreground">
                   v{r.version}
                   {i === 0 ? <NewBadge /> : null}
@@ -150,7 +161,7 @@ export default async function HomePage() {
                 <span className="font-mono text-[13px] text-muted-foreground tabular-nums">{r.date ? dateFormat.format(new Date(`${r.date}T00:00:00Z`)) : "In progress"}</span>
                 <span className="text-[16px] leading-[1.6] text-text-secondary group-hover:text-foreground">{r.title}</span>
                 <span className="font-mono text-[13px] text-muted-foreground tabular-nums">{added(r.version)} components</span>
-              </Link>
+              </SiteLink>
             </li>
           ))}
         </ul>

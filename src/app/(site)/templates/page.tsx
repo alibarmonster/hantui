@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Image from "next/image";
-import Link from "next/link";
+import { SiteLink } from "@/components/site/site-link";
 import { ArrowUpRight } from "lucide-react";
 import { PageHeader } from "@/components/site/docs-blocks";
 import { siteConfig } from "@/config/site";
@@ -56,9 +56,9 @@ export default function TemplatesPage() {
       <ul className="mt-10 grid gap-8">
         {templates.map((t, index) => (
           <li key={t.slug} className="overflow-hidden rounded-2xl border border-border bg-background">
-            <Link href={`/templates/${t.slug}`} className="focus-ring group block overflow-hidden border-b border-border bg-surface">
-              <Image src={t.image} alt={`${t.name} template preview`} width={1440} height={900} className="w-full transition-transform duration-500 ease-out group-hover:scale-[1.015] motion-reduce:transition-none" priority={index === 0} />
-            </Link>
+            <SiteLink href={`/templates/${t.slug}`} className="focus-ring group block overflow-hidden border-b border-border bg-surface">
+              <Image src={t.image} alt={`${t.name} template preview`} width={1440} height={900} sizes="(min-width: 1152px) 1104px, 100vw" className="w-full transition-transform duration-500 ease-out group-hover:scale-[1.015] motion-reduce:transition-none" preload={index === 0} fetchPriority={index === 0 ? "high" : undefined} />
+            </SiteLink>
             <div className="grid gap-6 p-6 md:grid-cols-[1fr_auto] md:items-start">
               <div>
                 <p className="text-xs font-medium text-muted-foreground">{t.kind}</p>
@@ -73,10 +73,10 @@ export default function TemplatesPage() {
                 </ul>
               </div>
               <div className="flex gap-2 md:flex-col">
-                <Link href={`/templates/${t.slug}`} className="focus-ring inline-flex h-9 items-center justify-center gap-1.5 rounded-full bg-foreground px-4 text-sm font-medium text-background">
+                <SiteLink href={`/templates/${t.slug}`} className="focus-ring inline-flex h-9 items-center justify-center gap-1.5 rounded-full bg-foreground px-4 text-sm font-medium text-background">
                   Open template
                   <ArrowUpRight className="size-4" aria-hidden="true" />
-                </Link>
+                </SiteLink>
                 <a href={`${siteConfig.github}/blob/main/${t.source}`} target="_blank" rel="noreferrer" className="focus-ring inline-flex h-9 items-center justify-center rounded-full border border-border px-4 text-sm font-medium text-foreground hover:bg-surface-2">
                   View source
                 </a>

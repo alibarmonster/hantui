@@ -12,15 +12,24 @@ interface Palette {
   type: string;
 }
 
-/** Every color is at least 4.5:1 on its theme's --code background (#efedeb light, #1e1b18 dark). */
-const LIGHT: Palette = { text: "#3f3f46", quiet: "#63636b", keyword: "#be185d", string: "#15703a", number: "#9a4508", fn: "#7c3aed", tag: "#1d4ed8", type: "#0b6a83" };
-const DARK: Palette = { text: "#e7e5e4", quiet: "#a8a29e", keyword: "#f472b6", string: "#4ade80", number: "#fbbf24", fn: "#c4b5fd", tag: "#60a5fa", type: "#22d3ee" };
+/** Stand-in colors, one per kind of token. `highlight` swaps them for classes, and globals.css holds the real colors. */
+const KINDS: Palette = { text: "#000001", quiet: "#000002", keyword: "#000003", string: "#000004", number: "#000005", fn: "#000006", tag: "#000007", type: "#000008" };
 
-/** A quiet theme tuned to the site palette; light and dark share the scopes, so tokens only change color. */
-function makeTheme(name: string, type: "light" | "dark", p: Palette): ThemeRegistration {
+const CLASSES: Record<string, string> = {
+  [KINDS.quiet]: "tq",
+  [KINDS.keyword]: "tk",
+  [KINDS.string]: "ts",
+  [KINDS.number]: "tn",
+  [KINDS.fn]: "tf",
+  [KINDS.tag]: "tg",
+  [KINDS.type]: "ty",
+};
+
+/** A quiet theme tuned to the site palette. */
+function makeTheme(name: string, p: Palette): ThemeRegistration {
   return {
     name,
-    type,
+    type: "light",
     colors: { "editor.background": "#00000000", "editor.foreground": p.text },
     tokenColors: [
       { settings: { foreground: p.text } },
@@ -45,17 +54,21 @@ function makeTheme(name: string, type: "light" | "dark", p: Palette): ThemeRegis
   };
 }
 
-const themes = [makeTheme("hantui-light", "light", LIGHT), makeTheme("hantui-dark", "dark", DARK)];
+const theme = makeTheme("hantui", KINDS);
 
 export type CodeLanguage = "tsx" | "ts" | "bash" | "css" | "json";
 
 let highlighter: Promise<Highlighter> | undefined;
 
 /**
- * Highlights with both themes: each token gets its light color inline and the dark one in --shiki-dark,
- * which globals.css switches to under data-theme="dark".
+ * Highlights code with short classes instead of inline colors: a long file has thousands of tokens, and two
+ * colors on each more than doubled the page. Plain text needs no element at all.
  */
 export async function highlight(code: string, lang: CodeLanguage = "tsx") {
-  highlighter ??= createHighlighter({ themes, langs: ["tsx", "ts", "bash", "css", "json"] });
-  return (await highlighter).codeToHtml(code.trimEnd(), { lang, themes: { light: "hantui-light", dark: "hantui-dark" }, defaultColor: "light" });
+  highlighter ??= createHighlighter({ themes: [theme], langs: ["tsx", "ts", "bash", "css", "json"] });
+  const html = (await highlighter).codeToHtml(code.trimEnd(), { lang, theme: "hantui" });
+  return html
+    .replace(/<pre class="shiki hantui" style="[^"]*"/, '<pre class="shiki"')
+    .replace(new RegExp(`<span style="color:${KINDS.text}">([^<]*)</span>`, "g"), "$1")
+    .replace(/<span style="color:(#\d{6})(;font-style:italic)?">/g, (_, color: string, italic?: string) => `<span class="${CLASSES[color] ?? ""}${italic ? " ti" : ""}">`);
 }

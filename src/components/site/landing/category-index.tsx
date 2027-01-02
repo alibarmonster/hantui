@@ -1,7 +1,7 @@
 "use client";
 
 import { useRef, useState, useSyncExternalStore } from "react";
-import Link from "next/link";
+import { SiteLink } from "@/components/site/site-link";
 import { AnimatePresence, motion, useReducedMotion, useSpring } from "motion/react";
 import { DemoRenderer } from "../demo-renderer";
 
@@ -57,7 +57,7 @@ export function CategoryIndex({ categories }: { categories: IndexCategory[] }) {
       <ul className="grid gap-x-16 md:grid-cols-2">
         {categories.map((c) => (
           <li key={c.id}>
-            <Link
+            <SiteLink
               href={`/components?category=${c.id}`}
               onPointerEnter={(e) => {
                 if (!fine || e.pointerType !== "mouse") return;
@@ -75,7 +75,7 @@ export function CategoryIndex({ categories }: { categories: IndexCategory[] }) {
             >
               <span className="font-display text-[clamp(1.75rem,3.4vw,2.5rem)] leading-[1.15] font-bold tracking-[-0.015em] text-foreground transition-colors duration-150 group-hover:text-link">{c.name}</span>
               <span className="shrink-0 font-mono text-[14px] text-muted-foreground tabular-nums">{c.count}</span>
-            </Link>
+            </SiteLink>
           </li>
         ))}
       </ul>
