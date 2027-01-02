@@ -385,6 +385,7 @@ const rows: Record<CategoryId, Row[]> = {
     ["grain-meadow-hero", "Grain Meadow Hero", "A hero like a page from a picture book: a grainy painted landscape, tumbling tiles and your product in the field.", "ready", V060],
     ["mosaic-bloom-hero", "Mosaic Bloom Hero", "Answers arrive as loose marks and grow into one mosaic flower, a petal for each theme.", "ready", V060],
     ["scanline-harbor-hero", "Scanline Harbor Hero", "A river port drawn in horizontal strokes, with one box you can follow from ship to road.", "ready", V060],
+    ["storybook-sections", "Storybook Sections", "Painted landing-page sections with split cards, a forest quote, quote cards, plans framed by landscapes and a footer crossed by a plane.", "ready", V060],
   ],
   shaders: [
     ["cloud-shader", "Cloud Shader", "Soft procedural clouds drifting across a sky gradient.", "ready", V020],

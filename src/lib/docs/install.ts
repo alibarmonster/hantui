@@ -197,6 +197,7 @@ const LIB_FILES: Record<string, string> = {
   "@/lib/pinched-rail/shader.glsl": "src/lib/pinched-rail/shader.glsl.ts",
   "@/lib/fold-field/field": "src/lib/fold-field/field.ts",
   "@/lib/fold-field/shader.glsl": "src/lib/fold-field/shader.glsl.ts",
+  "@/lib/storybook/drawings": "src/lib/storybook/drawings.tsx",
 };
 
 const UTILS_PACKAGES = ["clsx", "tailwind-merge"];

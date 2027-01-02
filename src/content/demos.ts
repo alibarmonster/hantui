@@ -332,4 +332,5 @@ export const demoLoaders: Record<string, () => Promise<Record<string, unknown>>>
   "scanline-harbor-hero": () => import("@/components/ui/scanline-harbor-hero/demo"),
   "pinched-cover-rail": () => import("@/components/ui/pinched-cover-rail/demo"),
   "fold-layer-map": () => import("@/components/ui/fold-layer-map/demo"),
+  "storybook-sections": () => import("@/components/ui/storybook-sections/demo"),
 };

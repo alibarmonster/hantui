@@ -331,4 +331,5 @@ export const docsLoaders: Record<string, () => Promise<{ docs: ComponentDocs }>>
   "scanline-harbor-hero": () => import("@/components/ui/scanline-harbor-hero/docs"),
   "pinched-cover-rail": () => import("@/components/ui/pinched-cover-rail/docs"),
   "fold-layer-map": () => import("@/components/ui/fold-layer-map/docs"),
+  "storybook-sections": () => import("@/components/ui/storybook-sections/docs"),
 };
