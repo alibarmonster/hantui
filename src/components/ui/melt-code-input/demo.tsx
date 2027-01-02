@@ -16,9 +16,10 @@ export function Default() {
     <div className="mx-auto flex w-full max-w-[520px] flex-col gap-3">
       <MeltCodeInput
         key={round}
+        label="Your door code"
         onComplete={verify}
         onStateChange={setState}
-        help={{ idle: "Sent to the phone ending in 41.", verified: "Welcome back." }}
+        help={{ idle: "We texted six digits to 555-0142.", checking: "Trying the lock.", verified: "The door is open." }}
       />
       <div className="flex min-h-11 items-center justify-between gap-3 px-1 text-[13px] text-muted-foreground">
         <p>Demo: the code is 274916. Every other code is wrong.</p>

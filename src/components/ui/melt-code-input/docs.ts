@@ -9,7 +9,7 @@ export const docs: ComponentDocs = {
     const response = await fetch("/api/verify", { method: "POST", body: code });
     return response.ok;
   }}
-  help={{ idle: "Sent to the phone ending in 41.", verified: "Welcome back." }}
+  help={{ idle: "We texted six digits to 555-0142.", verified: "The door is open." }}
   resend={{ after: 30, onResend: sendNewCode }}
 />
 

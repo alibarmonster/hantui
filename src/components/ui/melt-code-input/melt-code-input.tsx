@@ -40,11 +40,11 @@ export interface MeltCodeInputProps {
   state?: MeltCodeState;
   /** Called when a check starts or ends, and when a rejected code has been cleared. */
   onStateChange?: (state: MeltCodeState) => void;
-  /** Title of the field. @default "Enter your code" */
+  /** Title of the field. @default "One-time code" */
   label?: string;
   /** Line under the boxes. A string is the line while waiting; an object also sets the checking and accepted lines. */
   help?: string | MeltCodeHelp;
-  /** Line after a wrong code. @default "That is not the code. Try again." */
+  /** Line after a wrong code. @default "Not quite. Have another look." */
   errorText?: string;
   /** Word in the pill after a right code. @default "Verified" */
   verifiedText?: string;
@@ -257,8 +257,8 @@ type CodeInk = ReturnType<typeof createCodeInk>;
 const MIN_CHECK = 550;
 /** Milliseconds the beads stay before they shrink away. */
 const BEADS_FOR = 950;
-const CHECKING_LINE = "Just a moment.";
-const VERIFIED_LINE = "Welcome back.";
+const CHECKING_LINE = "Checking the code.";
+const VERIFIED_LINE = "Code accepted.";
 
 const onlyDigits = (raw: string, length: number) => raw.replace(/\D/g, "").slice(0, length);
 const timeLeft = (seconds: number) => `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, "0")}`;
@@ -280,9 +280,9 @@ export function MeltCodeInput({
   onComplete,
   state,
   onStateChange,
-  label = "Enter your code",
+  label = "One-time code",
   help,
-  errorText = "That is not the code. Try again.",
+  errorText = "Not quite. Have another look.",
   verifiedText = "Verified",
   pasteButton = true,
   resend,
