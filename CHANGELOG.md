@@ -4,7 +4,7 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ## [Unreleased]
 
-Work toward 0.6.0: 40 new components, all in existing categories. No breaking changes.
+Work toward 0.6.0: 40 new components (#292–331), all in existing categories. No breaking changes.
 
 ### Added
 
@@ -48,6 +48,8 @@ Work toward 0.6.0: 40 new components, all in existing categories. No breaking ch
 - **Orbits, Beams & Illustrations**: Dot Pictograms (#295), twelve illustrations in round dots (padlock, safe, stamp, alarm clock, a pointing hound and more) at 16×16, 40×32 and 120×60, with live text and time; changing the picture makes the dots travel to the next one.
 - **Marketing Sections & Logo Clouds**: Dollar Split Pricing (#324), upright strips that show what the customer keeps and what you take, split one strip for odd percentages, turn over at fee tiers and recompute from a typed or dragged amount in any currency.
 - **Text Animations**: Sentence Chip Headline (#323), a large serif sentence with typed color chips that show details, open menus and recompute amounts while the words slide to fit; it also comes as rows and inline text, and can cycle through stories.
+- **Shared helpers**: `melt.ts` turns cells, pills and panels into one outline with round inner corners; `dot-grid` draws and animates grids of round, square, ring, cross and hole marks; `render-modes.ts` prints a grayscale picture as dots, grain, solids, blocks, edges or lines; `iso-solid.ts` adds filled isometric solids next to `iso-line.ts`; `flight.ts` is a bird with a 24-step wing beat; `meadow` holds six painted landscapes in layers; `terminal-window.tsx` is the window the loaders run in.
+- **Checks**: `bun run lab:verify` also runs the assertion scripts in `scripts/checks` for these helpers.
 
 ## [0.5.0] - 2026-12-27
 

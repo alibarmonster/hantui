@@ -17,7 +17,8 @@ export const releases: Release[] = [
   {
     version: "0.6.0",
     title: "Ink, dots and small stories",
-    summary: "New components for existing categories.",
+    summary:
+      "40 components for existing categories. Among them are a calendar and three more controls whose shapes melt together, dotted animals and planets that load your work, a folded-paper solid that turns into a hare or a boat, painted meadows, a fish that joins your call, and heroes made of moths, flowers, harbors and torn paper.",
     changes: [
       {
         type: "Added",
