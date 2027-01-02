@@ -87,7 +87,8 @@ export interface SleeveRailProps {
 
 const TICK = 14;
 const RECORD_ID = -2;
-const DEFAULT_ACCENT = "var(--primary)";
+/** The theme color, darkened if it is too light for the white icon on it. */
+const DEFAULT_ACCENT = "oklch(from var(--primary) min(l, 0.5) c h)";
 const toRad = (deg: number) => (deg * Math.PI) / 180;
 
 /** A vinyl record (grooves, track gaps, rim) drawn once to a data URL. */

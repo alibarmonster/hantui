@@ -523,9 +523,10 @@ export function RetroDesktopHero({ owner = OWNER, windows = WINDOWS, background,
 
   /* ---------------------------------------------------------- render */
 
+  // White text sits on the accent and the title bar, so a light theme color is darkened first.
   const theme = (dark
-    ? { "--rd-bg": "#16181f", "--rd-surface": "#23262f", "--rd-ink": "#0b0c10", "--rd-text": "#eceef4", "--rd-muted": "#a3a8b8", "--rd-light": "#3a3e4b", "--rd-shade": "#08090c", "--rd-accent": "color-mix(in oklab, var(--primary) 62%, white)", "--rd-title": "color-mix(in oklab, var(--primary) 55%, black)" }
-    : { "--rd-bg": "#efece4", "--rd-surface": "#f8f6f0", "--rd-ink": "#1d2130", "--rd-text": "#1d2130", "--rd-muted": "#5d6272", "--rd-light": "#ffffff", "--rd-shade": "#b9b3a5", "--rd-accent": "var(--primary)", "--rd-title": "var(--primary)" }) as CSSProperties;
+    ? { "--rd-bg": "#16181f", "--rd-surface": "#23262f", "--rd-ink": "#0b0c10", "--rd-text": "#eceef4", "--rd-muted": "#a3a8b8", "--rd-light": "#3a3e4b", "--rd-shade": "#08090c", "--rd-accent": "oklch(from var(--primary) 0.53 c h)", "--rd-title": "color-mix(in oklab, var(--primary) 55%, black)" }
+    : { "--rd-bg": "#efece4", "--rd-surface": "#f8f6f0", "--rd-ink": "#1d2130", "--rd-text": "#1d2130", "--rd-muted": "#5d6272", "--rd-light": "#ffffff", "--rd-shade": "#b9b3a5", "--rd-accent": "oklch(from var(--primary) min(l, 0.5) c h)", "--rd-title": "oklch(from var(--primary) min(l, 0.5) c h)" }) as CSSProperties;
 
   const contentFor = (id: string) => {
     if (id === HELLO) return null;
