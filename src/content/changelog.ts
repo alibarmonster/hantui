@@ -22,6 +22,7 @@ export const releases: Release[] = [
       {
         type: "Added",
         items: [
+          "Agent Deck Paywall: a swipeable fan of agent cards above a clear trial offer.",
           "Melt Type Toolbar: names and panels grow out of a toolbar as one shape and slide along it.",
           "Melt Price Range: two drop handles on a thread that melt into one pill, over a histogram.",
           "Melt Code Input: code boxes that melt together, shake apart when wrong and pull into a verified pill.",
