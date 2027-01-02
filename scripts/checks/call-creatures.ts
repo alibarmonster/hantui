@@ -109,7 +109,6 @@ export function run(): void {
       cx: cols / 2,
       cy: rows / 2,
       scale: 24,
-      level: 0.6,
     });
     assert.ok(statsSide.drawn > 120, `${kind} side raster too sparse (${statsSide.drawn})`);
     let c1 = 0;
@@ -175,7 +174,6 @@ export function run(): void {
         cx: cols / 2,
         cy: rows / 2,
         scale: 24,
-        level: 0.6,
       });
       const sideWidth = statsSide.maxX - statsSide.minX;
       const frontWidth = statsFront.maxX - statsFront.minX;

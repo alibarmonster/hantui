@@ -593,7 +593,7 @@ export function CallAgentStage({
                 >
                   {/* Plain img: the component is copied into projects that may not use next/image. */}
                   <img src={person.src} alt="" draggable={false} className="size-full object-cover object-[50%_28%] brightness-90" />
-                  <span className="absolute bottom-2 left-2 flex max-w-[calc(100%-1rem)] items-center gap-1.5 rounded-md bg-[#0b0c10]/85 px-2 py-1 text-xs font-medium">
+                  <span className="absolute bottom-1 left-1 flex max-w-[calc(100%-0.5rem)] items-center gap-1.5 rounded-md bg-[#0b0c10]/85 px-1.5 py-0.5 text-[11px] font-medium @[40rem]:bottom-2 @[40rem]:left-2 @[40rem]:px-2 @[40rem]:py-1 @[40rem]:text-xs">
                     {person.speaking ? dot(colors[0]) : null}
                     <span className="truncate">{person.name}</span>
                     {person.speaking ? <span className="sr-only">, speaking</span> : null}
