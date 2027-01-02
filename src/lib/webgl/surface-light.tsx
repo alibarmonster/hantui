@@ -20,7 +20,7 @@ export interface SurfaceLightProps {
   strength?: number;
   /** Viewing distance in px; match the CSS `perspective`. @default 900 */
   perspective?: number;
-  /** How much the surface bulges: 0 is flat, 0.16 a card, 1 and up an inflated pouch. @default 0.16 */
+  /** How much the surface bulges: 0 is flat, 0.24 a card, 1 and up an inflated pouch. @default 0.24 */
   bow?: number;
   /** Corner radius in px. @default the parent's, or the previous sibling's when the parent has none */
   radius?: number;
@@ -94,15 +94,16 @@ void main() {
   vec3 n = vec3(rim * bevel * 1.1, 1.0);
 
   float rough = u_finish == 1 ? 0.46 : u_finish == 2 ? 0.3 : u_finish == 3 ? 0.2 : 0.12;
-  float f0 = u_finish == 1 ? 0.045 : u_finish == 2 ? 0.34 : u_finish == 3 ? 0.2 : 0.065;
+  float f0 = u_finish == 1 ? 0.045 : u_finish == 2 ? 0.34 : u_finish == 3 ? 0.2 : 0.085;
   // Nothing printed is perfectly flat: a slight bow bends the edge of the softbox across the card.
   n.xy += p / max(u_size.x, u_size.y) * u_bow;
   // An inflated surface also creases toward its seams.
   if (u_bow > 0.5) n.xy += vec2(sin(p.y * 0.21 + sin(p.x * 0.13) * 2.0), sin(p.x * 0.17 + p.y * 0.09)) * 0.16 * smoothstep(0.1, 0.5, abs(p.y) / u_size.y);
   float grain = hash(floor(p * 1.5)) - 0.5;
   n.xy += grain * (u_finish == 1 ? 0.05 : 0.012);
-  float brush = hash(vec2(floor(p.y * 2.0), 3.0)) - 0.5;
-  if (u_finish == 2) n.y += brush * 0.16;
+  // Brushed from top to bottom, so each stroke tips the surface a little sideways.
+  float brush = hash(vec2(floor(p.x * 1.6), 3.0)) - 0.5;
+  if (u_finish == 2 && u_bow < 0.5) n.x += brush * 0.16;
   n = normalize(turn * n);
 
   vec3 at = turn * vec3(p, 0.0);
@@ -118,7 +119,7 @@ void main() {
     light = studio(r, rough) * mix(vec3(1.0), split * 1.5, 0.75) + split * 0.35;
   } else if (u_finish == 2) {
     light = vec3(0.0);
-    for (int i = -2; i <= 2; i++) light += studio(normalize(r + vec3(0.0, float(i) * 0.14, 0.0)), rough);
+    for (int i = -2; i <= 2; i++) light += studio(normalize(r + vec3(float(i) * 0.14, 0.0, 0.0)), rough);
     light /= 5.0;
   } else {
     light = studio(r, rough);
@@ -200,7 +201,7 @@ const read = (value: number | MotionValue<number>) => (isMotionValue(value) ? va
  * as it turns, catches a bright line along its edges and darkens when it faces away. Nothing is drawn
  * without WebGL2. The parent needs `position: relative` and the card's own rotation passed in.
  */
-export function SurfaceLight({ rotateX = 0, rotateY = 0, finish = "gloss", strength = 1, perspective = 900, bow = 0.16, radius, className }: SurfaceLightProps) {
+export function SurfaceLight({ rotateX = 0, rotateY = 0, finish = "gloss", strength = 1, perspective = 900, bow = 0.24, radius, className }: SurfaceLightProps) {
   const ref = useRef<HTMLCanvasElement>(null);
 
   useEffect(() => {

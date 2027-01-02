@@ -9,7 +9,7 @@ export const docs: ComponentDocs = {
     "With reduced motion the shader draws a single still frame. Without WebGL2, or on software rendering with no GPU, a CSS fallback in the same colors is shown.",
   ],
   notes: [
-    "A noise-displaced sphere with a swirling fBm interior, a highlight and a soft halo, drawn with alpha on any background. The state sets the pace and level swells it; feed level from an AnalyserNode for real audio.",
-    "Built on useShaderCanvas: it pauses offscreen and in hidden tabs, caps the pixel ratio at 1.5, recovers from context loss and releases the GPU on unmount.",
+    "A glass ball with a cloud of light moving inside it: each pixel refracts into the ball, walks through the cloud and adds what the surface reflects of a small studio. It has a soft halo and is drawn with alpha on any background. The state sets the pace and level swells it; feed level from an AnalyserNode for real audio.",
+    "Built on useShaderCanvas: it pauses offscreen and in hidden tabs, caps the pixel ratio at 2, recovers from context loss and releases the GPU on unmount.",
   ],
 };

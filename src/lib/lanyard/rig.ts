@@ -65,18 +65,18 @@ void main() {
   float side = v_at.x;
   vec2 cloth = vec2(side * u_width * 0.5, v_at.y);
   // Threads fade out where the screen is too coarse to show them.
-  float fine = 1.0 - smoothstep(0.35, 0.95, max(fwidth(cloth.x), fwidth(cloth.y)));
+  float fine = 1.0 - smoothstep(0.55, 1.25, max(fwidth(cloth.x), fwidth(cloth.y)));
   float over = sin((cloth.y + cloth.x) * 1.65);
   float under = sin((cloth.y - cloth.x) * 1.65);
-  vec2 thread = vec2(cos((cloth.y - cloth.x) * 1.65), cos((cloth.y + cloth.x) * 1.65)) * 0.2 * (0.35 + 0.65 * fine);
+  vec2 thread = vec2(cos((cloth.y - cloth.x) * 1.65), cos((cloth.y + cloth.x) * 1.65)) * 0.3 * fine;
 
   // Hems: the edge folds over, with a groove and a line of stitches inside it.
   float fromEdge = u_width * 0.5 * (1.0 - abs(side));
-  float hem = smoothstep(4.6, 3.6, fromEdge);
+  float hem = 1.0 - smoothstep(3.6, 4.6, fromEdge);
   float groove = exp(-pow((fromEdge - 4.6) / 0.7, 2.0));
   float stitchLine = exp(-pow((fromEdge - 6.4) / 0.62, 2.0));
-  float stitch = stitchLine * smoothstep(0.0, 0.12, fract(cloth.y / 6.5)) * smoothstep(0.66, 0.54, fract(cloth.y / 6.5));
-  float cup = side * 0.3 + sign(side) * smoothstep(1.8, 0.0, fromEdge) * 0.9 + sign(side) * groove * 0.4;
+  float stitch = stitchLine * smoothstep(0.0, 0.12, fract(cloth.y / 6.5)) * (1.0 - smoothstep(0.54, 0.66, fract(cloth.y / 6.5)));
+  float cup = side * 0.3 + sign(side) * (1.0 - smoothstep(0.0, 1.8, fromEdge)) * 0.9 + sign(side) * groove * 0.4;
 
   // The cloth's own frame: across, along (down the strap) and out toward the camera.
   vec3 across = vec3(v_across.x, -v_across.y, 0.0);
@@ -88,7 +88,7 @@ void main() {
   vec3 n = normalize(n2 + a2 * (cup + thread.x) + along * thread.y);
 
   float ink = texture(u_print, vec2(v_at.y / u_printLength, 0.5 - side * 0.5)).r;
-  vec3 dye = u_strap * (0.9 + 0.1 * (over * 0.5 + under * 0.5) * fine);
+  vec3 dye = u_strap * (0.9 + 0.16 * (over * 0.5 + under * 0.5) * fine);
   dye = mix(dye, mix(dye, vec3(1.0), 0.86), ink * (0.9 + 0.1 * over * fine));
   dye = mix(dye, mix(u_strap, vec3(1.0), 0.55), stitch * 0.85);
   dye *= 1.0 - groove * 0.35;
@@ -205,7 +205,7 @@ void main() {
     float ao = clamp(0.35 + 0.65 * smoothstep(0.0, 1.0, map(at + n * 2.6) / 2.6), 0.0, 1.0);
     vec3 view = vec3(n.x, -n.y, n.z);
     vec3 r = reflect(vec3(0.0, 0.0, -1.0), view);
-    vec3 polish = studio(r, 0.1) * 0.72 + studio(r, 0.45) * 0.28;
+    vec3 polish = studio(r, 0.1) * 0.78 + studio(r, 0.45) * 0.42;
     col = polish * vec3(0.80, 0.82, 0.86) * mix(ao, 1.0, 0.2);
     col += fresnel(0.0, max(view.z, 0.0)) * 0.25 * ao;
     col = shoulder(col);
@@ -213,8 +213,8 @@ void main() {
   // Its shadow on the card, down and to the right of the key light.
   float shadow = 0.0;
   if (covered) {
-    float cast = min(map(vec3(v_p + vec2(-2.2, -3.4), 3.0)), map(vec3(v_p + vec2(-3.4, -5.4), 7.0)) + 0.6);
-    shadow = 0.42 * smoothstep(5.0, -0.5, cast);
+    float thrown = min(map(vec3(v_p + vec2(-2.2, -3.4), 3.0)), map(vec3(v_p + vec2(-3.4, -5.4), 7.0)) + 0.6);
+    shadow = 0.42 * (1.0 - smoothstep(-0.5, 5.0, thrown));
   }
   fragColor = vec4(col * alpha, alpha + shadow * (1.0 - alpha));
 }`;

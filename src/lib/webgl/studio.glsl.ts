@@ -9,7 +9,7 @@
  * - `shoulder(color)`: rolls highlights off toward white without shifting midtones.
  */
 export const GLSL_STUDIO = /* glsl */ `
-const vec3 STUDIO_KEY = vec3(-0.4243, 0.5657, 0.7071);
+const vec3 STUDIO_KEY = vec3(-0.3417, 0.4422, 0.8293);
 
 float studioPanel(vec3 d, vec3 axis, vec3 side, vec2 halfSize, float soft) {
   float t = dot(d, axis);
@@ -25,13 +25,13 @@ vec3 studio(vec3 d, float rough) {
   float level = mix(1.0, 0.5, rough);
   vec3 col = mix(vec3(0.16, 0.16, 0.18), vec3(0.62, 0.64, 0.68), smoothstep(-0.8, 0.9, d.y));
   // Key: a large softbox up and to the left, close to the camera.
-  col += vec3(1.0, 0.985, 0.96) * 5.2 * level * studioPanel(d, STUDIO_KEY, normalize(vec3(0.857, 0.0, 0.5145)), vec2(0.42, 0.2), soft);
+  col += vec3(1.0, 0.985, 0.96) * 5.2 * level * studioPanel(d, STUDIO_KEY, normalize(vec3(0.9246, 0.0, 0.3810)), vec2(0.4, 0.19), soft);
   // A tall strip on the right, which draws the long streak on curved metal.
   col += vec3(0.94, 0.97, 1.0) * 3.4 * level * studioPanel(d, normalize(vec3(0.86, 0.1, 0.5)), vec3(0.0, 1.0, 0.0), vec2(1.1, 0.1), soft);
   // A rim light behind and above.
   col += vec3(1.0) * 3.8 * level * studioPanel(d, normalize(vec3(0.25, 0.72, -0.65)), vec3(0.9333, -0.3592, 0.0), vec2(0.9, 0.24), soft);
   // The floor bounces a little warmth back.
-  col += vec3(1.0, 0.96, 0.9) * 0.42 * smoothstep(0.1, -0.9, d.y) * (0.4 + 0.6 * rough);
+  col += vec3(1.0, 0.96, 0.9) * 0.42 * (1.0 - smoothstep(-0.9, 0.1, d.y)) * (0.4 + 0.6 * rough);
   return col;
 }
 

@@ -28,7 +28,7 @@ const cards: WalletCard[] = [
   ],
   notes: [
     "Every visual state is a pure function of a few continuous Motion values (cycle position, fan, open, selected card, tilt and light) plus a rise value per card, so springs, drags and interruptions always move the same shape and React never re-renders during a gesture.",
-    "Z order never changes: cards slide behind a pocket at the bottom instead of being re-stacked, and only transform and opacity animate. Shadows fade their opacity; the light moves a pre-painted highlight layer.",
+    "Z order never changes: cards slide behind a pocket at the bottom instead of being re-stacked, and only transform and opacity animate. Shadows fade their opacity; each card's coat reflects a shared WebGL2 studio (src/lib/webgl/surface-light.tsx), with a finish per material.",
     "Cards keep the ID-1 ratio (85.6 × 53.98 mm) and size every detail in container query units, so the card scales as one object inside min(100%, 18.5rem).",
     "Drag down slides the front card into the pocket 1:1 with the next card coming forward; a flick moves exactly one card and the ends rubber-band. An open card can be pulled down to put it back. Phones that report orientation move the light and tilt without asking for permission.",
     "The network mark is an original fictional design (\"Kinnet\"). Pass network={null} to hide it or your own mark; never use a real card network's logo.",

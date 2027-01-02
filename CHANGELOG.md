@@ -6,6 +6,18 @@ All notable changes to this project are documented here. The format follows [Kee
 
 Work toward 0.6.0: 40 new components (#292–331), all in existing categories. No breaking changes.
 
+### Changed
+
+- **Studio light**: 3D pieces now react to light instead of having it painted on. One small shader (`src/lib/webgl/studio.glsl.ts`), no new dependency.
+  - Gallery cards (Ring Reel, Helix Gallery, Curved Wall, Formation Gallery, Sleeve Rail, Darkroom Stream and Infinite Canvas Gallery) have thickness, lit edges and reflections. Set `thickness` per card or `light` per scene.
+  - Lanyard Badge has a woven strap, real metal hardware and a thick card with a glossy coat.
+  - Glow Orb and Voice Orb are glass balls with light moving inside.
+  - Card Wallet, Tilt Card, Flip Card and Burst Pack Opening reflect a softbox as they turn. Tilt Card has a new `finish` prop.
+
+### Fixed
+
+- **HTML in Canvas**: the ten components that use it drew solid black in Chrome 155 and later. They draw again, clicks land where the content is at any zoom level, and they switch to their fallback if the browser can't draw them.
+
 ### Added
 
 - **Loaders, AI & Widgets**: Call Agent Stage (#298), a dark video call stage where an AI note taker swims between the tiles as a fish, ray or moth made of striped dots, and shows listening, noting, speaking, idle or leaving by how it moves. A name tag rides on it with Pause and Remove, and it keeps clear of faces.

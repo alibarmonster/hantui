@@ -38,7 +38,7 @@ export interface GalleryCard {
   ring?: number;
   /** Paper border in px around the image (print look). @default 0 */
   border?: number;
-  /** Board thickness in px. @default about 2% of the longer side, 6 at most */
+  /** Board thickness in px. @default 3% of the longer side, 9 at most */
   thickness?: number;
   /** Shifts the cover crop, -1 to 1 per axis (parallax drift inside the frame). @default 0 */
   panX?: number;
@@ -254,11 +254,12 @@ void main() {
     float facing = v_eye.z < 0.0 ? -1.0 : 1.0;
     // The face rounds over into the side wall in its last couple of pixels.
     float bevel = smoothstep(-max(1.6, v_meta.z * 0.45), 0.0, d);
-    vec3 n = normalize(v_turn * vec3(out2 * bevel * 0.95, facing));
+    // A slight bow, as in any real print, bends the softbox across the face.
+    vec3 n = normalize(v_turn * vec3(out2 * bevel * 0.95 + v_local / max(v_size.x, v_size.y) * 0.24 * (1.0 - v_size.w), facing));
     vec3 v = normalize(v_turn * (v_eye - vec3(v_local, 0.0)));
     float cosine = max(dot(n, v), 0.0);
-    float f = fresnel(0.045, cosine);
-    vec3 face = color * mix(1.0, studioShade(n), 0.62) * (1.0 - f) + studio(reflect(-v, n), 0.24) * f * (1.0 - 0.6 * v_look.y);
+    float f = fresnel(0.075, cosine);
+    vec3 face = color * mix(1.0, studioShade(n), 0.62) * (1.0 - f * 0.6) + max(studio(reflect(-v, n), 0.16) - 0.3, 0.0) * f * (1.0 - 0.6 * v_look.y);
     // Cut edge of the board: the paper core, darker where it turns away from the key light.
     vec3 wn = normalize(v_turn * vec3(out2, 0.0));
     vec3 core = mix(u_paper * 0.9, color, 0.18) * (1.0 - v_look.y) * (0.5 + 0.55 * studioShade(wn));
@@ -616,7 +617,7 @@ export class GalleryRenderer {
       d[o + 27] = card.shadow ?? 0;
       d[o + 28] = kind;
       d[o + 29] = card.reflection ?? 0;
-      d[o + 30] = Math.max(0, card.thickness ?? Math.min(6, Math.max(card.width, card.height) * 0.022));
+      d[o + 30] = Math.max(0, card.thickness ?? Math.min(9, Math.max(card.width, card.height) * 0.03));
       d[o + 31] = 0;
       if (ready) this.coverUv(entry, card.width - (card.border ?? 0) * 2, card.height - (card.border ?? 0) * 2, card.panX ?? 0, card.panY ?? 0, d, o + 32);
       else d.fill(0, o + 32, o + 36);

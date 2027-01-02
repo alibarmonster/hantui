@@ -39,7 +39,7 @@ export function GlowOrb({
   const inner = hexToVec3(innerColor);
   const outer = hexToVec3(outerColor);
   const middle = inner.map((channel, i) => channel * 0.35 + outer[i] * 0.65);
-  const { ref } = useShaderCanvas<HTMLDivElement>({
+  const { ref, status } = useShaderCanvas<HTMLDivElement>({
     fragmentShader: GLASS_ORB_FRAGMENT,
     maxDpr: 2,
     speed: ACTIVITY[state],
@@ -62,7 +62,8 @@ export function GlowOrb({
       aria-label={`${label}, ${state}`}
       className={cn("relative isolate aspect-square w-48 overflow-hidden", className)}
       style={{
-        background: `radial-gradient(circle at 42% 40%, ${innerColor}, ${outerColor} 26%, color-mix(in oklab, ${outerColor} 25%, transparent) 30%, transparent 46%)`,
+        // Stands in for the glass until the shader runs, and wherever WebGL2 doesn't.
+        background: status === "running" || status === "static" ? undefined : `radial-gradient(circle at 42% 40%, ${innerColor}, ${outerColor} 26%, color-mix(in oklab, ${outerColor} 25%, transparent) 30%, transparent 46%)`,
         ...style,
       }}
       {...props}
