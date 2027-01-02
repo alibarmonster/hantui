@@ -314,4 +314,5 @@ export const docsLoaders: Record<string, () => Promise<{ docs: ComponentDocs }>>
   "hotspot-specimen-hero": () => import("@/components/ui/hotspot-specimen-hero/docs"),
   "dot-bird-sign-in": () => import("@/components/ui/dot-bird-sign-in/docs"),
   "stepped-mask-frame": () => import("@/components/ui/stepped-mask-frame/docs"),
+  "sinking-wordmark-footer": () => import("@/components/ui/sinking-wordmark-footer/docs"),
 };

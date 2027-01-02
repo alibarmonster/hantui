@@ -315,4 +315,5 @@ export const demoLoaders: Record<string, () => Promise<Record<string, unknown>>>
   "hotspot-specimen-hero": () => import("@/components/ui/hotspot-specimen-hero/demo"),
   "dot-bird-sign-in": () => import("@/components/ui/dot-bird-sign-in/demo"),
   "stepped-mask-frame": () => import("@/components/ui/stepped-mask-frame/demo"),
+  "sinking-wordmark-footer": () => import("@/components/ui/sinking-wordmark-footer/demo"),
 };
