@@ -320,4 +320,5 @@ export const demoLoaders: Record<string, () => Promise<Record<string, unknown>>>
   "redline-agreement": () => import("@/components/ui/redline-agreement/demo"),
   "melt-code-input": () => import("@/components/ui/melt-code-input/demo"),
   "melt-price-range": () => import("@/components/ui/melt-price-range/demo"),
+  "melt-type-toolbar": () => import("@/components/ui/melt-type-toolbar/demo"),
 };

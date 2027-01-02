@@ -319,4 +319,5 @@ export const docsLoaders: Record<string, () => Promise<{ docs: ComponentDocs }>>
   "redline-agreement": () => import("@/components/ui/redline-agreement/docs"),
   "melt-code-input": () => import("@/components/ui/melt-code-input/docs"),
   "melt-price-range": () => import("@/components/ui/melt-price-range/docs"),
+  "melt-type-toolbar": () => import("@/components/ui/melt-type-toolbar/docs"),
 };

@@ -4,10 +4,11 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ## [Unreleased]
 
-Work toward 0.6.0: 26 new components, all in existing categories. No breaking changes.
+Work toward 0.6.0: 27 new components, all in existing categories. No breaking changes.
 
 ### Added
 
+- **Navigation**: Melt Type Toolbar (#330), a toolbar drawn with its names and panels as one outline that slides from icon to icon. It holds option, toggle and custom panels, opens downward without room above and can float by selected text.
 - **Inputs & Forms**: Melt Price Range (#331), a two-handle range filter with a histogram, a band that thins with distance, handles that melt into one pill with a dash, and push, step or bar snapping.
 - **Inputs & Forms**: Melt Code Input (#329), a one-time-code field whose digits melt into one shape, turns into shaking beads on a string when wrong, carries a bump while checking and contracts into a "Verified" pill. One real input underneath takes typing, paste and phone codes.
 - **Studio Pieces & Glyph Art**: Redline Agreement (#293), a contract card where named cursors strike and type changes, each with Accept and Reject, ending in a drawn signature. A review mode holds still for your own data.
