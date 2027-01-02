@@ -29,7 +29,7 @@ function Dashboard() {
       </div>
       <div role="tablist" className="mt-3 flex gap-1">
         {TABS.map((t) => (
-          <button key={t} type="button" role="tab" aria-selected={t === tab} onClick={() => setTab(t)} className={`h-7 cursor-pointer rounded-full px-3 text-[12px] font-medium ${t === tab ? "bg-primary text-white" : "bg-surface-2 text-muted-foreground"}`}>
+          <button key={t} type="button" role="tab" aria-selected={t === tab} onClick={() => setTab(t)} className={`h-7 cursor-pointer rounded-full px-3 text-[12px] font-medium ${t === tab ? "bg-primary text-primary-foreground" : "bg-surface-2 text-muted-foreground"}`}>
             {t}
           </button>
         ))}

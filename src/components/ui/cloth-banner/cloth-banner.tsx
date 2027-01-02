@@ -81,7 +81,7 @@ void main() {
 
 const VARIANTS = {
   dark: "bg-foreground text-background [&_a]:text-background",
-  brand: "bg-primary text-white [&_a]:text-white",
+  brand: "bg-primary text-primary-foreground [&_a]:text-primary-foreground",
   light: "bg-surface-2 text-foreground border border-border [&_a]:text-foreground",
 };
 
