@@ -161,6 +161,7 @@ const LIB_FILES: Record<string, string> = {
   "@/lib/cross-stitch/field": "src/lib/cross-stitch/field.ts",
   "@/lib/cross-stitch/shader.glsl": "src/lib/cross-stitch/shader.glsl.ts",
   "@/lib/voxel-garden/scene": "src/lib/voxel-garden/scene.ts",
+  "@/lib/keycaps/scene": "src/lib/keycaps/scene.ts",
 };
 
 const UTILS_PACKAGES = ["clsx", "tailwind-merge"];

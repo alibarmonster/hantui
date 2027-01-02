@@ -365,6 +365,7 @@ const rows: Record<CategoryId, Row[]> = {
     ["engraved-hero", "Engraved Hero", "A white hero whose fine ink engraving draws itself in, with one blue part that keeps pulsing.", "ready", V050],
     ["dollar-split-pricing", "Dollar Split Pricing", "A fee shown as ten color strips, with your own number split between them.", "ready", V060],
     ["diamond-team-rail", "Diamond Team Rail", "A team list beside a panel where the chosen person stands out of a diamond.", "ready", V060],
+    ["keycap-cta", "Keycap CTA", "A closing call to action with real keys: a keyboard you can play, or one glowing key under a lamp.", "ready", V060],
   ],
   shaders: [
     ["cloud-shader", "Cloud Shader", "Soft procedural clouds drifting across a sky gradient.", "ready", V020],

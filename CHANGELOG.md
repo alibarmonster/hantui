@@ -4,10 +4,11 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ## [Unreleased]
 
-Work toward 0.6.0: 12 new components, all in existing categories. No breaking changes.
+Work toward 0.6.0: 13 new components, all in existing categories. No breaking changes.
 
 ### Added
 
+- **Marketing Sections & Logo Clouds**: Keycap CTA (#301), a closing call to action in two scenes. Board is the corner of a soft isometric keyboard that answers your own typing while named cursors wander over it; lamp is one glowing key in the light of a hanging lamp that swings with the pointer. KeycapWord puts a small key inside the headline.
 - **Orbits, Beams & Illustrations**: Voxel Garden Layers (#320), five isometric slabs of beds, paper, stairs, cubes and a lawn with voxel flowers. Hovering a layer slides it out and wakes its parts, choosing a flower traces its path down to the soil, and a weak layer makes its flowers droop.
 - **Shaders & Backgrounds**: Cross Stitch Field (#325), one small stitch used for art and for data: landscapes as backgrounds, meters, bar charts, a word and loose stitches that gather toward a mark. Everything is sewn in two strokes, row by row, and the pointer lifts stitches as it passes.
 - **Shaders & Backgrounds**: Pixel Flow Gradient (#297), a seamless looping gradient cut into hard color steps, in five looks: strata, ember, dune, cells and valley. Drops of another color open, get dragged along and break into loose pixels, a click adds one, and valley keeps a box of calm ground for your text.
