@@ -332,4 +332,5 @@ export const docsLoaders: Record<string, () => Promise<{ docs: ComponentDocs }>>
   "pinched-cover-rail": () => import("@/components/ui/pinched-cover-rail/docs"),
   "fold-layer-map": () => import("@/components/ui/fold-layer-map/docs"),
   "storybook-sections": () => import("@/components/ui/storybook-sections/docs"),
+  "call-agent-stage": () => import("@/components/ui/call-agent-stage/docs"),
 };

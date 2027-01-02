@@ -4,10 +4,11 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ## [Unreleased]
 
-Work toward 0.6.0: 39 new components, all in existing categories. No breaking changes.
+Work toward 0.6.0: 40 new components, all in existing categories. No breaking changes.
 
 ### Added
 
+- **Loaders, AI & Widgets**: Call Agent Stage (#298), a dark video call stage where an AI note taker swims between the tiles as a fish, ray or moth made of striped dots, and shows listening, noting, speaking, idle or leaving by how it moves. A name tag rides on it with Pause and Remove, and it keeps clear of faces.
 - **Marketing Sections & Logo Clouds**: Storybook Sections (#311), five landing-page blocks in one painted world: SceneSplit, SceneBanner, QuoteRow, ScenePlans and PlaneFooter. Scenes drift with scroll and answer hover, the banner's trees part, quote cards drag, plan sheets lift, and a little plane underlines the brand in the footer once per view.
 - **Shaders & Backgrounds**: Fold Layer Map (#322), layers with bright torn rims and soft shadows that move outward as a bloom, slope or cliff, with labeled places that ride along them and center the view when chosen. It can cut the picture into shifted upright strips that line up on scroll, drag or a slider, and draws an SVG version without WebGL.
 - **3D Galleries & Carousels**: Pinched Cover Rail (#307), a looping rail of 16:9 covers behind a lens that stretches, blurs and splits the color of whatever nears either edge, more the faster it moves. It drags with momentum, snaps, moves by itself with a pause button, opens the middle cover large and falls back to flat cards without WebGL.

@@ -333,4 +333,5 @@ export const demoLoaders: Record<string, () => Promise<Record<string, unknown>>>
   "pinched-cover-rail": () => import("@/components/ui/pinched-cover-rail/demo"),
   "fold-layer-map": () => import("@/components/ui/fold-layer-map/demo"),
   "storybook-sections": () => import("@/components/ui/storybook-sections/demo"),
+  "call-agent-stage": () => import("@/components/ui/call-agent-stage/demo"),
 };

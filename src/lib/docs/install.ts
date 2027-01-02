@@ -198,6 +198,12 @@ const LIB_FILES: Record<string, string> = {
   "@/lib/fold-field/field": "src/lib/fold-field/field.ts",
   "@/lib/fold-field/shader.glsl": "src/lib/fold-field/shader.glsl.ts",
   "@/lib/storybook/drawings": "src/lib/storybook/drawings.tsx",
+  "@/lib/call-creatures": "src/lib/call-creatures/index.ts",
+  "@/lib/call-creatures/types": "src/lib/call-creatures/types.ts",
+  "@/lib/call-creatures/anatomy": "src/lib/call-creatures/anatomy.ts",
+  "@/lib/call-creatures/raster": "src/lib/call-creatures/raster.ts",
+  "@/lib/call-creatures/paths": "src/lib/call-creatures/paths.ts",
+  "@/lib/call-creatures/paint": "src/lib/call-creatures/paint.ts",
 };
 
 const UTILS_PACKAGES = ["clsx", "tailwind-merge"];

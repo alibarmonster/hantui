@@ -22,6 +22,7 @@ export const releases: Release[] = [
       {
         type: "Added",
         items: [
+          "Call Agent Stage: an AI note taker swims between the video tiles and shows what it is doing by how it moves.",
           "Storybook Sections: five painted landing-page blocks, from split cards to a footer a little plane flies across.",
           "Fold Layer Map: torn paper layers breathe around a flower with your places pinned on them.",
           "Pinched Cover Rail: covers pass flat through the middle and flare into split color at both edges.",
