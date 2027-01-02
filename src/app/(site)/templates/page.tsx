@@ -51,37 +51,33 @@ const templates = [
 
 export default function TemplatesPage() {
   return (
-    <div className="mx-auto w-full max-w-6xl px-4 pt-10 pb-24 sm:px-6">
+    <div className="mx-auto w-full max-w-[1600px] px-4 pt-10 pb-24 sm:px-6 sm:pt-14">
       <PageHeader title="Templates" description="Complete websites built from hantui components. Open one to see it live, then copy the parts you need." />
-      <ul className="mt-10 grid gap-8">
+      <ul className="mt-12 grid gap-x-6 gap-y-14 lg:grid-cols-2">
         {templates.map((t, index) => (
-          <li key={t.slug} className="overflow-hidden rounded-2xl border border-border bg-background">
-            <SiteLink href={`/templates/${t.slug}`} className="focus-ring group block overflow-hidden border-b border-border bg-surface">
-              <Image src={t.image} alt={`${t.name} template preview`} width={1440} height={900} sizes="(min-width: 1152px) 1104px, 100vw" className="w-full transition-transform duration-500 ease-out group-hover:scale-[1.015] motion-reduce:transition-none" preload={index === 0} fetchPriority={index === 0 ? "high" : undefined} />
-            </SiteLink>
-            <div className="grid gap-6 p-6 md:grid-cols-[1fr_auto] md:items-start">
-              <div>
-                <p className="text-xs font-medium text-muted-foreground">{t.kind}</p>
-                <h2 className="mt-1 text-xl font-semibold text-foreground">{t.name}</h2>
-                <p className="mt-2 max-w-2xl text-sm leading-6 text-muted-foreground">{t.description}</p>
-                <ul aria-label="Components used" className="mt-4 flex flex-wrap gap-1.5">
-                  {t.components.map((c) => (
-                    <li key={c} className="rounded-full border border-border bg-surface px-2.5 py-0.5 text-xs text-foreground">
-                      {c}
-                    </li>
-                  ))}
-                </ul>
-              </div>
-              <div className="flex gap-2 md:flex-col">
-                <SiteLink href={`/templates/${t.slug}`} className="focus-ring inline-flex h-9 items-center justify-center gap-1.5 rounded-full bg-foreground px-4 text-sm font-medium text-background">
-                  Open template
-                  <ArrowUpRight className="size-4" aria-hidden="true" />
-                </SiteLink>
-                <a href={`${siteConfig.github}/blob/main/${t.source}`} target="_blank" rel="noreferrer" className="focus-ring inline-flex h-9 items-center justify-center rounded-full border border-border px-4 text-sm font-medium text-foreground hover:bg-surface-2">
-                  View source
-                </a>
-              </div>
+          <li key={t.slug} className="group relative flex min-w-0 flex-col">
+            <div className="overflow-hidden rounded-xl bg-surface">
+              <Image src={t.image} alt={`${t.name} template preview`} width={1440} height={900} sizes="(min-width: 1600px) 764px, (min-width: 1024px) 50vw, 100vw" className="w-full transition-transform duration-500 ease-out group-hover:scale-[1.015] motion-reduce:transition-none" preload={index === 0} fetchPriority={index === 0 ? "high" : undefined} />
             </div>
+            <div className="mt-5 flex items-baseline justify-between gap-4 px-1">
+              <h2 className="text-[24px] leading-tight font-semibold tracking-[-0.025em] text-foreground">
+                <SiteLink href={`/templates/${t.slug}`} className="focus-ring rounded-sm underline-offset-4 group-hover:underline after:absolute after:inset-0 after:content-['']">
+                  {t.name}
+                </SiteLink>
+              </h2>
+              <p className="shrink-0 text-[15px] text-muted-foreground">{t.kind}</p>
+            </div>
+            <p className="mt-2 max-w-[62ch] px-1 text-[16px] leading-[1.55] text-pretty text-text-secondary">{t.description}</p>
+            <p className="mt-3 max-w-[68ch] px-1 text-[14px] leading-[1.55] text-muted-foreground">Uses {t.components.join(", ")}.</p>
+            <a
+              href={`${siteConfig.github}/blob/main/${t.source}`}
+              target="_blank"
+              rel="noreferrer"
+              className="focus-ring touch-target relative z-10 mt-3 ml-1 inline-flex w-fit items-center gap-1 rounded-sm text-[15px] font-semibold text-link underline-offset-4 hover:underline"
+            >
+              View source
+              <ArrowUpRight className="size-4" aria-hidden="true" />
+            </a>
           </li>
         ))}
       </ul>

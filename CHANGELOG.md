@@ -53,6 +53,10 @@ Work toward 0.6.0: 40 new components (#292–331), all in existing categories. N
 
 ### Changed
 
+- **Site redesign**: a new look built on one pair of colors, a deep green and the pink afterimage it leaves, set in Host Grotesk with a redrawn mark. `DESIGN.md` explains the choices.
+  - The components page is a search screen: counts follow your query, filters cover WebGL, Canvas, Draggable and Scroll-driven, there is a grid and a list, and every search has its own address.
+  - One search, with synonyms and typo suggestions, serves that page, the command palette, the sidebar and the 404. The palette runs the highlighted component next to the list.
+  - The landing page opens with a working search, six components running side by side and a live preview for every category.
 - **Studio light**: 3D pieces now react to light instead of having it painted on. One small shader (`src/lib/webgl/studio.glsl.ts`), no new dependency.
   - Gallery cards (Ring Reel, Helix Gallery, Curved Wall, Formation Gallery, Sleeve Rail, Darkroom Stream and Infinite Canvas Gallery) have thickness, lit edges and reflections. Set `thickness` per card or `light` per scene.
   - Lanyard Badge has a woven strap, real metal hardware and a thick card with a glossy coat.
@@ -62,6 +66,7 @@ Work toward 0.6.0: 40 new components (#292–331), all in existing categories. N
 
 ### Fixed
 
+- **Text on the theme color**: Glass Tier Pricing, Blueprint Plan Duo, Layered Plan Card, Retro Desktop Hero, Sleeve Rail, Slide to Confirm and Cloth Banner stay readable when `--primary` is a light color, as it now is in dark mode.
 - **HTML in Canvas**: the ten components that use it drew solid black in Chrome 155 and later. They draw again, clicks land where the content is at any zoom level, and they switch to their fallback if the browser can't draw them.
 
 ## [0.5.0] - 2026-12-27

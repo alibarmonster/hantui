@@ -27,14 +27,11 @@ export const ui = {
   exitFactor: 0.6,
 } as const;
 
-/** Once-per-visit motion on the landing page: hero letters, the reel and the afterimage. */
+/** Once-per-visit motion: a headline drifting in, and the afterimages behind it. */
 export const kinetic = {
   heroLetter: { duration: 0.6, ease: ease.out },
-  /** Delay per letter, eased so the wave slows toward the end. */
-  heroStep: 0.035,
-  reelSwap: { type: "spring", duration: 0.5, bounce: 0.1 },
   /** Two afterimages: lag in seconds and opacity of each. */
-  ghost: { lag: [0.04, 0.09], opacity: [0.14, 0.06] },
+  ghost: { lag: [0.04, 0.09], opacity: [0.8, 0.4] },
 } as const;
 
 /** Spring presets. */

@@ -19,7 +19,7 @@ export interface BlueprintPlanDuoProps extends Omit<ComponentProps<"section">, "
   plans: Plan[];
   /** Notes under the panels, separated by bullets. Write them as placeholders unless they are real commitments. */
   footnotes?: string[];
-  /** Color of the accent panel, as any CSS color. White text sits on it, so keep it at 4.5:1 or better. @default "var(--primary)" */
+  /** Color of the accent panel, as any CSS color. White text sits on it, so keep it at 4.5:1 or better. The default is darkened when your theme's color is too light for white text. @default "var(--primary)" */
   accent?: string;
   /** Label above each price. @default "Starting from" */
   priceLabel?: string;
@@ -218,7 +218,7 @@ export function BlueprintPlanDuo({
   return (
     <section
       ref={ref}
-      style={{ "--duo-accent": accent, ...style } as CSSProperties}
+      style={{ "--duo-accent": accent === "var(--primary)" ? "oklch(from var(--primary) min(l, 0.5) c h)" : accent, ...style } as CSSProperties}
       className={cn("@container w-full p-2 font-mono", className)}
       {...props}
     >

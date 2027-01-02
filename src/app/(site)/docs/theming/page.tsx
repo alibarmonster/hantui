@@ -27,7 +27,7 @@ const roles: Record<string, string> = {
   primary: "Accent: the one filled action per view, current state",
   "primary-foreground": "Text on accent",
   "primary-hover": "Accent on hover",
-  link: "Terracotta text and links",
+  link: "Accent-colored text and links",
   secondary: "Secondary fills",
   muted: "Muted fills",
   "muted-foreground": "Secondary text",
@@ -101,9 +101,9 @@ export default async function ThemingPage() {
 
       <Prose>
         <p>
-          The palette is warm stone neutrals with one terracotta accent. The accent is exposed as{" "}
+          The palette is neutrals with a little green in them and one accent: deep green in light, its pink afterimage in dark. The accent is exposed as{" "}
           <code>--primary</code> and <code>--ring</code>, because shadcn reserves <code>--accent</code> for subtle hover
-          fills; terracotta text uses <code>--link</code>, which stays readable in dark mode. Override any variable in
+          fills; accent-colored text uses <code>--link</code>, which stays readable in dark mode. Override any variable in
           your own CSS and every component follows.
         </p>
       </Prose>

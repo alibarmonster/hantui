@@ -96,7 +96,7 @@ function Tier({ plan, price, period, featured, spotlit, onActivate, onSelect }: 
     "relative flex h-11 w-full cursor-pointer items-center justify-center rounded-full text-sm font-semibold outline-none transition-[box-shadow,transform,background-color] duration-200 active:scale-[0.98]",
     "focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2",
     featured
-      ? "text-white shadow-[0_8px_22px_-6px_color-mix(in_oklab,var(--primary)_75%,transparent),inset_0_1px_0_rgb(255_255_255/0.3)] hover:shadow-[0_10px_28px_-6px_color-mix(in_oklab,var(--primary)_90%,transparent),inset_0_1px_0_rgb(255_255_255/0.3)]"
+      ? "text-primary-foreground shadow-[0_8px_22px_-6px_color-mix(in_oklab,var(--primary)_75%,transparent),inset_0_1px_0_rgb(255_255_255/0.3)] hover:shadow-[0_10px_28px_-6px_color-mix(in_oklab,var(--primary)_90%,transparent),inset_0_1px_0_rgb(255_255_255/0.3)]"
       : cn(RIM, "bg-background/45 text-foreground shadow-[inset_0_1px_0_rgb(255_255_255/0.2),0_6px_16px_-8px_rgb(0_0_0/0.25)] hover:bg-background/70"),
   );
   const buttonStyle = featured ? { background: ACCENT_GRADIENT } : undefined;
@@ -143,7 +143,7 @@ function Tier({ plan, price, period, featured, spotlit, onActivate, onSelect }: 
       />
 
       {plan.badge ? (
-        <span className="absolute top-5 right-5 z-10 rounded-full px-2.5 py-1 text-[11px] font-semibold text-white" style={{ background: ACCENT_GRADIENT }}>
+        <span className="absolute top-5 right-5 z-10 rounded-full px-2.5 py-1 text-[11px] font-semibold text-primary-foreground" style={{ background: ACCENT_GRADIENT }}>
           {plan.badge}
         </span>
       ) : null}
@@ -156,7 +156,7 @@ function Tier({ plan, price, period, featured, spotlit, onActivate, onSelect }: 
             RIM,
           )}
         >
-          <span aria-hidden="true" className="grid size-10 place-items-center rounded-xl text-white [&_svg]:size-5" style={{ background: ACCENT_GRADIENT }}>
+          <span aria-hidden="true" className="grid size-10 place-items-center rounded-xl text-primary-foreground [&_svg]:size-5" style={{ background: ACCENT_GRADIENT }}>
             {plan.icon ?? <Sparkles />}
           </span>
           <h3 id={headingId} className="mt-4 text-lg font-semibold tracking-tight text-foreground">

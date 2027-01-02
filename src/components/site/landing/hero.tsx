@@ -1,193 +1,114 @@
 "use client";
 
-import { Fragment, useEffect, useRef, type CSSProperties } from "react";
+import { useEffect, useRef } from "react";
+import Form from "next/form";
 import { SiteLink } from "@/components/site/site-link";
-import { animate, motion, useMotionValue, useReducedMotion, useScroll, useTransform } from "motion/react";
-import { ArrowRight } from "lucide-react";
-import { kinetic } from "@/lib/motion";
-import { Afterimage } from "../afterimage";
-import { DemoRenderer } from "../demo-renderer";
+import { ArrowRight, Search } from "lucide-react";
+import { GhostWord } from "../ghost-word";
 import { SiteCopyButton } from "../site-copy-button";
 
-const SEEN_KEY = "hantui:hero-seen";
+const SUGGESTIONS = ["card", "wallet", "toast", "3D gallery", "loader"];
+const fieldFocus = "outline-none focus-visible:shadow-[0_0_0_2px_var(--field),0_0_0_4px_var(--ghost)]";
 
-export interface LandingHeroProps {
-  headline: string;
+/**
+ * The opening: one sentence on the green field and a search that works, because finding the right
+ * component is the first thing anyone does here. "Ghost" keeps its afterimages, and the trail
+ * stretches as the pointer crosses the field.
+ */
+export function LandingHero({
+  subhead,
+  installCommand,
+  release,
+}: {
   subhead: string;
   installCommand: string;
   release: { version: string; anchor: string; title: string; added: number } | null;
-}
-
-/** Delays for an eased stagger: 35ms between the first letters, easing to 15ms by the last. */
-function letterDelays(count: number) {
-  const delays: number[] = [];
-  let at = 0;
-  for (let i = 0; i < count; i++) {
-    delays.push(Math.round(at));
-    at += 35 - 20 * (i / Math.max(1, count - 1));
-  }
-  return delays;
-}
-
-/**
- * The landing hero. The headline is real text (aria-label) set in Playfair; its letters rise inside
- * each word's clip on an eased stagger, once per visit, while two afterimages trail the line and
- * converge. As the hero scrolls away the headline shrinks to 0.92 and drifts up, and a fast scroll
- * shows the afterimages again; letters near the pointer lift a few pixels. On the right, one live
- * component to use straight away.
- */
-export function LandingHero({ headline, subhead, installCommand, release }: LandingHeroProps) {
-  const reduceMotion = useReducedMotion();
-  const sectionRef = useRef<HTMLElement>(null);
-  const titleRef = useRef<HTMLHeadingElement>(null);
-  const words = headline.split(" ");
-  const delays = letterDelays(headline.replace(/ /g, "").length);
-
-  // Entrance drift plus the scroll-linked rise; the afterimages follow their sum.
-  const entrance = useMotionValue(0);
-  const height = useMotionValue(800);
-  const { scrollYProgress } = useScroll({ target: sectionRef, offset: ["start start", "end start"] });
-  const scale = useTransform(scrollYProgress, [0, 1], [1, 0.92]);
-  const y = useTransform(() => entrance.get() - scrollYProgress.get() * height.get() * 0.08);
-  const zero = useMotionValue(0);
+}) {
+  const section = useRef<HTMLElement>(null);
 
   useEffect(() => {
-    const section = sectionRef.current;
-    if (!section) return;
-    const ro = new ResizeObserver(() => height.set(section.offsetHeight));
-    ro.observe(section);
-    let seen = false;
-    try {
-      seen = sessionStorage.getItem(SEEN_KEY) === "1";
-      sessionStorage.setItem(SEEN_KEY, "1");
-    } catch {
-      // Private mode: play the entrance every time.
-    }
-    if (!seen && !reduceMotion) {
-      entrance.set(26);
-      animate(entrance, 0, { ...kinetic.heroLetter, duration: 0.7 });
-    }
-    return () => ro.disconnect();
-  }, [entrance, height, reduceMotion]);
-
-  // Letters within 120px of the pointer lift up to 4px, each on its own small spring.
-  useEffect(() => {
-    const title = titleRef.current;
-    if (!title || reduceMotion || !window.matchMedia("(hover: hover) and (pointer: fine)").matches) return;
-    // With motion on, the afterimage renders two copies and then the lead: only the lead's letters lift.
-    const all = [...title.querySelectorAll<HTMLElement>("[data-lift]")];
-    const letters = all.slice((all.length / 3) * 2);
-    const state = letters.map(() => ({ y: 0, v: 0 }));
-    const pointer = { x: -1e4, y: -1e4 };
-    let raf = 0;
-    let last = 0;
-    const tick = (now: number) => {
-      const dt = last ? Math.min(0.05, (now - last) / 1000) : 1 / 60;
-      last = now;
-      let moving = false;
-      letters.forEach((el, i) => {
-        const b = el.getBoundingClientRect();
-        const d = Math.hypot(pointer.x - (b.left + b.width / 2), pointer.y - (b.top + b.height / 2));
-        const target = -4 * Math.max(0, 1 - d / 120);
-        const s = state[i];
-        s.v += ((target - s.y) * 260 - s.v * 22) * dt;
-        s.y += s.v * dt;
-        if (Math.abs(s.y - target) > 0.02 || Math.abs(s.v) > 0.05) moving = true;
-        el.style.transform = `translateY(${s.y.toFixed(2)}px)`;
-      });
-      raf = moving || pointer.x > -1e3 ? requestAnimationFrame(tick) : 0;
+    const el = section.current;
+    if (!el || !window.matchMedia("(hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)").matches) return;
+    let frame = 0;
+    const lean = (value: number) => {
+      cancelAnimationFrame(frame);
+      frame = requestAnimationFrame(() => el.style.setProperty("--lean", value.toFixed(3)));
     };
-    const onMove = (e: PointerEvent) => {
-      pointer.x = e.clientX;
-      pointer.y = e.clientY;
-      if (!raf) {
-        last = 0;
-        raf = requestAnimationFrame(tick);
-      }
-    };
-    const onLeave = () => {
-      pointer.x = pointer.y = -1e4;
-    };
-    const section = sectionRef.current!;
-    section.addEventListener("pointermove", onMove);
-    section.addEventListener("pointerleave", onLeave);
+    const onMove = (e: PointerEvent) => lean((e.clientX / window.innerWidth - 0.35) * 1.4);
+    const onLeave = () => lean(0);
+    el.addEventListener("pointermove", onMove);
+    el.addEventListener("pointerleave", onLeave);
     return () => {
-      cancelAnimationFrame(raf);
-      section.removeEventListener("pointermove", onMove);
-      section.removeEventListener("pointerleave", onLeave);
+      cancelAnimationFrame(frame);
+      el.removeEventListener("pointermove", onMove);
+      el.removeEventListener("pointerleave", onLeave);
     };
-  }, [reduceMotion]);
-
-  let letterIndex = 0;
-  const line = (
-    <span aria-hidden="true" className="block">
-      {words.map((word, w) => (
-        <Fragment key={w}>
-          {/* Each word clips its letters as they rise into place. The space sits between words: inside an inline-block it would collapse. */}
-          <span className="-mb-[0.12em] inline-block overflow-hidden pb-[0.12em] align-bottom">
-            {[...word].map((ch, c) => {
-              const d = delays[letterIndex++];
-              return (
-                <span key={c} className="hero-letter inline-block" style={{ "--d": `${d}ms` } as CSSProperties}>
-                  <span data-lift="" className="inline-block will-change-transform">
-                    {ch}
-                  </span>
-                </span>
-              );
-            })}
-          </span>
-          {w < words.length - 1 ? " " : null}
-        </Fragment>
-      ))}
-    </span>
-  );
+  }, []);
 
   return (
-    <section ref={sectionRef} className="relative mx-auto grid w-full max-w-[1200px] grid-cols-[minmax(0,1fr)] items-center gap-12 px-4 pt-16 pb-20 sm:px-6 lg:min-h-[calc(100svh-4rem)] lg:grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)] lg:pt-10 lg:pb-16">
-      {/* Later visits in the same session skip the entrance, before the first paint. */}
-      <script dangerouslySetInnerHTML={{ __html: `try{if(sessionStorage.getItem("${SEEN_KEY}")==="1")document.documentElement.dataset.heroSeen="1"}catch(e){}` }} />
-      <div className="flex min-w-0 flex-col items-center text-center lg:items-start lg:text-left">
-        <motion.div style={{ scale, transformOrigin: "0% 50%" }} className="w-full">
-          <h1 ref={titleRef} aria-label={headline} className="font-display text-[clamp(2.75rem,7.4vw,5.5rem)] leading-[0.98] font-bold tracking-[-0.02em] text-balance text-foreground">
-            <Afterimage x={zero} y={y}>
-              {line}
-            </Afterimage>
-          </h1>
-        </motion.div>
-        <p className="rise-in mt-7 max-w-[34rem] text-[18px] leading-[1.6] text-pretty text-text-secondary" style={{ "--delay": "280ms", "--rise-from": 1 } as CSSProperties}>
-          {subhead}
-        </p>
-        <div className="rise-in mt-8 flex w-full max-w-[34rem] flex-col items-center gap-4 lg:items-start" style={{ "--delay": "360ms" } as CSSProperties}>
-          <div className="flex w-full items-center gap-2 rounded-md border border-border bg-code py-1 pr-1 pl-3.5">
-            <span className="font-mono text-[13px] text-muted-foreground select-none" aria-hidden="true">
-              $
-            </span>
-            <code className="min-w-0 flex-1 truncate text-left font-mono text-[13px] text-foreground">{installCommand}</code>
-            <SiteCopyButton value={installCommand} variant="ghost" size="sm" aria-label="Copy install command" />
-          </div>
-          <div className="flex flex-wrap items-center justify-center gap-x-5 gap-y-3">
-            <SiteLink
-              href="/components"
-              className="focus-ring inline-flex h-12 items-center rounded-md bg-primary px-6 text-[16px] font-semibold text-primary-foreground transition-[background-color,box-shadow,scale] duration-150 hover:bg-primary-hover hover:shadow-glow active:scale-[0.96]"
-            >
-              Browse components
-            </SiteLink>
-            <SiteLink href="/docs" className="focus-ring touch-target inline-flex rounded-sm text-[16px] font-semibold text-link underline-offset-4 hover:underline">
-              Read the docs
-            </SiteLink>
-          </div>
-          {release ? (
-            <SiteLink href={`/changelog#${release.anchor}`} className="focus-ring group rounded-sm text-[14px] text-text-secondary hover:text-foreground">
-              <span className="font-mono text-[13px] tabular-nums">v{release.version}</span>: {release.title}, <span className="tabular-nums">{release.added}</span> new components{" "}
-              <ArrowRight className="inline size-3.5 align-[-2px] transition-transform duration-150 group-hover:translate-x-0.5" aria-hidden="true" />
-            </SiteLink>
-          ) : null}
-        </div>
-      </div>
+    <section ref={section} className="bg-field text-field-foreground">
+      <div className="mx-auto max-w-[1600px] px-4 pt-12 pb-44 sm:px-6 sm:pt-16 md:pb-64">
+        <h1 className="max-w-[15ch] text-[clamp(2.75rem,8vw,6rem)] leading-[0.96] font-semibold tracking-[-0.04em]">
+          Interfaces with a little <GhostWord>ghost</GhostWord> in them.
+        </h1>
 
-      {/* One live component on a raised surface, usable straight away. */}
-      <div className="rise-in mx-auto flex aspect-[4/5] w-full max-w-[24rem] items-center justify-center overflow-hidden rounded-xl border border-border bg-surface p-6 shadow-[0_24px_48px_rgb(28_25_23/0.1)] lg:max-w-none" style={{ "--delay": "420ms" } as CSSProperties}>
-        <DemoRenderer slug="lens-tab-bar" name="MobileBar" />
+        <div className="mt-8 grid gap-x-16 gap-y-8 md:mt-10 lg:grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)] lg:items-start">
+          <div className="min-w-0">
+            <Form action="/components" prefetch={false} role="search" className="relative">
+              <Search className="pointer-events-none absolute top-1/2 left-5 size-5 -translate-y-1/2 text-muted-foreground" aria-hidden="true" />
+              <input
+                name="q"
+                type="search"
+                required
+                aria-label="Search components"
+                placeholder="What are you building?"
+                autoComplete="off"
+                spellCheck={false}
+                enterKeyHint="search"
+                className="h-16 w-full rounded-full bg-background pr-18 pl-13 sm:pr-36 text-[17px] text-foreground outline-none placeholder:text-muted-foreground focus-visible:shadow-[0_0_0_3px_var(--field),0_0_0_6px_var(--ghost)] dark:bg-surface-2 sm:text-[18px] [&::-webkit-search-cancel-button]:hidden"
+              />
+              <button
+                type="submit"
+                className="absolute top-2 right-2 inline-flex h-12 w-12 cursor-pointer items-center justify-center rounded-full bg-ghost sm:w-auto sm:px-6 text-[16px] font-semibold text-[#2a0719] outline-none transition-[background-color,scale] duration-150 hover:bg-[#ffc8e5] focus-visible:shadow-[0_0_0_2px_var(--background),0_0_0_4px_var(--ring)] active:scale-[0.97]"
+              >
+                <span className="sr-only sm:not-sr-only">Search</span>
+                <ArrowRight className="size-5 sm:hidden" aria-hidden="true" />
+              </button>
+            </Form>
+            <ul aria-label="Suggested searches" className="mt-4 flex flex-wrap gap-2">
+              {SUGGESTIONS.map((s) => (
+                <li key={s}>
+                  <SiteLink
+                    href={`/components?q=${encodeURIComponent(s.toLowerCase())}`}
+                    className={`inline-flex h-9 items-center rounded-full border border-field-muted/40 px-4 text-[14px] font-medium transition-colors duration-150 hover:border-field-muted pointer-coarse:h-11 ${fieldFocus}`}
+                  >
+                    {s}
+                  </SiteLink>
+                </li>
+              ))}
+            </ul>
+          </div>
+
+          <div className="min-w-0">
+            <p className="max-w-[46ch] text-[18px] leading-[1.5] text-pretty">{subhead}</p>
+            <div className="mt-4 flex items-center gap-1">
+              <code className="min-w-0 truncate font-mono text-[13px] text-field-muted">{installCommand}</code>
+              <SiteCopyButton
+                value={installCommand}
+                variant="ghost"
+                size="sm"
+                aria-label="Copy install command"
+                className="text-field-foreground hover:bg-field-foreground/10 hover:text-field-foreground [&_.text-success]:text-ghost"
+              />
+            </div>
+            {release ? (
+              <SiteLink href={`/changelog#${release.anchor}`} className={`group mt-3 inline-block rounded-sm text-[15px] text-field-muted hover:text-field-foreground ${fieldFocus}`}>
+                New in {release.version}: {release.added} components{" "}
+                <ArrowRight className="inline size-4 align-[-3px] transition-transform duration-150 group-hover:translate-x-0.5" aria-hidden="true" />
+              </SiteLink>
+            ) : null}
+          </div>
+        </div>
       </div>
     </section>
   );

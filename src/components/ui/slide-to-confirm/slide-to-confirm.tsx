@@ -44,6 +44,12 @@ const fillClasses = {
   destructive: "bg-destructive",
 } as const;
 
+const labelText = {
+  success: "text-white",
+  primary: "text-primary-foreground",
+  destructive: "text-white",
+} as const;
+
 const toneText = {
   success: "text-success",
   primary: "text-primary",
@@ -144,7 +150,7 @@ export function SlideToConfirm({
         initial={false}
         animate={{ opacity: confirmed ? 1 : 0 }}
         transition={{ duration: duration.base, delay: confirmed ? 0.1 : 0 }}
-        className="pointer-events-none absolute inset-0 flex items-center justify-center pr-14 pl-4 text-sm font-medium text-white"
+        className={cn("pointer-events-none absolute inset-0 flex items-center justify-center pr-14 pl-4 text-sm font-medium", labelText[tone])}
       >
         <span className="truncate">{confirmedLabel}</span>
       </motion.span>

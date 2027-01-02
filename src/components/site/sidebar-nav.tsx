@@ -22,7 +22,7 @@ function NavLink({
   children: React.ReactNode;
   badge?: React.ReactNode;
 }) {
-  // Used many times a day, so nothing slides: the current page gets the selected fill and a terracotta bar.
+  // Used many times a day, so nothing slides: the current page gets the selected fill.
   return (
     <SiteLink
       href={href}
@@ -33,17 +33,16 @@ function NavLink({
         active ? "bg-selected font-semibold text-foreground" : "text-text-secondary hover:bg-surface-2 hover:text-foreground",
       )}
     >
-      {active ? <span aria-hidden="true" className="absolute inset-y-1 left-0 w-[3px] rounded-full bg-primary" /> : null}
       <span className="relative truncate">{children}</span>
       {badge}
     </SiteLink>
   );
 }
 
-/** Amber marks "new" only: a 4px badge with dark text and the word, never just the color. */
+/** The afterimage pink marks "new": always with the word, never just the color. */
 export function NewBadge({ className }: { className?: string }) {
   return (
-    <span className={cn("relative inline-flex h-[18px] shrink-0 items-center rounded-sm bg-highlight px-1.5 text-[11px] leading-none font-semibold text-highlight-foreground", className)}>
+    <span className={cn("relative inline-flex h-[18px] shrink-0 items-center rounded-full bg-highlight px-2 text-[11px] leading-none font-semibold text-highlight-foreground", className)}>
       New
     </span>
   );
@@ -52,18 +51,18 @@ export function NewBadge({ className }: { className?: string }) {
 export function SidebarNav({ sections, onNavigate }: { sections: NavSection[]; onNavigate?: () => void }) {
   const pathname = usePathname();
   const [query, setQuery] = useState("");
-  // The filter also searches descriptions. They load when it is first used; until then names match.
-  const [catalog, setCatalog] = useState<ComponentEntry[] | null>(null);
-  const loadCatalog = () => {
-    if (!catalog) import("@/content/components").then((m) => setCatalog(m.readyComponents), () => {});
+  // Searching needs the whole catalog. It loads when the filter is first used; until then names match.
+  const [search, setSearch] = useState<((query: string) => ComponentEntry[]) | null>(null);
+  const loadSearch = () => {
+    if (!search) import("@/lib/search").then((m) => setSearch(() => m.searchComponents), () => {});
   };
   const readyCount = sections.reduce((sum, section) => sum + section.items.length, 0);
-  const needle = query.trim().toLowerCase();
+  const needle = query.trim();
   const matches = !needle
     ? []
-    : catalog
-      ? catalog.filter((c) => `${c.name} ${c.description}`.toLowerCase().includes(needle))
-      : sections.flatMap((section) => section.items.filter(([, name]) => name.toLowerCase().includes(needle)).map(([slug, name, isNew]) => ({ slug, name, isNew })));
+    : search
+      ? search(needle)
+      : sections.flatMap((section) => section.items.filter(([, name]) => name.toLowerCase().includes(needle.toLowerCase())).map(([slug, name, isNew]) => ({ slug, name, isNew })));
 
   return (
     <nav aria-label="Documentation" className="space-y-7 pb-10 text-sm">
@@ -82,10 +81,10 @@ export function SidebarNav({ sections, onNavigate }: { sections: NavSection[]; o
           <input
             type="search"
             value={query}
-            onFocus={loadCatalog}
+            onFocus={loadSearch}
             onChange={(e) => {
               setQuery(e.target.value);
-              loadCatalog();
+              loadSearch();
             }}
             placeholder={`Filter ${readyCount} components…`}
             className="h-9 w-full rounded-lg border border-border bg-background pr-2.5 pl-8 text-[13px] pointer-coarse:h-11 pointer-coarse:text-[16px] text-foreground outline-none placeholder:text-muted-foreground focus-visible:ring-2 focus-visible:ring-ring"
@@ -133,14 +132,14 @@ export function SidebarNav({ sections, onNavigate }: { sections: NavSection[]; o
         return (
           <div key={section.id}>
             {section.group ? (
-              <p className="mb-3 px-2.5 text-[11px] font-semibold tracking-[0.08em] text-muted-foreground uppercase">
+              <p className="mb-3 px-2.5 text-[15px] font-semibold text-foreground">
                 {section.group}
               </p>
             ) : null}
             <p className="mb-1.5 flex items-center justify-between px-2.5 text-xs font-medium text-foreground">
               {section.name}
               <span className="font-mono text-[11px] font-normal text-muted-foreground tabular-nums">
-                {ready}/{section.total}
+                {planned ? `${ready}/${section.total}` : section.total}
               </span>
             </p>
             <ul className="space-y-px">

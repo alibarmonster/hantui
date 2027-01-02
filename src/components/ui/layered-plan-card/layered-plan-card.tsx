@@ -13,7 +13,7 @@ import { hasBillingPrices, useBilling } from "@/lib/pricing/use-billing";
 export interface LayeredPlanCardProps extends Omit<ComponentProps<"div">, "children" | "onSelect"> {
   /** The plan to show: name, price, features, badge and call to action. */
   plan: Plan;
-  /** Color of the base card, checks and glow, as any CSS color. White text sits on it, so keep it dark enough for 4.5:1. @default "var(--primary)" */
+  /** Color of the base card, checks and glow, as any CSS color. White text sits on it, so keep it dark enough for 4.5:1. The default is darkened when your theme's color is too light for white text. @default "var(--primary)" */
   accent?: string;
   /** Show the blurred glow under the stack. @default true */
   glow?: boolean;
@@ -90,7 +90,7 @@ export function LayeredPlanCard({
         lean.set(0);
       }}
       onPointerMove={onPointerMove}
-      style={{ "--plan-accent": accent, ...style } as CSSProperties}
+      style={{ "--plan-accent": accent === "var(--primary)" ? "oklch(from var(--primary) min(l, 0.5) c h)" : accent, ...style } as CSSProperties}
       className={cn("relative isolate w-full max-w-sm", className)}
       {...props}
     >

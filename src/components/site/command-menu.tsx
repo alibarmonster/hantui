@@ -1,20 +1,23 @@
 "use client";
 
-import { useEffect, useId, useMemo, useRef, useState, type KeyboardEvent, type RefObject } from "react";
+import { useEffect, useId, useMemo, useRef, useState, useSyncExternalStore, type KeyboardEvent, type RefObject } from "react";
 import { useRouter } from "next/navigation";
 import { Dialog } from "radix-ui";
 import { Box, CornerDownLeft, FileText, LayoutGrid, Search } from "lucide-react";
-import { categories, readyComponents } from "@/content/components";
+import { installTarget } from "@/config/site";
+import { categories, getCategory, readyComponents, type ComponentEntry } from "@/content/components";
 import { docsPages } from "@/content/docs-nav";
+import { featuredOrder, searchComponents } from "@/lib/search";
 import { cn } from "@/lib/utils";
+import { FitPreview } from "./fit-preview";
+import { Highlighted } from "./highlighted";
 import { Kbd } from "./kbd";
 import { NewBadge } from "./sidebar-nav";
+import { SiteCopyButton } from "./site-copy-button";
 
 type Group = "Components" | "Categories" | "Docs";
-/** Results come in these groups (DESIGN 9), components first. */
+/** Results come in these groups, components first. */
 const GROUPS: Group[] = ["Components", "Categories", "Docs"];
-/** Before typing, the short groups lead so they aren't buried under every component. */
-const BROWSE_GROUPS: Group[] = ["Docs", "Categories", "Components"];
 
 interface CommandItem {
   id: string;
@@ -26,33 +29,31 @@ interface CommandItem {
   href: string;
   group: Group;
   isNew?: boolean;
+  /** The component, for its preview. */
+  entry?: ComponentEntry;
 }
 
-const allItems: CommandItem[] = [
-  ...categories.flatMap((category) =>
-    readyComponents
-      .filter((c) => c.category === category.id)
-      .map((c) => ({
-        id: c.slug,
-        title: c.name,
-        subtitle: `${category.name} · ${c.description}`,
-        keywords: category.name,
-        href: `/components/${c.slug}`,
-        group: "Components" as const,
-        isNew: c.isNew,
-      })),
-  ),
-  ...categories
-    .map((category) => ({ category, count: readyComponents.filter((c) => c.category === category.id).length }))
-    .filter(({ count }) => count > 0)
-    .map(({ category, count }) => ({
+const componentItems = new Map<string, CommandItem>(
+  readyComponents.map((c) => [
+    c.slug,
+    { id: c.slug, title: c.name, subtitle: getCategory(c.category).name, keywords: "", href: `/components/${c.slug}`, group: "Components", isNew: c.isNew, entry: c },
+  ]),
+);
+/** Before typing, the catalog opens on its best pieces, like the components page. */
+const featuredItems = [...componentItems.values()].sort((a, b) => (featuredOrder.get(a.id) ?? 0) - (featuredOrder.get(b.id) ?? 0));
+
+const otherItems: CommandItem[] = [
+  ...categories.map((category) => {
+    const count = readyComponents.filter((c) => c.category === category.id).length;
+    return {
       id: `category:${category.id}`,
       title: category.name,
       subtitle: `${count} component${count === 1 ? "" : "s"}`,
-      keywords: "category",
+      keywords: `category ${category.description}`,
       href: `/components?category=${category.id}`,
       group: "Categories" as const,
-    })),
+    };
+  }),
   ...docsPages.map((page) => ({
     id: page.href,
     title: page.title,
@@ -65,30 +66,72 @@ const allItems: CommandItem[] = [
 
 const ICONS: Record<Group, typeof Box> = { Components: Box, Categories: LayoutGrid, Docs: FileText };
 
-/** Characters of `query` appear in order in `text`; tighter runs score higher. */
-function subsequenceScore(query: string, text: string) {
-  let score = 0;
-  let run = 0;
-  let index = 0;
-  for (const char of query) {
-    const found = text.indexOf(char, index);
-    if (found === -1) return 0;
-    run = found === index ? run + 1 : 0;
-    score += 1 + run;
-    index = found + 1;
-  }
-  return Math.min(score / (query.length * 3), 1) * 20;
-}
-
 function scoreItem(query: string, item: CommandItem) {
   const title = item.title.toLowerCase();
   if (title === query) return 100;
   if (title.startsWith(query)) return 80;
   if (title.split(/[\s-]+/).some((word) => word.startsWith(query))) return 60;
   if (title.includes(query)) return 50;
-  const fuzzy = subsequenceScore(query.replace(/\s+/g, ""), title);
-  if (fuzzy > 0) return 20 + fuzzy;
   return `${item.subtitle} ${item.keywords}`.toLowerCase().includes(query) ? 10 : 0;
+}
+
+/** Which demo each component previews with, fetched once, the first time the palette opens. */
+let previewsRequest: Promise<Record<string, string>> | null = null;
+function loadPreviews() {
+  previewsRequest ??= fetch("/previews.json")
+    .then((r) => (r.ok ? (r.json() as Promise<Record<string, string>>) : {}))
+    .catch(() => {
+      previewsRequest = null;
+      return {};
+    });
+  return previewsRequest;
+}
+
+const WIDE = "(min-width: 1024px)";
+function subscribeWide(onChange: () => void) {
+  const mq = window.matchMedia(WIDE);
+  mq.addEventListener("change", onChange);
+  return () => mq.removeEventListener("change", onChange);
+}
+
+/** The highlighted component, running, next to the list. Follows the highlight once it rests. */
+function PreviewPane({ entry }: { entry: ComponentEntry | undefined }) {
+  const [previews, setPreviews] = useState<Record<string, string>>({});
+  const [shown, setShown] = useState(entry);
+  useEffect(() => {
+    let live = true;
+    void loadPreviews().then((p) => live && setPreviews(p));
+    return () => {
+      live = false;
+    };
+  }, []);
+  useEffect(() => {
+    const timer = window.setTimeout(() => setShown(entry), 110);
+    return () => window.clearTimeout(timer);
+  }, [entry]);
+
+  if (!shown) {
+    return <div className="grid w-[25rem] shrink-0 place-items-center border-l border-border p-8 text-center text-[15px] text-muted-foreground">Highlight a component to see it run.</div>;
+  }
+  const command = `npx shadcn@latest add ${installTarget(shown.slug)}`;
+  return (
+    <div className="flex w-[25rem] shrink-0 flex-col border-l border-border p-4">
+      {/* Only to look at: the keyboard stays in the field. */}
+      <div inert>
+        {previews[shown.slug] ? (
+          <FitPreview key={shown.slug} slug={shown.slug} variant={previews[shown.slug]} category={shown.category} eager className="aspect-[4/3] rounded-xl" />
+        ) : (
+          <div className="aspect-[4/3] rounded-xl bg-surface" />
+        )}
+      </div>
+      <p className="mt-4 text-[18px] leading-tight font-semibold tracking-[-0.015em] text-foreground">{shown.name}</p>
+      <p className="mt-1.5 line-clamp-3 text-[14px] leading-normal text-text-secondary">{shown.description}</p>
+      <div className="mt-auto flex items-center gap-2 rounded-full bg-surface-2 py-1 pr-1 pl-4">
+        <code className="min-w-0 flex-1 truncate font-mono text-[12px] text-foreground">{command}</code>
+        <SiteCopyButton value={command} variant="ghost" size="sm" aria-label={`Copy the install command for ${shown.name}`} className="rounded-full" />
+      </div>
+    </div>
+  );
 }
 
 export function CommandMenu({
@@ -116,17 +159,20 @@ export function CommandMenu({
     }
   }
 
+  const wide = useSyncExternalStore(subscribeWide, () => window.matchMedia(WIDE).matches, () => false);
+
   // Grouped in a fixed order; within a group, the best match first. Keyboard order follows the list.
   const groups = useMemo(() => {
     const q = query.trim().toLowerCase();
-    const scored = q
-      ? allItems
+    const found = q ? searchComponents(q).map((c) => componentItems.get(c.slug)!) : featuredItems;
+    const others = q
+      ? otherItems
           .map((item) => ({ item, score: scoreItem(q, item) }))
           .filter((r) => r.score > 0)
           .sort((a, b) => b.score - a.score)
           .map((r) => r.item)
-      : allItems;
-    return (q ? GROUPS : BROWSE_GROUPS).map((name) => ({ name, items: scored.filter((item) => item.group === name) })).filter((g) => g.items.length);
+      : otherItems;
+    return GROUPS.map((name) => ({ name, items: name === "Components" ? found : others.filter((item) => item.group === name) })).filter((g) => g.items.length);
   }, [query]);
   const results = useMemo(() => groups.flatMap((g) => g.items), [groups]);
 
@@ -157,10 +203,10 @@ export function CommandMenu({
   let index = -1;
 
   return (
-    // Opens and closes instantly: search is used many times a day (DESIGN 6.1, 9).
+    // Opens and closes instantly: search is used many times a day.
     <Dialog.Root open={open} onOpenChange={onOpenChange}>
       <Dialog.Portal>
-        <Dialog.Overlay className="fixed inset-0 z-50 bg-zinc-950/15 backdrop-blur-[2px]" />
+        <Dialog.Overlay className="fixed inset-0 z-50 bg-[#04140d]/45" />
         <div className="pointer-events-none fixed inset-0 z-50 flex items-start justify-center px-4 pt-[min(14vh,7rem)]">
           <Dialog.Content
             aria-describedby={undefined}
@@ -169,11 +215,11 @@ export function CommandMenu({
               event.preventDefault();
               returnFocusRef?.current?.focus();
             }}
-            className="pointer-events-auto w-full max-w-[34rem] overflow-hidden rounded-[14px] border border-border bg-popover shadow-xl outline-none"
+            className="pointer-events-auto w-full max-w-[34rem] overflow-hidden rounded-2xl bg-popover shadow-xl lg:max-w-[60rem] dark:border dark:border-border outline-none"
           >
             <Dialog.Title className="sr-only">Search documentation</Dialog.Title>
-            <div className="flex h-13 items-center gap-2.5 border-b border-border px-4">
-              <Search className="size-4 shrink-0 text-muted-foreground" aria-hidden="true" />
+            <div className="flex h-16 items-center gap-3 border-b border-border px-5">
+              <Search className="size-5 shrink-0 text-muted-foreground" aria-hidden="true" />
               <input
                 autoFocus
                 value={query}
@@ -190,26 +236,27 @@ export function CommandMenu({
                 aria-label="Search components and docs"
                 placeholder="Search components and docs…"
                 spellCheck={false}
-                className="h-full min-w-0 flex-1 bg-transparent text-[16px] text-foreground outline-none placeholder:text-muted-foreground"
+                className="h-full min-w-0 flex-1 bg-transparent text-[18px] text-foreground outline-none placeholder:text-muted-foreground"
               />
               <Kbd>Esc</Kbd>
             </div>
 
+            <div className="flex lg:h-[min(60vh,30rem)]">
             <div
               ref={listRef}
               id={listId}
               role="listbox"
               aria-label="Results"
-              className="max-h-[min(56vh,26rem)] overflow-y-auto overscroll-contain p-1.5"
+              className="max-h-[min(56vh,26rem)] min-w-0 flex-1 overflow-y-auto overscroll-contain p-2 lg:max-h-none"
             >
               {results.length === 0 ? (
                 <p className="px-3 py-10 text-center text-sm text-muted-foreground">
-                  No results for “{query.trim()}”.
+                  Nothing matches “{query.trim()}”. Try a shorter word.
                 </p>
               ) : (
                 groups.map((group) => (
                   <div key={group.name} role="group" aria-label={group.name} className="pb-1">
-                    <p aria-hidden="true" className="px-2.5 pt-2 pb-1.5 text-xs font-medium text-muted-foreground">
+                    <p aria-hidden="true" className="px-3 pt-2.5 pb-1.5 text-[13px] text-muted-foreground">
                       {group.name}
                     </p>
                     {group.items.map((item) => {
@@ -227,22 +274,22 @@ export function CommandMenu({
                           onPointerMove={() => !active && setActiveIndex(itemIndex)}
                           onClick={() => select(item)}
                           // Search is used many times a day, so the active row switches instantly.
-                          className={cn("relative flex h-12 cursor-pointer items-center gap-3 rounded-[10px] px-2.5", active && "bg-surface-2")}
+                          className={cn("flex h-13 cursor-pointer items-center gap-3 rounded-lg px-3", active && "bg-surface-2")}
                         >
-                          <span className="relative flex size-7 shrink-0 items-center justify-center rounded-md border border-border bg-background text-muted-foreground">
-                            <Icon className="size-3.5" aria-hidden="true" />
-                          </span>
+                          {item.entry ? null : <Icon className="size-4 shrink-0 text-muted-foreground" aria-hidden="true" />}
                           <span className="relative min-w-0 flex-1">
                             <span className="flex min-w-0 items-center gap-2">
-                              <span className="truncate text-sm font-medium text-foreground">{item.title}</span>
+                              <span className="truncate text-[15px] font-medium text-foreground">
+                                <Highlighted text={item.title} query={query} />
+                              </span>
                               {item.isNew ? <NewBadge className="shrink-0" /> : null}
                             </span>
-                            <span className="block truncate text-xs text-muted-foreground">{item.subtitle}</span>
+                            <span className="block truncate text-[13px] text-muted-foreground">{item.subtitle}</span>
                           </span>
                           <CornerDownLeft
                             aria-hidden="true"
                             className={cn(
-                              "relative size-3.5 shrink-0 text-muted-foreground transition-opacity",
+                              "size-3.5 shrink-0 text-muted-foreground",
                               active ? "opacity-100" : "opacity-0",
                             )}
                           />
@@ -253,8 +300,10 @@ export function CommandMenu({
                 ))
               )}
             </div>
+              {wide ? <PreviewPane entry={results[activeIndex]?.entry} /> : null}
+            </div>
 
-            <div className="hidden items-center gap-4 border-t border-border bg-surface px-4 py-2.5 text-xs text-muted-foreground sm:flex">
+            <div className="hidden items-center gap-4 border-t border-border px-5 py-3 text-[13px] text-muted-foreground sm:flex">
               <span className="flex items-center gap-1.5">
                 <Kbd>↑</Kbd>
                 <Kbd>↓</Kbd>
@@ -264,7 +313,7 @@ export function CommandMenu({
                 <Kbd>↵</Kbd>
                 to open
               </span>
-              <span className="ml-auto font-mono tabular-nums">
+              <span className="ml-auto tabular-nums">
                 {results.length} result{results.length === 1 ? "" : "s"}
               </span>
             </div>

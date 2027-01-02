@@ -1,6 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { siteConfig } from "@/config/site";
-import { caveat, firaCode, geistMono, geistPixel, playfair, sourceSans } from "@/lib/fonts";
+import { caveat, geistMono, geistPixel, hostGrotesk, playfair } from "@/lib/fonts";
 import { cn } from "@/lib/utils";
 import { themeScript } from "@/components/site/theme-switch";
 import "./site.css";
@@ -27,8 +27,8 @@ export const metadata: Metadata = {
 
 export const viewport: Viewport = {
   themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#fafaf9" },
-    { media: "(prefers-color-scheme: dark)", color: "#161412" },
+    { media: "(prefers-color-scheme: light)", color: "#fcfdfc" },
+    { media: "(prefers-color-scheme: dark)", color: "#0a1210" },
   ],
 };
 
@@ -37,7 +37,7 @@ const originTrialToken = process.env.NEXT_PUBLIC_HTML_IN_CANVAS_OT_TOKEN;
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
     // data-theme is set by the inline script before React hydrates, hence suppressHydrationWarning.
-    <html lang="en" suppressHydrationWarning className={cn(sourceSans.variable, playfair.variable, firaCode.variable, geistMono.variable, geistPixel.variable, caveat.variable)}>
+    <html lang="en" suppressHydrationWarning className={cn(hostGrotesk.variable, playfair.variable, geistMono.variable, geistPixel.variable, caveat.variable)}>
       <head>
         {/* Applies the stored theme (or the OS preference) before the first paint, so nothing flashes. */}
         <script dangerouslySetInnerHTML={{ __html: themeScript }} />

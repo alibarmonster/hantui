@@ -49,7 +49,7 @@ export function Anatomy({ files, source, sourceLines }: { files: string[]; sourc
         <div
           data-theme={flip ? other : undefined}
           className={cn(
-            "dot-grid relative flex min-h-[18rem] items-center justify-center rounded-lg border border-border bg-background p-10 transition-colors duration-200",
+            "relative flex min-h-[18rem] items-center justify-center rounded-xl bg-(--plate-2) p-10 transition-colors duration-200",
             // Shows the focus style the button gets from the keyboard, without moving focus there.
             focusRing && "[&_button]:outline-2 [&_button]:outline-offset-2 [&_button]:outline-ring [&_button]:outline-solid",
           )}
@@ -59,7 +59,7 @@ export function Anatomy({ files, source, sourceLines }: { files: string[]; sourc
               Hold to delete
             </HoldToConfirmButton>
           </MotionConfig>
-          <p className="absolute bottom-3 left-4 font-mono text-[12px] text-muted-foreground tabular-nums" aria-live="polite">
+          <p className="absolute bottom-3 left-4 text-[13px] text-text-secondary tabular-nums" aria-live="polite">
             {confirmed ? `Confirmed ${confirmed}×` : "Press and hold, or hold Space"}
           </p>
         </div>
@@ -73,7 +73,7 @@ export function Anatomy({ files, source, sourceLines }: { files: string[]; sourc
 
       <div className="flex min-w-0 flex-col gap-4">
         <div className="rounded-lg border border-border bg-surface p-4">
-          <p className="mb-2 text-[11px] leading-[1.3] font-semibold tracking-[0.06em] text-muted-foreground uppercase">Files</p>
+          <p className="mb-2 text-[15px] leading-[1.3] font-semibold text-foreground">Files</p>
           <ul className="space-y-1.5 font-mono text-[13px] text-foreground">
             <li className="flex items-center gap-2">
               <Folder className="size-3.5 text-muted-foreground" aria-hidden="true" />
