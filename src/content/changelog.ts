@@ -22,6 +22,7 @@ export const releases: Release[] = [
       {
         type: "Added",
         items: [
+          "Dot Bird Sign-in: a sign-in page with a dotted dove that reacts to the form.",
           "Hotspot Specimen Hero: a giant dotted moth with lenses that show exactly what you want seen.",
           "Melt Calendar: picked days join into one liquid shape and tear apart again when you remove one.",
           "Prism Dot Cards: grey dotted drawings that break into color where you point.",

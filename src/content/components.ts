@@ -372,6 +372,7 @@ const rows: Record<CategoryId, Row[]> = {
     ["keycap-cta", "Keycap CTA", "A closing call to action with real keys: a keyboard you can play, or one glowing key under a lamp.", "ready", V060],
     ["dot-capacity-plans", "Dot Capacity Plans", "Pricing cards that show each plan's limit as dots, with one slider that picks the plan that fits.", "ready", V060],
     ["hotspot-specimen-hero", "Hotspot Specimen Hero", "A hero filled by one large dotted creature, with small windows that show parts of it in other print styles.", "ready", V060],
+    ["dot-bird-sign-in", "Dot Bird Sign-in", "A sign-in page where a bird of square dots keeps flying as you type and carries you in when it works.", "ready", V060],
   ],
   shaders: [
     ["cloud-shader", "Cloud Shader", "Soft procedural clouds drifting across a sky gradient.", "ready", V020],

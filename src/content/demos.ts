@@ -313,4 +313,5 @@ export const demoLoaders: Record<string, () => Promise<Record<string, unknown>>>
   "prism-dot-cards": () => import("@/components/ui/prism-dot-cards/demo"),
   "melt-calendar": () => import("@/components/ui/melt-calendar/demo"),
   "hotspot-specimen-hero": () => import("@/components/ui/hotspot-specimen-hero/demo"),
+  "dot-bird-sign-in": () => import("@/components/ui/dot-bird-sign-in/demo"),
 };
