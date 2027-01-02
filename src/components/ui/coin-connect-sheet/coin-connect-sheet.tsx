@@ -784,8 +784,8 @@ function Sheet({ step, groups, group, steps, success, theme, asked, onChoose, on
 
                   {panel === "explain" && group ? (
                     <Panel key="explain" still={still}>
-                      <Heading headingRef={setHeading}>Connect your {group.title.toLowerCase()}</Heading>
-                      <p className={sub}>{group.description}, all in one place.</p>
+                      <Heading headingRef={setHeading}>{group.title}</Heading>
+                      <p className={sub}>{group.description}</p>
                       {steps.length ? (
                         <ol className="mt-4 divide-y divide-border/70 rounded-2xl bg-foreground/[0.045] px-4 text-left">
                           {steps.map((item, i) => (
@@ -847,7 +847,7 @@ function Sheet({ step, groups, group, steps, success, theme, asked, onChoose, on
                   {panel === "error" && group ? (
                     <Panel key="error" still={still}>
                       <Heading headingRef={setHeading}>That didn’t connect</Heading>
-                      <p className={sub}>No answer came from your {group.title.toLowerCase()}. Nothing was changed.</p>
+                      <p className={sub}>{group.title}: no answer came back. Nothing was changed.</p>
                       <button type="button" onClick={onConnect} className={cn(primaryButton, "mt-5")}>
                         Try again
                       </button>
@@ -931,8 +931,10 @@ export function CoinConnectSheet({
     onOpenChange?.(next);
   };
 
+  const isConnecting = () => stepNow.current === "connecting";
+
   const connect = async () => {
-    if (!group || stepNow.current === "connecting") return;
+    if (!group || isConnecting()) return;
     const id = group.id;
     const mine = ++attempt.current;
     setAsked(false);
@@ -944,7 +946,7 @@ export function CoinConnectSheet({
       ok = false;
     }
     // Dropped when the sheet was closed, unmounted or moved elsewhere in the meantime.
-    if (!alive.current || mine !== attempt.current || stepNow.current !== "connecting") return;
+    if (!alive.current || mine !== attempt.current || !isConnecting()) return;
     setAsked(false);
     if (ok) setConnectedIds((ids) => (ids.includes(id) ? ids : [...ids, id]));
     goTo(ok ? "done" : "error");
